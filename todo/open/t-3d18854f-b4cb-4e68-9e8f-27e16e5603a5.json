@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-3d18854f-b4cb-4e68-9e8f-27e16e5603a5",
+  "title": "Complete the second review wave of 2026-12-08: scheduler and lifecycle, inference node, store, backup and CLI",
+  "state": "pending",
+  "category": "quality-gate",
+  "type": "chore",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-08",
+  "created_by": "agent:claude",
+  "notes": [
+    "docs/audits/review-2026-12-08.md section 'Incomplete: second review wave' lists the three areas and the questions. The wave stopped on a usage limit before any result; findings 1-28 cover only the first wave. Read-only review, same method: parallel readers, then an adversarial re-verification pass."
+  ],
+  "done_when": [
+    "The three areas are reviewed, verified findings are appended to the audit or a new dated audit, and each actionable one is a backlog item"
+  ]
+}
