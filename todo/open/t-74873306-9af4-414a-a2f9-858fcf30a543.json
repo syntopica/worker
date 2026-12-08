@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-74873306-9af4-414a-a2f9-858fcf30a543",
+  "title": "Forward only role and content to the remote model, and validate a node's coordinator_url",
+  "state": "pending",
+  "category": "security",
+  "type": "chore",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-08",
+  "created_by": "agent:claude",
+  "notes": [
+    "Review 2026-12-08, finding 24 and 25 in docs/audits/review-2026-12-08.md. internal/remote/request_body.go:36-44, internal/config/parse_node.go:23, internal/cli/executor.go:39."
+  ],
+  "done_when": [
+    "Other message keys are dropped; a non-loopback http URL is refused; redirects are not followed"
+  ]
+}

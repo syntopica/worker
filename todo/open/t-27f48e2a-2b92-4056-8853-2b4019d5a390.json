@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-27f48e2a-2b92-4056-8853-2b4019d5a390",
+  "title": "Close node heartbeat gaps: shorter unload timeout or a drain ticker, and WaitDelay on host commands",
+  "state": "pending",
+  "category": "execution",
+  "type": "chore",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-08",
+  "created_by": "agent:claude",
+  "notes": [
+    "Review 2026-12-08, finding 19 in docs/audits/review-2026-12-08.md. internal/ollama/drain.go:41-42, internal/ollama/server.go:18, internal/host/command.go:26, internal/tasks/codex_bar.go:30."
+  ],
+  "done_when": [
+    "No code path leaves a leased attempt without a heartbeat for a full TTL"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-31acba9f-dcf6-4b56-83d2-d6f18e08e4d7",
+  "title": "Check the SQLite driver's fsync on macOS and set fullfsync if it does not flush",
+  "state": "pending",
+  "category": "execution",
+  "type": "chore",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-08",
+  "created_by": "agent:claude",
+  "notes": [
+    "Review 2026-12-08, finding 20 in docs/audits/review-2026-12-08.md. internal/store/connector.go:64-71. Driver behaviour not verified in the review."
+  ],
+  "done_when": [
+    "The driver behaviour is recorded in the spec; pragmas added if needed"
+  ]
+}

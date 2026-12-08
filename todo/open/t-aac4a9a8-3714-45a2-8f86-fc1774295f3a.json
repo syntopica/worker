@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-aac4a9a8-3714-45a2-8f86-fc1774295f3a",
+  "title": "Widen credential redaction: identifier-prefixed labels, PGP and unterminated key blocks, more token prefixes, Basic auth",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-08",
+  "created_by": "agent:claude",
+  "notes": [
+    "Review 2026-12-08, finding 7 in docs/audits/review-2026-12-08.md. internal/redact/credentials.go:26-35. Table of missed shapes in the finding, proven from the pattern text."
+  ],
+  "done_when": [
+    "One test case per shape listed in the finding passes"
+  ]
+}

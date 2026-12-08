@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-3e6a28c9-043e-4d38-bd74-58ded1c2a46c",
+  "title": "Authenticate before reading the request body",
+  "state": "pending",
+  "category": "security",
+  "type": "chore",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-08",
+  "created_by": "agent:claude",
+  "notes": [
+    "Review 2026-12-08, finding 23 in docs/audits/review-2026-12-08.md. internal/api/handler.go:66-70. Needed before the API leaves loopback."
+  ],
+  "done_when": [
+    "An unauthenticated request gets 401 without its body being read"
+  ]
+}

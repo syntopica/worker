@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-66ad2929-3bba-42da-ab95-16742471323c",
+  "title": "Add an executor-side breaker for consecutive identical failures in the task, node and remote loops",
+  "state": "pending",
+  "category": "execution",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-08",
+  "created_by": "agent:claude",
+  "notes": [
+    "Review 2026-12-08, finding 2 in docs/audits/review-2026-12-08.md. internal/tasks/loop.go:116, internal/node/settle_attempt.go, internal/remote/loop.go:108-112. One expired login or endpoint outage fails every queued job within minutes."
+  ],
+  "done_when": [
+    "N consecutive non-success completions with one code rest the loop with backoff; runner_auth rests the runner key"
+  ]
+}

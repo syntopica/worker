@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-86a601e3-ff50-4147-bbc7-5e521451b52a",
+  "title": "Validate profile timeout_s and bound the runner output that is read",
+  "state": "pending",
+  "category": "execution",
+  "type": "chore",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-08",
+  "created_by": "agent:claude",
+  "notes": [
+    "Review 2026-12-08, finding 11 in docs/audits/review-2026-12-08.md. internal/config/parse_profile.go:41, internal/tasks/attempt.go:88-89."
+  ],
+  "done_when": [
+    "Load refuses a non-positive or oversized timeout_s; stdout and stderr are read up to a fixed tail"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-96b4e1ee-0d79-478b-9cb7-ed1d6f3c1d74",
+  "title": "Confine codex reads for profiles with an input_root and drop SYNTOPICA_DATA from the runner environment",
+  "state": "pending",
+  "category": "security",
+  "type": "chore",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-08",
+  "created_by": "agent:claude",
+  "notes": [
+    "Review 2026-12-08, finding 6 in docs/audits/review-2026-12-08.md. internal/tasks/codex.go:22-29, internal/tasks/process.go:36-43. First step: verify the read scope of the read-only sandbox on the pinned codex version."
+  ],
+  "done_when": [
+    "The sandbox read scope is recorded; a runner cannot read the worker state directory; test or documented manual check"
+  ]
+}

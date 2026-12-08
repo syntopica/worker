@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-e127b587-fbac-437a-bb6f-f215f225d480",
+  "title": "Rest the task loop after a rate_limited report and stop charging-free re-leases of the same job",
+  "state": "pending",
+  "category": "execution",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-08",
+  "created_by": "agent:claude",
+  "notes": [
+    "Review 2026-12-08, finding 1 in docs/audits/review-2026-12-08.md. internal/tasks/loop.go:116, internal/tasks/on_demand.go:29-42, internal/jobs/settle_unsuccessful.go:15. Source reading only."
+  ],
+  "done_when": [
+    "A runner rate_limited report makes the slot rest, the on-demand drain stops on it, and a test covers both"
+  ]
+}

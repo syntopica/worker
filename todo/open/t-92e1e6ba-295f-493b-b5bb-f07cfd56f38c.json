@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-92e1e6ba-295f-493b-b5bb-f07cfd56f38c",
+  "title": "Reconcile a succeeded job whose output row is missing, and run retention when the shadow step fails",
+  "state": "pending",
+  "category": "execution",
+  "type": "chore",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-08",
+  "created_by": "agent:claude",
+  "notes": [
+    "Review 2026-12-08, finding 17 and 18 in docs/audits/review-2026-12-08.md. internal/jobs/reconcile_lost_payloads.go, internal/coordinator/server_sweeper.go:34-43, internal/jobs/record_judgements_batch.go:14-17."
+  ],
+  "done_when": [
+    "A missing output becomes payload_lost; a failing shadow item is skipped and retention and Protect still run"
+  ]
+}

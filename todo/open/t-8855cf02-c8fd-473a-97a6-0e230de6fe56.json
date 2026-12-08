@@ -9,6 +9,7 @@
   "kind": "waiting",
   "blocker": "LocalAPI WhoIs, more nodes; HID idle test under fast user switching before any guest node. Blocked until a candidate host has run stably for an agreed period. Decided 2026-10-11 (owner via Codex adjudication): wait; keep the present coordinator until a candidate host passes a stability period with recorded uptime, load and recovery evidence.",
   "notes": [
-    "2026-11-24 audit: verified still blocked. No Tailscale/WhoIs code in repo (grep); Phase 4 only in docs/superpowers/plans/2026-09-29-roadmap.md; HEAD is Go port work (ab5d5b2). Left: pick a candidate host, record uptime/load/recovery evidence over an agreed period, then build Tailscale binding. Next: owner names candidate host and stability period."
+    "2026-11-24 audit: verified still blocked. No Tailscale/WhoIs code in repo (grep); Phase 4 only in docs/superpowers/plans/2026-09-29-roadmap.md; HEAD is Go port work (ab5d5b2). Left: pick a candidate host, record uptime/load/recovery evidence over an agreed period, then build Tailscale binding. Next: owner names candidate host and stability period.",
+    "2026-12-08: design written, docs/designs/phase-4-coordinator-move.md (stability gate, tailnet binding with WhoIs peer check, cutover and rollback). Still blocked on the candidate host passing the gate (decisions D1-D4 there)."
   ]
 }

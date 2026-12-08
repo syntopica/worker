@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-dcd0b9e6-a61b-40ed-a766-65f9c5667980",
+  "title": "Clean up orphan runners and stale task scratch directories at task loop start, and kill the group after a normal exit",
+  "state": "pending",
+  "category": "execution",
+  "type": "chore",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-08",
+  "created_by": "agent:claude",
+  "notes": [
+    "Review 2026-12-08, finding 9 and 10 in docs/audits/review-2026-12-08.md. internal/tasks/process.go:34,84-86, internal/tasks/attempt.go:38-43."
+  ],
+  "done_when": [
+    "Scratch lives under a worker-owned root; start removes stale directories and kills recorded groups; the group is killed after exit"
+  ]
+}

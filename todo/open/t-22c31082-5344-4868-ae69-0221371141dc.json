@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-22c31082-5344-4868-ae69-0221371141dc",
+  "title": "Extend live leases at coordinator start before the first sweep",
+  "state": "pending",
+  "category": "execution",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-08",
+  "created_by": "agent:claude",
+  "notes": [
+    "Review 2026-12-08, finding 3 in docs/audits/review-2026-12-08.md. internal/coordinator/server_sweeper.go:16-19, internal/jobs/expire_leases.go:29-40. An outage over the 60 s TTL charges every in-flight attempt and discards the finished work."
+  ],
+  "done_when": [
+    "A restart after a long outage does not expire a lease whose executor heartbeats within one TTL of start; scenario test"
+  ]
+}
