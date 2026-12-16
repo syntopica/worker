@@ -1,0 +1,18 @@
+# The full gate runs in CI on every push (codeality.yml). `lefthook install`
+# once per clone.
+pre-commit:
+  parallel: true
+  commands:
+    secrets:
+      run: gitleaks git --pre-commit --staged --no-banner --redact
+    lint:
+      glob: '*.go'
+      run: golangci-lint run --new-from-rev=HEAD
+    format:
+      glob: '*.go'
+      run: golangci-lint fmt --diff {staged_files}
+
+pre-push:
+  commands:
+    secrets:
+      run: gitleaks detect --no-banner --redact
