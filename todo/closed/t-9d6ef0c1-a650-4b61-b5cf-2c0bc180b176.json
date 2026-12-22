@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-9d6ef0c1-a650-4b61-b5cf-2c0bc180b176",
   "title": "Fall through to the next runner when a profile's model no longer exists, instead of failing the job",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "high",
@@ -17,5 +17,10 @@
   ],
   "done_when": [
     "an unknown-model error gets its own fixed code, rests that profile and leases the job to its fallback; a test covers it"
+  ],
+  "closed": "2026-12-22",
+  "result": "Fall through to the next runner when a profile's model no longer exists, instead of failing the job",
+  "evidence": [
+    "7ebec1b: unknown_model is a fixed code, rests the model and requeues for the fallback, covered by tests; Quality workflow green. Verified live in an isolated instance: a task job and an inference job on a model agy no longer serves each failed once with unknown_model and then succeeded on gemini-4-hydrogen-medium."
   ]
 }
