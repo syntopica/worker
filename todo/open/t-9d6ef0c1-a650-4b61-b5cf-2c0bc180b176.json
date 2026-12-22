@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-9d6ef0c1-a650-4b61-b5cf-2c0bc180b176",
+  "title": "Fall through to the next runner when a profile's model no longer exists, instead of failing the job",
+  "state": "pending",
+  "category": "execution",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-22",
+  "notes": [
+    "2026-12-22: agy 1.6.1 rejects gemini-3.8-flash-*, gemini-4-argon-* and gemini-3.1-pro-high ('model ... is not recognized'); it lists Gemini 4 Neon, Carbon, Helium and Hydrogen. From 2026-12-15 to 2026-12-21 every clips.synthesis, clips.triage, clips.refine and review.weekly job failed in about 2 s per attempt with runner_failed and never reached the configured fallbacks. The log kept only runner_failed, so the cause was invisible. The instance config was corrected the same day."
+  ],
+  "done_when": [
+    "an unknown-model error gets its own fixed code, rests that profile and leases the job to its fallback; a test covers it"
+  ]
+}
