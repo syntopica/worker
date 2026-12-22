@@ -1469,3 +1469,16 @@ clock, the simulated host state and the fake Ollama and OpenRouter servers are
 ported with the scenarios that use them. The contract fixtures are decoded by
 the Go types with unknown fields refused, so a field added on one side fails
 the other's tests.
+
+### Amendment 2026-12-22 - a model its runner no longer serves rests like a wall
+
+A CLI update withdrew the models several profiles named. Every attempt ended
+`runner_failed` in about two seconds, the attempts were charged, and 56 jobs
+failed without reaching their configured fallbacks (2026-12-15 to 2026-12-21).
+A runner that says it does not know the model now ends `unknown_model`. The
+coordinator settles it as it settles `quota_wall`: the `runner:model` key rests
+for the runner's cooldown, the attempt is not charged, and the job is leased to
+its next fallback. With no fallback the job waits and the model is tried again
+once per cooldown, so correcting the profile releases it. An `unknown_model`
+from a local or remote endpoint still charges the attempt. The node logs the
+code with the runner and model names, as for `runner_failed`.

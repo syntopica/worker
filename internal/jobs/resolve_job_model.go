@@ -28,7 +28,7 @@ func resolveJobModel(cfg *config.Config, sub *submission) (string, error) {
 		}
 	}
 
-	return "", bad("unknown_model")
+	return "", bad(codeUnknownModel)
 }
 
 // checkTaskGrant says whether a queue's grant covers a task's profile,

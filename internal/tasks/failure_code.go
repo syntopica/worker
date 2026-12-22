@@ -10,18 +10,24 @@ const failureTail = 2048
 var (
 	authFailure = regexp.MustCompile(`(?i)\b401\b|unauthori[sz]ed|not logged in|please (?:log|sign) in` +
 		`|authentication (?:failed|required)|invalid api key`)
+	// Every runner words a model it does not serve its own way.
+	modelFailure       = regexp.MustCompile(`(?i)is not recognized as a known model|issue with the selected model`)
 	rateFailure        = regexp.MustCompile(`(?i)\b429\b|rate.?limit|too many requests`)
 	unavailableFailure = regexp.MustCompile(`(?i)\b50[234]\b|overloaded|service unavailable|temporarily unavailable` +
 		`|stream disconnected|connection (?:reset|refused|closed)|timed out`)
 )
 
 // failureCode names why a runner failed from the end of its own messages:
-// the first matching code, else runner_failed. The code is a label for the
-// owner; it rests nothing, and the text itself is never kept.
+// the first matching code, else runner_failed. unknown_model rests the
+// profile's model at the coordinator; the others are labels for the owner. The
+// text itself is never kept.
 func failureCode(messages string) reason {
 	tail := messages[max(0, len(messages)-failureTail):]
 
 	switch {
+	// Read in full: the list of served models that follows can outgrow the tail.
+	case modelFailure.MatchString(messages):
+		return unknownModel
 	case authFailure.MatchString(tail):
 		return runnerAuth
 	case rateFailure.MatchString(tail):

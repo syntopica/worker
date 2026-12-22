@@ -16,6 +16,7 @@ const (
 	runnerAuth        reason = "runner_auth"
 	rateLimited       reason = "rate_limited"
 	runnerUnavailable reason = "runner_unavailable"
+	unknownModel      reason = "unknown_model"
 	timedOut          reason = "timeout"
 	quotaWall         reason = "quota_wall"
 	noOutput          reason = "no_output"

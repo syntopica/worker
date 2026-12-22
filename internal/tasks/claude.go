@@ -25,6 +25,17 @@ func claude() *runner {
 
 			return reply.text("result")
 		},
+		// An error envelope's result is the CLI's own message.
+		failures: func(stdout string) string {
+			reply := parseEnvelope(stdout)
+			if reply == nil || !reply.isError() {
+				return ""
+			}
+
+			message, _ := reply.text("result")
+
+			return message
+		},
 		usage: func(stdout string) map[string]any {
 			return parseEnvelope(stdout).usage("input_tokens", "output_tokens")
 		},

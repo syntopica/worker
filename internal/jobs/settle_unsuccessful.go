@@ -16,7 +16,7 @@ func settleUnsuccessful(
 		return stateQueued, requeueJob(ctx, tx, job.ID, code, now, now)
 	case report.Outcome == outcomePreempted:
 		return preemptJob(ctx, tx, cfg, job, now)
-	case code == codeQuotaWall:
+	case code == codeQuotaWall, code == codeUnknownModel && ranOnRunner(cfg, job, report):
 		return stateQueued, requeueAfterWall(ctx, tx, cfg, job, report, now)
 	default:
 		if code == "" {

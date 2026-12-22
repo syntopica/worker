@@ -132,9 +132,9 @@ func (a *attempt) judge(done *finished, answerFile string) *link.Completion {
 	}
 
 	how, why, output := done.verdict()
-	if why == runnerFailed {
+	if why == runnerFailed || why == unknownModel {
 		// Executor metadata only: runner text can repeat private task content.
-		a.loop.logf("worker: runner_failed %s:%s\n", a.profile.Runner, a.profile.Model)
+		a.loop.logf("worker: %s %s:%s\n", why, a.profile.Runner, a.profile.Model)
 	}
 
 	report := a.report(how, why)

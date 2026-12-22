@@ -7,6 +7,8 @@ import (
 	"github.com/syntopica/worker/internal/store"
 )
 
+// requeueAfterWall rests the runner model that hit a quota wall, or that its
+// runner no longer serves, and requeues the job uncharged for its fallback.
 func requeueAfterWall(
 	ctx context.Context, tx store.Conn, cfg *config.Config, job *jobRow, report *CompletionReport, now float64,
 ) error {
@@ -37,5 +39,5 @@ func requeueAfterWall(
 	if job.Kind == kindInference || name != job.Model || len(cfg.Queues[job.Queue].Fallbacks[job.Model]) > 0 {
 		due = now
 	}
-	return requeueJob(ctx, tx, job.ID, codeQuotaWall, now, due)
+	return requeueJob(ctx, tx, job.ID, report.ErrorCode, now, due)
 }

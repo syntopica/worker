@@ -146,7 +146,14 @@ func TestRunnersEndings(t *testing.T) {
 		"agy incomplete stream":  {"agy", `echo '{"event": "step_update", "text": "partial"}'`, "failed/no_output"},
 		"agy incomplete, exit 1": {"agy", `echo '{"event": "step_update", "text": "partial"}'; exit 1`, "failed/runner_failed"},
 		"agy incomplete, exit 2": {"agy", `echo '{"event": "step_update", "text": "partial"}'; exit 2`, "failed/runner_failed"},
-		"cursor out of usage":    {"cursor", `printf '%s' "` + outOfUsage + `" >&2; exit 1`, "failed/quota_wall"},
+		"agy unknown model": {
+			"agy", `echo 'model m-1 is not recognized as a known model or custom model in settings' >&2; exit 1`, "failed/unknown_model",
+		},
+		"claude unknown model": {
+			"claude", `echo '{"is_error": true, "result": "There is an issue with the selected model (m-1). It may not exist"}'; exit 1`,
+			"failed/unknown_model",
+		},
+		"cursor out of usage": {"cursor", `printf '%s' "` + outOfUsage + `" >&2; exit 1`, "failed/quota_wall"},
 		"cursor quoting its wall": {
 			"cursor", `printf '{"is_error": false, "result": "{\\"s\\": \\"%s\\"}"}' "` + outOfUsage + `"`, "succeeded/",
 		},
