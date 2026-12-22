@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-69c395ca-06da-4034-a3f3-67db586c2e8f",
+  "title": "Decide whether the one-time-code redaction should skip years after the word code",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "decision",
+  "created": "2026-12-22",
+  "notes": [
+    "2026-12-22: the oneTimeCode pattern in internal/redact/credentials.go masks the year in 'Claude Code ... 2026' or 'VS Code in 2026' in every prompt. 15 lines on 6 published wiki pages lost a value this way (repaired in wiki 5b4f0d4d9). The clips engine now restores the text on its side (clips 31c4396), but every other producer still reads the mask. Option: exempt 19xx and 20xx when no digits follow; cost: a real 4-digit code in that range would pass."
+  ],
+  "done_when": [
+    "the owner has chosen, and a redaction test states the chosen behaviour"
+  ]
+}
