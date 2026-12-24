@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-86a601e3-ff50-4147-bbc7-5e521451b52a",
   "title": "Validate profile timeout_s and bound the runner output that is read",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "chore",
   "priority": "low",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "Load refuses a non-positive or oversized timeout_s; stdout and stderr are read up to a fixed tail"
+  ],
+  "closed": "2026-12-24",
+  "result": "Validate profile timeout_s and bound the runner output that is read",
+  "evidence": [
+    "ae4dd12 and 6053466: Load refuses timeout_s outside 0 to 86400; stdout, stderr and answer file read up to a 64 MiB tail; full gate passed"
   ]
 }

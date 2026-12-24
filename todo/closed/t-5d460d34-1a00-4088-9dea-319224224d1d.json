@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-5d460d34-1a00-4088-9dea-319224224d1d",
   "title": "Refuse a non-positive runner cooldown_s at load",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "low",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "Load fails on cooldown_s <= 0, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Refuse a non-positive runner cooldown_s at load",
+  "evidence": [
+    "ae4dd12: Load refuses cooldown_s outside 0 to 40 days; cases in TestAnInvalidConfigIsRefused; full gate passed"
   ]
 }

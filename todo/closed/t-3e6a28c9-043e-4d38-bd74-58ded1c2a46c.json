@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-3e6a28c9-043e-4d38-bd74-58ded1c2a46c",
   "title": "Authenticate before reading the request body",
-  "state": "in_progress",
+  "state": "done",
   "category": "security",
   "type": "chore",
   "priority": "low",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "An unauthenticated request gets 401 without its body being read"
+  ],
+  "closed": "2026-12-24",
+  "result": "Authenticate before reading the request body",
+  "evidence": [
+    "b36ff28: 401, 403 and 404 are answered without reading the body (TestARefusedPrincipalsBodyIsNeverRead); full gate passed"
   ]
 }

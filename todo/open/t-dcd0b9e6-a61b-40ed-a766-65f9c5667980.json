@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-dcd0b9e6-a61b-40ed-a766-65f9c5667980",
   "title": "Clean up orphan runners and stale task scratch directories at task loop start, and kill the group after a normal exit",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "chore",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-08",
   "created_by": "agent:claude",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Review 2026-12-08, finding 9 and 10 in docs/audits/review-2026-12-08.md. internal/tasks/process.go:34,84-86, internal/tasks/attempt.go:38-43."
   ],
