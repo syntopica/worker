@@ -18,6 +18,8 @@ type Config struct {
 	MaxParkedRuns int
 	// SplitAfterPreemptions is the preemption count that splits a job.
 	SplitAfterPreemptions int
+	// MaxUnchargedRequeues bounds the attempts one job may hand back uncharged.
+	MaxUnchargedRequeues int
 	// RunnerCooldown is how long a runner rests after a quota wall.
 	RunnerCooldown map[string]time.Duration
 	// RunnerMaxConcurrent caps a runner's live attempts across all nodes.

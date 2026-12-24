@@ -15,6 +15,7 @@ const (
 	defaultPayloadBytes = 1_048_576
 	defaultSplit        = 8
 	defaultParkedRuns   = 3
+	defaultUncharged    = 100
 	defaultPreemptions  = 3
 )
 
@@ -56,6 +57,7 @@ func Load(path string) (*Config, error) {
 		MaxSplit:              orDefault(raw.MaxSplit, defaultSplit),
 		MaxParkedRuns:         orDefault(raw.MaxParkedRuns, defaultParkedRuns),
 		SplitAfterPreemptions: orDefault(raw.SplitAfterPreemptions, defaultPreemptions),
+		MaxUnchargedRequeues:  orDefault(raw.MaxUnchargedRequeues, defaultUncharged),
 	}
 
 	err = fill(config, &raw, filepath.Dir(path))

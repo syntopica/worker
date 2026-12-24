@@ -1609,3 +1609,17 @@ a helper that outlived its leader there is left alone. A root that is not the
 user's own private directory is refused, and tasks fail with `node_error`.
 
 When a runner ends normally, whatever is left of its process group is killed.
+
+### Amendment 2026-12-24 - uncharged hand-backs have a ceiling
+
+A job handed back uncharged (`rate_limited`, `node_shutdown`, or an unpinned
+inference job's `no_output`) is still due at once. After more than
+`max_uncharged_requeues` such attempts (default 100) each further one is charged
+like a failure, with its backoff, so a job that keeps coming back ends.
+
+### Amendment 2026-12-24 - token revocation and credential file modes
+
+`worker token revoke --name NAME` removes a principal and its token file on the
+coordinator's machine. The token stops authenticating at once; a lease its node
+still holds expires and is charged like any lost lease. The commands refuse a
+token or OpenRouter key file that its group or other users can read.

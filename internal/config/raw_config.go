@@ -11,6 +11,7 @@ type rawConfig struct {
 	MaxSplit              *int                  `json:"max_split"`
 	MaxParkedRuns         *int                  `json:"max_parked_runs"`
 	SplitAfterPreemptions *int                  `json:"split_after_preemptions"`
+	MaxUnchargedRequeues  *int                  `json:"max_uncharged_requeues"`
 	Profiles              map[string]rawProfile `json:"profiles"`
 	Runners               map[string]rawRunner  `json:"runners"`
 }

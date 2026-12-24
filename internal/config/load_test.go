@@ -83,13 +83,13 @@ func TestDefaultsFillEveryOptionalValue(t *testing.T) {
 		Name: "node-a", Trust: "owner", IdleThreshold: 5 * time.Minute, MemoryBudgetGB: 44,
 		OllamaURL: "http://127.0.0.1:11434", OllamaLaunchdLabel: "label-a", MinFreePct: 15, RemoteSlots: 1, TaskSlots: 1,
 	}
-	limits := [...]int{config.ListenPort, config.MaxPayloadBytes, config.MaxSplit, config.MaxParkedRuns, config.SplitAfterPreemptions}
+	limits := [...]int{config.ListenPort, config.MaxPayloadBytes, config.MaxSplit, config.MaxParkedRuns, config.SplitAfterPreemptions, config.MaxUnchargedRequeues}
 
 	if !reflect.DeepEqual(config.Queues["pa.bulk"], bulk) || !reflect.DeepEqual(config.Nodes["node-a"], node) {
 		t.Errorf("queue %+v node %+v", config.Queues["pa.bulk"], config.Nodes["node-a"])
 	}
 
-	if limits != [...]int{8765, 1_048_576, 8, 3, 3} || config.ListenHost != "127.0.0.1" {
+	if limits != [...]int{8765, 1_048_576, 8, 3, 3, 100} || config.ListenHost != "127.0.0.1" {
 		t.Errorf("limits %v", limits)
 	}
 

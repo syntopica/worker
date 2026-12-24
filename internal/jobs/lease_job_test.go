@@ -38,9 +38,9 @@ func openJobs(t *testing.T) *store.Store {
 
 func jobConfig() *config.Config {
 	return &config.Config{
-		MaxPayloadBytes: 10000,
-		Producers:       map[string][]string{"producer": {"work"}},
-		Models:          map[string]config.ModelPin{"model": {ColdGB: 2}},
+		MaxPayloadBytes: 10000, MaxUnchargedRequeues: 2,
+		Producers: map[string][]string{"producer": {"work"}},
+		Models:    map[string]config.ModelPin{"model": {ColdGB: 2}},
 		Nodes: map[string]config.NodePolicy{
 			"local": {Trust: "owner", MemoryBudgetGB: 10},
 			"other": {Trust: "guest", MemoryBudgetGB: 10},
