@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-c0061ae6-9c85-4a64-b08e-b55245a6e262",
   "title": "Do not settle an empty or failed OpenRouter answer as succeeded",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Observed: decodeAnswer (internal/remote/open_router.go:114-153) reads only message.content, so a 200 whose choice has no text, or that ended with finish_reason error, becomes an answer, and settle (internal/remote/attempt.go) reports it as succeeded. A job without a schema then ends succeeded with an empty text, and no other executor is tried.",
     "Evidence (Post against the package's fake server, 2026-12-24): content null with finish_reason stop, content empty with finish_reason length and only reasoning, and finish_reason error with choices[0].error code 502 all return an answer with empty content and no code. Text that stops halfway next to a choice error is delivered as complete in the same way.",

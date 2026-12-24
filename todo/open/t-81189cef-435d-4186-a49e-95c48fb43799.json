@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-81189cef-435d-4186-a49e-95c48fb43799",
   "title": "Send a held completion even while the loop is not asking for work",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Observed: a completion the coordinator could not receive (429, 5xx, or no answer) is held and sent again only from inside the next lease request. A loop that is not asking for work never makes one, so the finished answer waits although the coordinator is back. Its 60 s lease then expires, the late answer is refused with 409 and dropped, the work runs again charged as lease_lost, and a job on its last attempt fails. This happens on battery, under memory pressure and its two-minute recovery, during a failure rest (15 minutes to 2 hours), with the owner active on a local-idle-only node, during a runner breaker rest, and in the 15-minute rest of the remote loop without headroom.",
     "Evidence: Flush is called only in internal/link/coordinator.go lease() and internal/tasks/on_demand.go:49. The loops return first: internal/node/node_step.go:50 (lease at :54), internal/tasks/loop.go:104 and :109 (lease at :118), internal/remote/loop.go:90 (lease at :93). One-file test with a real link.Coordinator whose first completion is answered 503 and which then works: on battery, 10 steps of the task loop gave 1 completion request, no lease request, and the answer still held; on mains power it was delivered on the next step. The same on the node loop, where 21 host reports were delivered meanwhile. The remote loop and the lease expiry were read, not run. The spec amendment of 2026-09-30, item 4, says a held completion is retried before the next lease request and does not consider a loop that makes none; section 10 says it is retried.",

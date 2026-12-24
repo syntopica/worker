@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-f0da3a04-3724-4043-9ee7-398543f3f88d",
   "title": "Match the denied worker state directory by file identity, not by path spelling",
-  "state": "pending",
+  "state": "in_progress",
   "category": "security",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Observed: on a file system that ignores letter case (the macOS default), a task entry that spells the worker's state directory with other capitals is not refused with input_denied; the file is copied into the runner's workspace. internal/tasks/build_workspace.go:58 calls within(denied, source), which compares strings, and filepath.EvalSymlinks (line 48) keeps the spelling the caller gave.",
     "Evidence: with an input root that contains worker/state, buildWorkspace answers input_denied for worker/state/tokens/a.token, but no reason for worker/State/tokens/a.token and for WORKER/state/tokens/a.token, and the copy holds the file's content (single-package test with a temporary directory, 2026-12-24).",

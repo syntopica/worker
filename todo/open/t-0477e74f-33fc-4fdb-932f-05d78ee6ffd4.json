@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-0477e74f-33fc-4fdb-932f-05d78ee6ffd4",
   "title": "Classify an agy error from its result line, as codex and claude errors are",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Observed: when agy fails, its message is in the error field of its final result on stdout. internal/tasks/finished.go:41-46 names a failure from stderr plus the runner's failures function, and agy (internal/tasks/agy.go:27-61) has none; only the wall check reads that field, through judged. So a 429, a 401, an unserved model or a 503 reported there ends runner_failed: the attempt is charged, neither the model nor the runner rests, and the job can use up its attempts without reaching its fallback, which is what the amendments of 2026-12-22 and 2026-12-24 prevent for these codes.",
     "Evidence: overlay test on finished.verdict with exit 1 and a final result {status: ERROR, error: <message>}. For '429 Too Many Requests', '401 Unauthorized', 'is not recognized as a known model' and '503 service unavailable' agy gives runner_failed four times; the same messages in a codex error event or a claude error envelope give rate_limited, runner_auth, unknown_model and runner_unavailable. The captured testdata/agy_error_envelope.json shows agy using that field for a quota error. Not observed on a live run: which of these errors agy also repeats on stderr.",
