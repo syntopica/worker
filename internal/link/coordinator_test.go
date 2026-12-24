@@ -113,10 +113,10 @@ func TestCoordinatorUnreachableNeverFails(t *testing.T) {
 	}
 }
 
-func TestCoordinatorHeartbeatIsFalseOnlyWhenFenced(t *testing.T) {
+func TestCoordinatorHeartbeatIsFalseOnlyWhenNothingCanBeCompleted(t *testing.T) {
 	t.Parallel()
 
-	for status, alive := range map[int]bool{200: true, 409: false, 500: true, 401: true} {
+	for status, alive := range map[int]bool{200: true, 409: false, 500: true, 429: true, 401: false, 403: false} {
 		coordinator, node := serve(t, status, "{}")
 
 		if node.Heartbeat(t.Context(), "a", 3, true) != alive {

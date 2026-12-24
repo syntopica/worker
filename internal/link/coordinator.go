@@ -66,9 +66,9 @@ func (c *Coordinator) LeaseTask(ctx context.Context, request *TaskRequest) *cont
 	return c.lease(ctx, request)
 }
 
-// Heartbeat keeps an attempt's lease. It is false only when the attempt was
-// fenced out (409): stop, do not complete. An unreachable coordinator keeps
-// the attempt.
+// Heartbeat keeps an attempt's lease. It is false only when the attempt can no
+// longer be completed: fenced out (409), or the token no longer accepted (401,
+// 403). Stop, do not complete. An unreachable coordinator keeps the attempt.
 func (c *Coordinator) Heartbeat(ctx context.Context, attemptID string, generation int64, draining bool) bool {
 	body := struct {
 		Generation int64 `json:"generation"`
@@ -77,7 +77,12 @@ func (c *Coordinator) Heartbeat(ctx context.Context, attemptID string, generatio
 
 	status, _ := c.post(ctx, "/v1/attempts/"+url.PathEscape(attemptID)+"/heartbeat", body)
 
-	return status != http.StatusConflict
+	switch status {
+	case http.StatusConflict, http.StatusUnauthorized, http.StatusForbidden:
+		return false
+	default:
+		return true
+	}
 }
 
 // Complete delivers a completion now, or holds it for Flush when the
