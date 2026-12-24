@@ -6,15 +6,20 @@ import (
 	"github.com/syntopica/worker/internal/config"
 )
 
-// AnotherRung reports whether a job's ladder holds an executor kind, not
-// excluded by the job, that gave it no unusable answer.
-func AnotherRung(c *Candidate, cfg *config.Config) bool {
-	for provider := range LadderProviders(cfg, c.Queue, c.Privacy, c.Model) {
-		kind := kindRunner
-		if provider == kindOllama || provider == kindOpenRouter {
-			kind = provider
+// AnotherRung reports whether an executor kind that gave a job no unusable
+// answer can take it now, on some configured node: a runner that is not in
+// cooling, OpenRouter below the queue's caps, or the local model.
+func AnotherRung(c *Candidate, cfg *config.Config, cooling, capped map[string]bool) bool {
+	for name := range cfg.Nodes {
+		node := Node{Name: name, Trust: cfg.Nodes[name].Trust}
+		if _, routed := RunnerRouteProfile(c, cfg, cooling, node); routed {
+			return true
 		}
-		if !slices.Contains(c.Unusable, kind) && !slices.Contains(c.ExcludeProviders, provider) {
+		if !capped[c.Queue] && OpenRouterMayTake(c, cfg, node.Trust) {
+			return true
+		}
+		if !RungSpent(c, kindOllama) && !slices.Contains(c.ExcludeProviders, kindOllama) &&
+			PrivacyAllows(cfg, c.Privacy, kindOllama, node.Trust) {
 			return true
 		}
 	}

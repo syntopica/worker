@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/syntopica/worker/internal/config"
 	"github.com/syntopica/worker/internal/jobs"
 )
 
@@ -82,4 +83,20 @@ func TestARepeatedRetryOfASensitiveJobReturnsTheSameCopy(t *testing.T) {
 	if err != nil || again.Created || again.ID != first.ID {
 		t.Fatalf("second RetryJob() = %v, %v; want the same copy %s", again, err, first.ID)
 	}
+}
+
+func TestARetryKeepsTheModelChosenForItsMinimumContext(t *testing.T) {
+	t.Parallel()
+	data := jobTestStore{openJobs(t), jobConfig()}
+	data.cfg.Models = map[string]config.ModelPin{"small": {NumCtx: 8192}, "large": {NumCtx: 40960}}
+	queue := data.cfg.Queues["work"]
+	queue.Tiers = map[string]config.TierRoute{"strong": {Models: []string{"small"}}}
+	data.cfg.Queues["work"] = queue
+	id := submit(t, data.store, data.cfg, strings.Replace(document, `"models":["model"]`,
+		`"models":["large"],"min_context":32000},"tier":"strong","x":{`, 1))
+	corrupt(t, data, "UPDATE jobs SET state = 'failed'")
+	if _, err := jobs.RetryJob(t.Context(), data.store, data.cfg, id, "operator", 3); err != nil {
+		t.Fatal(err)
+	}
+	requireCount(t, data, "SELECT count(*) FROM jobs WHERE model = 'large'", 2)
 }

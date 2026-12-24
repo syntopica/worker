@@ -57,7 +57,7 @@ func prepareRetry(
 	if grantErr := checkQueueGrant(cfg, job.Producer, sub.Queue); grantErr != nil {
 		return contract.Submitted{}, grantErr
 	}
-	model, err := resolveJobModel(cfg, sub)
+	model, err := retryModel(cfg, job, sub)
 	if err != nil {
 		return contract.Submitted{}, err
 	}

@@ -12,9 +12,12 @@ func settleUnsuccessful(
 	ctx context.Context, tx store.Conn, cfg *config.Config, job *jobRow, report *CompletionReport, now float64,
 ) (string, error) {
 	code := report.ErrorCode
+	movesOn, err := emptyAnswerMovesOn(ctx, tx, cfg, job, report, now)
+	if err != nil {
+		return "", err
+	}
 	switch {
-	case code == codeRateLimited && !ranOnRunner(cfg, job, report), code == "node_shutdown",
-		code == codeNoOutput && emptyAnswerMovesOn(cfg, job, report):
+	case code == codeRateLimited && !ranOnRunner(cfg, job, report), code == "node_shutdown", movesOn:
 		return requeueUncharged(ctx, tx, cfg, job, code, now)
 	case report.Outcome == outcomePreempted:
 		return preemptJob(ctx, tx, cfg, job, now)

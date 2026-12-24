@@ -44,7 +44,7 @@ A task names its own profile, so a task with a non-empty `exclude_providers` is 
 
 ## Context window
 
-`requirements.min_context` is the smallest context window, in tokens, that fits an inference job. A model configured with less is passed over, the queue's tier models included; when no known model fits, the submit is refused with `400 context_too_small`. It is not checked for a job that OpenRouter or a runner takes from the queue. `requirements.capability` is a note for people: no routing reads it.
+`requirements.min_context` is the smallest context window, in tokens, that fits an inference job. A model configured with less is passed over, the queue's tier models included; when no known model fits, the submit is refused with `400 context_too_small`. It is not checked for a job that OpenRouter or a runner takes from the queue. A prompt the local model cannot hold whole is never cut to fit: the attempt fails with `context_too_small`. `requirements.capability` is a note for people: no routing reads it.
 
 ## Lifecycle
 
@@ -67,7 +67,7 @@ A result row with a non-null `control` carries no output, executor or usage, and
 The codes a `failed` result can carry come from a fixed vocabulary; none ever contains provider or generated text. A code without a retry of its own ends the job once `max_attempts` are spent.
 
 - Any kind: `lease_lost`, `preemption_exhausted`, `schema_violation` (its `detail` may add `schema_path`, a JSON pointer into the producer's schema naming the first rule the output broke), `executor_error`, `node_error` (the node failed unexpectedly), `privacy_refused` (the node's own policy forbids running the job there), `payload_lost` (the stored input is gone or corrupt; resubmit the job), `timeout`, `no_output` (the model or runner answered with nothing) and `output_too_large` (the answer is larger than the coordinator accepts).
-- Inference: `transport_error`, `bad_response`, `unknown_model`, `model_not_free` (a route names an OpenRouter model that is not free), `no_eligible_executor` (the job's `exclude_providers` removed every executor its queue could have used; it fails at submit and is never retried elsewhere) and `http_<status>` for a non-200 answer from the backend, where `<status>` is the numeric status only.
+- Inference: `transport_error`, `bad_response`, `context_too_small` (the prompt does not fit the local model's context window), `unknown_model`, `model_not_free` (a route names an OpenRouter model that is not free), `no_eligible_executor` (the job's `exclude_providers` removed every executor its queue could have used; it fails at submit and is never retried elsewhere) and `http_<status>` for a non-200 answer from the backend, where `<status>` is the numeric status only.
 - Runners, for tasks and for inference routed to one: `runner_failed` (the runner exited non-zero with no answer, or could not start), `runner_unavailable` (its provider was down or overloaded), `runner_auth` (it is not signed in), `input_missing`, `input_denied` (the entry is inside the worker's own state), `input_too_large`, `inputs_not_allowed` and `unknown_profile`.
 - Only after the job has been handed back uncharged more than `max_uncharged_requeues` times: `rate_limited` (a provider's 429) and `node_shutdown` (the node stopped mid-attempt). Before that the job is requeued at once and no attempt is charged.
 

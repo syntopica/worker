@@ -1815,15 +1815,18 @@ lost the answer and charged the attempt as a lost lease.
 
 This replaces the rule that a runner rung is skipped after `no_output`.
 
-An answer is unusable when it is empty (`no_output`) or breaks the job's schema
-(`schema_violation`). For six hours after one, that executor kind (local model,
-OpenRouter or runners) leaves the unpinned inference job to the kinds of its
-queue's ladder that have not failed it this way, less those the job excludes or
-its class forbids. When none is left, every kind may try again, so a job with
-one possible executor keeps retrying there.
+An answer is unusable when it is empty (`no_output`), breaks the job's schema
+(`schema_violation`) or could not be made because the prompt does not fit the
+local model (`context_too_small`). For six hours after one, that executor kind (local model,
+OpenRouter or runners) leaves the unpinned inference job to a kind of its
+queue's ladder that has not failed it this way and can take it now on some
+configured node: not excluded by the job, allowed for its class, no runner
+cooldown, no OpenRouter cap reached. A runner that is only busy still counts.
+When none is left, every kind may try again, so a job with one possible executor
+keeps retrying there.
 
 An empty answer is still uncharged only when a runner gave it to an unpinned
-inference job and another kind is left. The local model and OpenRouter now
+inference job and another such kind is left. The local model and OpenRouter now
 report `no_output` too, and that is charged with the usual backoff, since each
 costs time or a daily request. Before, their empty answers were delivered as
 `succeeded`.
@@ -1890,10 +1893,20 @@ refused with `exclusions_not_supported`.
 - A wall report's rest for a key the coordinator's configuration lacks is
   ignored; the others apply. A malformed value still refuses the report.
 - A repeated retry of a job finds its copy before it reads the original's input,
-  which the first retry may have deleted.
+  which the first retry may have deleted. The copy of an inference job keeps its
+  model while that is configured, since `min_context` is not stored.
 - `worker run` polls again after an unanswered poll or a 5xx until `--wait` ends,
   then exits 4. The producer and admin commands refuse redirects.
 - `worker backup --daily [--keep N] DIR` writes the day's file and removes its
   oldest beyond N (default 14). A launchd template runs it once a day.
 - Section 13 no longer promises a `queue` command, database busy time or
   headroom per account, which were never built.
+
+### Amendment 2026-12-24 - a prompt is never cut to fit
+
+Requests to Ollama carry `truncate: false`. Without it Ollama drops the start of
+a prompt longer than `num_ctx` and answers the rest, which was delivered as
+`succeeded`; measured with 0.34.4, 2017 tokens became 258. It now refuses, and
+the attempt fails with `context_too_small`, which is charged and moves the job to
+another executor as an unusable answer does. `shift` is left at its default: an
+answer that outgrows the window may still lose the start of the context.

@@ -13,10 +13,6 @@ import (
 	"github.com/syntopica/worker/internal/store"
 )
 
-// unusableFor is how long, in seconds, an executor kind that answered a job
-// with nothing or against its schema leaves it to the others.
-const unusableFor = 6 * hourSeconds
-
 // loadCandidates applies queue and privacy limits before ranking, so a
 // backlog the node cannot see cannot hide work it may run.
 func loadCandidates(

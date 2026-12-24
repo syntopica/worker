@@ -12,7 +12,7 @@ import (
 // unusable answer.
 func OpenRouterMayTake(c *Candidate, cfg *config.Config, trust string) bool {
 	route := cfg.Queues[c.Queue].OpenRouter
-	if route == nil || slices.Contains(c.ExcludeProviders, kindOpenRouter) || RungSpent(c, cfg, kindOpenRouter) {
+	if route == nil || slices.Contains(c.ExcludeProviders, kindOpenRouter) || RungSpent(c, kindOpenRouter) {
 		return false
 	}
 	_, mapped := route.Models[c.Model]

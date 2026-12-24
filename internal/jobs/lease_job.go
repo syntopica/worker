@@ -50,11 +50,15 @@ func selectLease(ctx context.Context, tx store.Conn, cfg *config.Config, req *le
 	if err != nil {
 		return nil, err
 	}
-	spent, err := openrouterSpentToday(ctx, tx, req.now)
+	req.capped, err = cappedQueues(ctx, tx, cfg, req.now)
 	if err != nil {
 		return nil, err
 	}
-	req.capped = policy.CappedQueues(cfg, spent)
+	resting, err := restingRunners(ctx, tx, req.now)
+	if err != nil {
+		return nil, err
+	}
+	policy.ForgetSpentRungs(candidates, cfg, resting, req.capped)
 	candidates = leaseCandidates(candidates, cfg, req)
 	if profile, found := cfg.Profiles[req.request.Profile]; found && req.request.Profile != "" {
 		candidates, err = onDemandPayloads(ctx, tx, candidates, &profile, req.now)

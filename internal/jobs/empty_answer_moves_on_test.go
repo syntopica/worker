@@ -1,6 +1,8 @@
 package jobs_test
 
 import (
+	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/syntopica/worker/internal/config"
@@ -98,4 +100,75 @@ func TestOnlyARunnersEmptyAnswerIsFree(t *testing.T) {
 	if err := data.store.QueryRowContext(t.Context(), "SELECT attempts FROM jobs WHERE id = ?", id).Scan(&charged); err != nil || charged != 1 {
 		t.Fatalf("charged %d attempts, %v; want 1", charged, err)
 	}
+}
+
+func TestASpentRunnerIsChargedOnceEveryExecutorFailed(t *testing.T) {
+	t.Parallel()
+	data := laddered(t, "ollama", "runner")
+	queue := data.cfg.Queues["work"]
+	queue.LocalAfter = 0
+	data.cfg.Queues["work"] = queue
+	id := submit(t, data.store, data.cfg, strictDocument)
+	runner := &policy.LeaseRequest{Node: "local", Kind: "task"}
+	answerBadly(t, data, runner, "auto-cli", noAnswer, 1)
+	answerBadly(t, data, localLeaseRequest(), "ollama", noAnswer, 1)
+	answerBadly(t, data, runner, "auto-cli", noAnswer, 1000)
+	requireNoLease(t, data, runner, 1001)
+	var charged int
+	if err := data.store.QueryRowContext(t.Context(), "SELECT attempts FROM jobs WHERE id = ?", id).Scan(&charged); err != nil || charged != 2 {
+		t.Fatalf("charged %d attempts, %v; want 2", charged, err)
+	}
+}
+
+func TestASpentExecutorDoesNotWaitForOneThatCannotTakeTheJob(t *testing.T) {
+	t.Parallel()
+	runner := &policy.LeaseRequest{Node: "local", Kind: "task"}
+	for name, block := range map[string]func(t *testing.T, data jobTestStore){
+		"OpenRouter capped": func(_ *testing.T, data jobTestStore) {
+			queue, none := data.cfg.Queues["work"], 0
+			queue.Runner, queue.OpenRouter.DailyCap = nil, &none
+			data.cfg.Queues["work"] = queue
+		},
+		"runner resting": func(t *testing.T, data jobTestStore) {
+			t.Helper()
+			queue := data.cfg.Queues["work"]
+			queue.OpenRouter = nil
+			data.cfg.Queues["work"] = queue
+			corrupt(t, data, "INSERT INTO cooldowns (runner, until) VALUES ('auto-cli', 9e9)")
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			data := laddered(t, "ollama", "openrouter", "runner")
+			block(t, data)
+			submit(t, data.store, data.cfg, strictDocument)
+			answerBadly(t, data, localLeaseRequest(), "ollama", brokenSchema, 1)
+			requireNoLease(t, data, runner, 100)
+			leaseAt(t, localLeaseRequest(), data, 100)
+		})
+	}
+}
+
+func TestAPromptTooLongForTheLocalModelMovesOn(t *testing.T) {
+	t.Parallel()
+	data := laddered(t, "ollama", "runner")
+	submit(t, data.store, data.cfg, strictDocument)
+	answerBadly(t, data, localLeaseRequest(), "ollama", "context_too_small", 3601)
+	requireNoLease(t, data, localLeaseRequest(), 3700)
+	leaseAt(t, &policy.LeaseRequest{Node: "local", Kind: "task"}, data, 3700)
+}
+
+func TestSpentJobsDoNotHideOnesTheExecutorMayTake(t *testing.T) {
+	t.Parallel()
+	data := laddered(t, "ollama", "runner")
+	queue := data.cfg.Queues["work"]
+	queue.MaxOutstanding = 300
+	data.cfg.Queues["work"] = queue
+	for index := range 201 {
+		submit(t, data.store, data.cfg, strings.Replace(strictDocument, `"s"`, fmt.Sprintf(`"s%d"`, index), 1))
+	}
+	corrupt(t, data, "UPDATE jobs SET error = 'schema_violation', created = CASE idempotency_key WHEN 's200' THEN 2 ELSE 1 END")
+	corrupt(t, data, `INSERT INTO attempts (job_id, id, generation, node, started, ended, error, provider)
+		SELECT id, 'a-' || id, 1, 'local', 1, 1, 'schema_violation', iif(idempotency_key = 's200', 'ollama', 'auto-cli') FROM jobs`)
+	leaseAt(t, &policy.LeaseRequest{Node: "local", Kind: "task"}, data, 10)
 }

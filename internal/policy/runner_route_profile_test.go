@@ -30,9 +30,6 @@ func TestTheRunnerRouteFallsBackWhileItsProfileRests(t *testing.T) {
 		{"excluded runner", cand("a", public, func(c *policy.Candidate) { c.ExcludeProviders = []string{"agy"} }), nil, owner(), "bulk.codex"},
 		{"class not allowed for runners", cand("a"), nil, owner(), ""},
 		{"a runner answered nothing", cand("a", public, func(c *policy.Candidate) { c.Unusable = []string{"runner"} }), nil, owner(), ""},
-		{"every executor answered badly", cand("a", public, func(c *policy.Candidate) {
-			c.Unusable = []string{"runner", "openrouter", "ollama"}
-		}), nil, owner(), "bulk.agy"},
 		{"no route", cand("a", public, func(c *policy.Candidate) { c.Queue = live }), nil, owner(), ""},
 	}
 

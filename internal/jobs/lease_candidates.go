@@ -17,11 +17,11 @@ func leaseCandidates(candidates []policy.Candidate, cfg *config.Config, req *lea
 	case req.request.Kind == kindOpenRouter:
 		return slices.DeleteFunc(candidates, func(c policy.Candidate) bool {
 			return req.capped[c.Queue] || slices.Contains(c.ExcludeProviders, kindOpenRouter) ||
-				policy.RungSpent(&c, cfg, kindOpenRouter)
+				policy.RungSpent(&c, kindOpenRouter)
 		})
 	default:
 		return slices.DeleteFunc(candidates, func(c policy.Candidate) bool {
-			return slices.Contains(c.ExcludeProviders, executorOllama) || policy.RungSpent(&c, cfg, executorOllama) ||
+			return slices.Contains(c.ExcludeProviders, executorOllama) || policy.RungSpent(&c, executorOllama) ||
 				policy.HeldForRemote(&c, cfg, req.cooling, req.capped, req.node, req.now)
 		})
 	}
