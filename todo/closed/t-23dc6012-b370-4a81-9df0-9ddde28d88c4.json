@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-23dc6012-b370-4a81-9df0-9ddde28d88c4",
   "title": "Honour or refuse requirements.min_context and requirements.capability",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -20,5 +20,10 @@
   ],
   "done_when": [
     "A submit with min_context above the first model's num_ctx resolves to the next model that fits, or is refused"
+  ],
+  "closed": "2026-12-24",
+  "result": "Honour or refuse requirements.min_context and requirements.capability",
+  "evidence": [
+    "parse_requirements_test.go: the next model that fits is chosen, tier models included, and context_too_small refuses the submit when none does. capability is documented as informative"
   ]
 }

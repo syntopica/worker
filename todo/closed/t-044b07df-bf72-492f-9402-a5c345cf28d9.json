@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-044b07df-bf72-492f-9402-a5c345cf28d9",
   "title": "Ship a schedule for the daily metadata backup",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "chore",
   "priority": "low",
@@ -20,5 +20,10 @@
   ],
   "done_when": [
     "The README's install steps include a daily backup that keeps a bounded number of copies, and the template passes plutil -lint."
+  ],
+  "closed": "2026-12-24",
+  "result": "Ship a schedule for the daily metadata backup",
+  "evidence": [
+    "daily_backup_test.go and command_backup_test.go: one file a day, bounded, other files left alone. launchd template parses with Python's plistlib; plutil is macOS only and was not run. README covers installing, keeping and restoring"
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-b23394ad-85e2-4c53-94ec-d100e7633e53",
   "title": "Refuse or honour exclude_providers on a task",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "A task submitted with exclude_providers is refused with a 400 that names it, or never leased to that provider"
+  ],
+  "closed": "2026-12-24",
+  "result": "Refuse or honour exclude_providers on a task",
+  "evidence": [
+    "parse_requirements_test.go: a task with a non-empty exclude_providers is refused with exclusions_not_supported; documented in the contract"
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-b4804c42-a92c-4759-8a2e-21200374eb46",
   "title": "Refuse a configuration key or privacy class the engine does not know",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -20,5 +20,10 @@
   ],
   "done_when": [
     "Load refuses an unknown key at any level and an unknown privacy class, naming it, with a load case for each."
+  ],
+  "closed": "2026-12-24",
+  "result": "Refuse a configuration key or privacy class the engine does not know",
+  "evidence": [
+    "decode_strict_test.go: a misspelled key at the top level, in a class, queue, profile, route, runner, shadow and tier, and an unknown class, are each refused by name. A newer file is refused by an older engine; the README says to upgrade first"
   ]
 }

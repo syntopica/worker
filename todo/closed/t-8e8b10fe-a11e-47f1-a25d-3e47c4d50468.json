@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8e8b10fe-a11e-47f1-a25d-3e47c4d50468",
   "title": "Report the queue, lease and database figures the spec promises, or drop them from it",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "chore",
   "priority": "low",
@@ -20,5 +20,10 @@
   ],
   "done_when": [
     "Every figure sections 7, 9 and 13 of the spec name is either reported by a command or no longer in the spec."
+  ],
+  "closed": "2026-12-24",
+  "result": "Report the queue, lease and database figures the spec promises, or drop them from it",
+  "evidence": [
+    "status prints recent failures, sampling, leases lost in the last hour and the write-ahead log size (render_report_test.go); the queue command, database busy time and headroom per account were struck from the spec"
   ]
 }

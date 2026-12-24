@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-2613ac58-55d2-4da0-a7fb-22fc4fe7b260",
   "title": "Keep worker run waiting when a poll cannot reach the coordinator",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "low",
@@ -20,5 +20,10 @@
   ],
   "done_when": [
     "A test in internal/cli/command_wait_for_result_test.go drops one poll and still prints the result with exit 0"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep worker run waiting when a poll cannot reach the coordinator",
+  "evidence": [
+    "command_wait_for_result_test.go: three dropped polls, or a 502, still end with the result and exit 0; without an answer until --wait it exits 4; a refusal still exits 1"
   ]
 }

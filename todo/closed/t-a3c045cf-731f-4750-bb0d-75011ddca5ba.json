@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-a3c045cf-731f-4750-bb0d-75011ddca5ba",
   "title": "List every error code a failed result can carry in the contract",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "chore",
   "priority": "low",
@@ -22,5 +22,10 @@
   ],
   "done_when": [
     "Every code that can end a job as failed is in contract/README.md, and a test compares that list with knownErrorCode"
+  ],
+  "closed": "2026-12-24",
+  "result": "List every error code a failed result can carry in the contract",
+  "evidence": [
+    "error_codes_test.go compares the vocabulary with contract/README.md; the paragraph is now a list with the missing codes, and README names every runner"
   ]
 }

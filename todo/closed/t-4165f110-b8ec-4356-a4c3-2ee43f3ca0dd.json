@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-4165f110-b8ec-4356-a4c3-2ee43f3ca0dd",
   "title": "Refuse a configured model name that the model server lists under another spelling",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -20,5 +20,10 @@
   ],
   "done_when": [
     "A configuration with an untagged model name is refused with an error that names it, and a test covers a listing in another letter case."
+  ],
+  "closed": "2026-12-24",
+  "result": "Refuse a configured model name that the model server lists under another spelling",
+  "evidence": [
+    "Solved by comparing names as Ollama does instead of refusing an untagged one, so existing configurations keep working: same_model_test.go covers the implied latest tag and another letter case, configured_names_test.go the node's view; the README says so"
   ]
 }

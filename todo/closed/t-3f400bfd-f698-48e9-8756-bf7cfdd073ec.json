@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-3f400bfd-f698-48e9-8756-bf7cfdd073ec",
   "title": "Apply a changed min_free_pct or max_load without restarting the node",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "low",
@@ -20,5 +20,10 @@
   ],
   "done_when": [
     "A changed min_free_pct or max_load decides the next sample without a restart, and the spec names every node setting that still needs one"
+  ],
+  "closed": "2026-12-24",
+  "result": "Apply a changed min_free_pct or max_load without restarting the node",
+  "evidence": [
+    "linux_sampler_test.go: changed limits decide the next sample; the executors read them from the current configuration; the spec and the README name the settings that need a restart"
   ]
 }

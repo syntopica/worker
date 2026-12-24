@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-b20578e1-eab7-4567-bbf6-be405689ae96",
   "title": "Return the existing copy when a sensitive job is retried twice",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "low",
@@ -20,5 +20,10 @@
   ],
   "done_when": [
     "A test retries a failed sensitive job twice and gets the same new job id, with created false the second time; a sensitive job whose input is gone and which has no copy still answers 410 content_gone."
+  ],
+  "closed": "2026-12-24",
+  "result": "Return the existing copy when a sensitive job is retried twice",
+  "evidence": [
+    "retry_job_test.go: the second retry of a mail job returns the same id with created false; a cancelled one without a copy still answers content_gone"
   ]
 }
