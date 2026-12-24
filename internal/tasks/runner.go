@@ -16,6 +16,9 @@ type runner struct {
 	// answer reads the answer from stdout; unused when the invocation names
 	// an answer file.
 	answer func(stdout string) (text string, answered bool)
+	// narrates is set when prose may surround the JSON object the answer was
+	// asked for.
+	narrates bool
 	// usage reads the token counts from stdout.
 	usage func(stdout string) map[string]any
 	// judged is the text a wall is looked for in; nil means all the output.

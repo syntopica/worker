@@ -1,6 +1,7 @@
 package tasks
 
 import (
+	"encoding/json"
 	"reflect"
 	"slices"
 	"testing"
@@ -19,7 +20,7 @@ func TestCursorInvocation(t *testing.T) {
 	}
 }
 
-func TestCursorAnswerIsTheLastObjectOfANarratedResult(t *testing.T) {
+func TestCursorAnswerIsItsWholeResult(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -27,7 +28,7 @@ func TestCursorAnswerIsTheLastObjectOfANarratedResult(t *testing.T) {
 		answer   string
 		answered bool
 	}{
-		"narrated":       {`{"result": "First {\"a\": 1} then {\"b\": 2}."}`, `{"b": 2}`, true},
+		"narrated":       {`{"result": "First {\"a\": 1} then {\"b\": 2}."}`, `First {"a": 1} then {"b": 2}.`, true},
 		"prose":          {`{"result": "no object"}`, "no object", true},
 		"error envelope": {`{"result": "x", "is_error": true}`, "", false},
 		"no result":      {`{"result": null}`, "", false},
@@ -37,6 +38,30 @@ func TestCursorAnswerIsTheLastObjectOfANarratedResult(t *testing.T) {
 	for name, test := range cases {
 		if answer, answered := cursor().answer(test.stdout); answer != test.answer || answered != test.answered {
 			t.Errorf("%s: %q %v", name, answer, answered)
+		}
+	}
+}
+
+func TestANarratedAnswerLosesItsProseOnlyUnderASchema(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		answer     string
+		schema     bool
+		text, json string
+	}{
+		"narrated object":         {`Here: {"a": 1}.`, true, `{"a": 1}`, `{"a": 1}`},
+		"prose around an object":  {`Use {"a": 1} here.`, false, `Use {"a": 1} here.`, `{"a": 1}`},
+		"an array of objects":     {`[{"a": 1}, {"a": 2}]`, true, `[{"a": 1}, {"a": 2}]`, `[{"a": 1}, {"a": 2}]`},
+		"a fenced array":          {"```json\n[{\"a\": 1}]\n```", true, "```json\n[{\"a\": 1}]\n```", `[{"a": 1}]`},
+		"code with an empty body": {`Write func f() {} there.`, false, `Write func f() {} there.`, `{}`},
+		"prose":                   {`none`, true, `none`, ``},
+	}
+
+	for name, test := range cases {
+		output := (&finished{cli: cursor(), answer: test.answer, schema: test.schema}).output()
+		if raw, _ := output["json"].(json.RawMessage); output["text"] != test.text || string(raw) != test.json {
+			t.Errorf("%s: %v", name, output)
 		}
 	}
 }

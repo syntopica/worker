@@ -1796,3 +1796,11 @@ lease the same job until `max_uncharged_requeues`.
 The task loop reports a reset further ahead as 35 days from now. The coordinator
 refuses a whole report over one rest beyond 40 days, so one provider's distant
 reset kept every other spent runner from resting.
+
+### Amendment 2026-12-24 - what counts as a cursor answer
+
+`text` is cursor's whole `result`, and `json` is that result when it is one JSON
+document (a surrounding code fence is allowed), else the last balanced object in
+it. When the task has an output schema and its answer is narrated, `text` is that
+object too. Before, an answer without a schema that mentioned an object was
+reduced to it, and an array of objects to its last element.

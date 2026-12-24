@@ -12,20 +12,15 @@ func cursor() *runner {
 		answerRulesOutWall: true,
 		invoke:             cursorInvocation,
 		// Cursor has no output schema, and a tool-using model says something
-		// before the object it was asked for, so the last balanced object in
-		// the result is the answer.
+		// before the object it was asked for.
+		narrates: true,
 		answer: func(stdout string) (string, bool) {
 			reply := parseEnvelope(stdout)
 			if reply == nil || reply.isError() {
 				return "", false
 			}
 
-			result, answered := reply.text("result")
-			if object := lastJSONObject(result); object != "" {
-				return object, true
-			}
-
-			return result, answered
+			return reply.text("result")
 		},
 		usage: func(stdout string) map[string]any {
 			return parseEnvelope(stdout).usage("inputTokens", "outputTokens")

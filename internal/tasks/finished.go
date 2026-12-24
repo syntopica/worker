@@ -1,6 +1,7 @@
 package tasks
 
 import (
+	"encoding/json"
 	"strings"
 
 	"github.com/syntopica/worker/internal/jsonanswer"
@@ -17,6 +18,8 @@ type finished struct {
 	// answer is its answer, when answered.
 	answer   string
 	answered bool
+	// schema is set when the task asked for JSON of a given shape.
+	schema bool
 }
 
 // verdict turns the run into an outcome, an error code and an output.
@@ -30,7 +33,7 @@ func (f *finished) verdict() (how outcome, why reason, output map[string]any) {
 	case f.wall():
 		return failed, quotaWall, nil
 	case strings.TrimSpace(f.answer) != "":
-		return succeeded, "", map[string]any{"text": f.answer, "json": jsonanswer.Parse(f.answer)}
+		return succeeded, "", f.output()
 	case f.exit == 0:
 		return failed, noOutput, nil
 	}
@@ -41,6 +44,25 @@ func (f *finished) verdict() (how outcome, why reason, output map[string]any) {
 	}
 
 	return failed, failureCode(messages), nil
+}
+
+// output is the answer as text and as JSON, null when it holds none.
+//
+// An answer that is one JSON document is read whole. In a narrated one the last
+// balanced object counts as the JSON; it replaces the text only when the task
+// had a schema, since otherwise the prose is the answer.
+func (f *finished) output() map[string]any {
+	text, parsed := f.answer, jsonanswer.Parse(f.answer)
+
+	if object := lastJSONObject(f.answer); parsed == nil && f.cli.narrates && object != "" {
+		parsed = json.RawMessage(object)
+
+		if f.schema {
+			text = object
+		}
+	}
+
+	return map[string]any{"text": text, "json": parsed}
 }
 
 // usage is what the run measured: the token counts, and for a wall that says

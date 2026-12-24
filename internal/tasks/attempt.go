@@ -76,10 +76,12 @@ func (a *attempt) run(ctx context.Context) *link.Completion {
 		return a.refuse(nodeError)
 	}
 
-	return a.collect(ctx, runner, stdout, stderr, call.answerFile)
+	return a.collect(ctx, runner, stdout, stderr, call, task.schema() != "")
 }
 
-func (a *attempt) collect(ctx context.Context, runner *process, stdout, stderr *os.File, answerFile string) *link.Completion {
+func (a *attempt) collect(
+	ctx context.Context, runner *process, stdout, stderr *os.File, call *invocation, schema bool,
+) *link.Completion {
 	how := runner.supervise(ctx, a.profile.Timeout, a.loop.Beat, func() bool {
 		return a.loop.Link.Heartbeat(ctx, a.lease.AttemptID, a.lease.Generation, false)
 	})
@@ -100,7 +102,8 @@ func (a *attempt) collect(ctx context.Context, runner *process, stdout, stderr *
 		exit:   runner.exit(),
 		stdout: readTail(stdout.Name(), maxStream),
 		stderr: readTail(stderr.Name(), maxStream),
-	}, answerFile)
+		schema: schema,
+	}, call.answerFile)
 }
 
 // prepare builds the workspace and the runner's call. Every runner is a

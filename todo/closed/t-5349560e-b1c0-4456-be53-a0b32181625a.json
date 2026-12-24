@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-5349560e-b1c0-4456-be53-a0b32181625a",
   "title": "Keep the prose and arrays of a cursor answer",
-  "state": "pending",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -14,5 +14,10 @@
   ],
   "notes": [
     "Observed: an answer without a schema that mentions a JSON object became that object alone, and an array of objects became its last element (internal/tasks/cursor.go)."
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep the prose and arrays of a cursor answer",
+  "evidence": [
+    "TestANarratedAnswerLosesItsProseOnlyUnderASchema covers prose, arrays, fences and schemas."
   ]
 }
