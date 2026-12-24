@@ -30,7 +30,7 @@ func startProcess(profile *config.TaskProfile, call *invocation, workspace strin
 	cmd := exec.Command(call.argv[0], call.argv[1:]...)
 	cmd.Dir, cmd.Stdout, cmd.Stderr = workspace, stdout, stderr
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
-	cmd.Env = runnerEnvironment(profile, os.Environ())
+	cmd.Env = append(runnerEnvironment(profile, os.Environ()), call.env...)
 
 	stdin, err := cmd.StdinPipe()
 	if err != nil {

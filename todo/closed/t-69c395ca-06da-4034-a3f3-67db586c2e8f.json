@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-69c395ca-06da-4034-a3f3-67db586c2e8f",
   "title": "Decide whether the one-time-code redaction should skip years after the word code",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -13,5 +13,10 @@
   ],
   "done_when": [
     "the owner has chosen, and a redaction test states the chosen behaviour"
+  ],
+  "closed": "2026-12-24",
+  "result": "Decide whether the one-time-code redaction should skip years after the word code",
+  "evidence": [
+    "The owner left the choice to the agent on 2026-12-24: a year 1900-2099 stays when words separate it from the label and nothing hands the value over (is, es, colon, equals). Cases in internal/redact/credentials_test.go. A real four-digit code in that range written in such prose passes."
   ]
 }

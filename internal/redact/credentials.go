@@ -59,7 +59,7 @@ var (
 	oneTimeCode = regexp.MustCompile(`(?i)` + wordStart +
 		`(?:code|c[óo]d` + foldI + `go|ver` + foldI + `f` + foldI + `ca(?:t` + foldI + `on|c` + foldI + `[óo]n)` +
 		`|otp|2fa|one[- ]t` + foldI + `me|secur` + foldI + `ty|segur` + foldI + `dad)` +
-		`(?:[^` + wordRunes + `\n][^\p{Nd}\n]{0,38}?)?[^` + wordRunes + `\n]` +
+		`(?P<gap>(?:[^` + wordRunes + `\n][^\p{Nd}\n]{0,38}?)?[^` + wordRunes + `\n])` +
 		`(?P<secret>\p{Nd}{4,8})(?P<invalidSuffix>[` + wordRunes + `])?`)
 	queryParam = regexp.MustCompile(`(?i)[?&](?:token|key|code|s` + foldI + `g(?:nature)?|auth|access_token|reset|otp)=` +
 		`(?P<secret>[^&` + spaceRunes + `"'<>]{6,})`)
@@ -85,6 +85,7 @@ func Credentials(text string) string {
 func mask(pattern *regexp.Regexp, text string) string {
 	group := max(pattern.SubexpIndex("secret"), 0)
 	invalidSuffix := pattern.SubexpIndex("invalidSuffix")
+	gap := pattern.SubexpIndex("gap")
 	reuseDelimiter := pattern.SubexpIndex("leadingDelimiter") >= 0
 
 	var out strings.Builder
@@ -107,6 +108,10 @@ func mask(pattern *regexp.Regexp, text string) string {
 
 		// A code with a word character immediately after it has no end boundary.
 		if invalidSuffix >= 0 && match[2*invalidSuffix] >= 0 {
+			continue
+		}
+
+		if gap >= 0 && isYearInProse(text[start-(match[2*gap+1]-match[2*gap]):start], text[start:end]) {
 			continue
 		}
 

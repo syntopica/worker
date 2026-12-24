@@ -1,6 +1,8 @@
 package tasks
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -33,8 +35,8 @@ func TestCodexInvocation(t *testing.T) {
 
 	bare := codex().invoke(&job{profile: &config.TaskProfile{}, workspace: "/w", scratch: "/s"})
 	want := []string{
-		"codex", "exec", "-", "-C", "/w", "-s", "read-only", "--skip-git-repo-check", "--json", "-o", "/s/last-message.txt",
-		"--ephemeral", "--ignore-user-config", "--disable", "shell_tool", "--disable", "shell_snapshot",
+		"codex", "exec", "-", "-C", "/w", "--skip-git-repo-check", "--json", "-o", "/s/last-message.txt",
+		"--ephemeral", "--ignore-user-config", "-s", "read-only", "--disable", "shell_tool", "--disable", "shell_snapshot",
 	}
 
 	if !slices.Equal(bare.argv, want) || bare.answerFile != "/s/last-message.txt" {
@@ -47,10 +49,42 @@ func TestCodexInvocation(t *testing.T) {
 		scratch:    "/s",
 		schemaFile: "/s/schema.json",
 	})
-	tail := []string{"--ignore-user-config", "-m", "m", "-c", "model_reasoning_effort=high", "--output-schema", "/s/schema.json"}
+	tail := []string{"-m", "m", "-c", "model_reasoning_effort=high", "--output-schema", "/s/schema.json"}
 
 	if full.argv[0] != "/bin/codex" || !slices.Equal(full.argv[len(full.argv)-len(tail):], tail) {
 		t.Errorf("full %q", full.argv)
+	}
+}
+
+// A profile with inputs keeps the shell tool, so its commands may read only
+// the workspace: "-s read-only" would let them read the worker's tokens.
+func TestCodexWithInputsConfinesReads(t *testing.T) {
+	t.Parallel()
+
+	folder, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	binary, link := fake(t, "codex", "").Command, filepath.Join(folder, "codex")
+	if binary, err = filepath.EvalSymlinks(binary); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := os.Symlink(binary, link); err != nil {
+		t.Fatal(err)
+	}
+
+	call := codex().invoke(&job{
+		profile: &config.TaskProfile{Command: link, InputRoot: "/store"}, workspace: "/w", scratch: "/s",
+	})
+	scope := `permissions.worker.filesystem={":minimal"="read",":tmpdir"="deny",":slash_tmp"="deny",` +
+		`":workspace_roots"={"."="read"},"` + binary + `"="read"}`
+
+	if call.argv[0] != binary || slices.Contains(call.argv, "-s") ||
+		!slices.Contains(call.argv, `default_permissions="worker"`) || !slices.Contains(call.argv, scope) ||
+		!slices.Equal(call.env, []string{"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "SHELL=/bin/sh"}) {
+		t.Errorf("argv %q, env %q", call.argv, call.env)
 	}
 }
 

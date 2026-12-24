@@ -11,4 +11,6 @@ type invocation struct {
 	// answerFile is where the runner writes its answer; empty means the
 	// answer is in its stdout.
 	answerFile string
+	// env is added to the runner's environment, over its profile's.
+	env []string
 }

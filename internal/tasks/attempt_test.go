@@ -24,9 +24,9 @@ const (
 	outOfCredits = "Your workspace is out of credits. Ask your workspace owner to refill in order to continue."
 	// codexQuote is a model message that repeats the sentence.
 	codexQuote = `{"type": "item.completed", "item": {"type": "agent_message", "text": "` + outOfCredits + ` Resets in 300h."}}`
-	// codexReports answers with the sandbox flags, the workspace's entries
+	// codexReports answers with whether its reads are confined, the workspace's entries
 	// and whether HOME reached the runner.
-	codexReports = `flags="$5 $6"; seen=$(ls | tr '\n' ' ')
+	codexReports = `case "$*" in *'default_permissions="worker"'*) flags=confined ;; *) flags=open ;; esac; seen=$(ls | tr '\n' ' ')
 while [ $# -gt 1 ]; do [ "$1" = "-o" ] && out=$2; shift; done
 printf '{"flags": "%s", "seen": "%s", "home": "%s"}' "$flags" "$seen" "${HOME-unset}" > "$out"`
 )
@@ -89,7 +89,7 @@ func TestCodexRunsReadOnlyInAWorkspaceHoldingOnlyTheManifest(t *testing.T) {
 		t.Fatalf("ended %s", endingOf(report))
 	}
 
-	want := map[string]any{"flags": "-s read-only", "seen": "d ", "home": "unset"}
+	want := map[string]any{"flags": "confined", "seen": "d ", "home": "unset"}
 	if got := answerOf(t, report); !reflect.DeepEqual(got, want) {
 		t.Errorf("answer %v", got)
 	}

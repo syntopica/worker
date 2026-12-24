@@ -21,6 +21,15 @@ func TestCredentialsMasksTheSecretAndKeepsItsLabel(t *testing.T) {
 		{"key " + "gh" + "p_" + strings.Repeat("a", 24) + " end", "key [REDACTED] end"},
 		{"a " + dashes + "BEGIN RSA PRIVATE KEY" + dashes + "\nabc\n" + dashes + "END RSA PRIVATE KEY" + dashes + " b", "a [REDACTED] b"},
 		{"nothing to hide here", "nothing to hide here"},
+		{"VS Code in 2026, Claude Code tips for 1999", "VS Code in 2026, Claude Code tips for 1999"},
+		{"Your code is 2024", "Your code is [REDACTED]"},
+		{"Tu código es: 2024", "Tu código es: [REDACTED]"},
+		{"Tu código es 2024", "Tu código es [REDACTED]"},
+		{"code 2024", "code [REDACTED]"},
+		{"the code we sent: 2024", "the code we sent: [REDACTED]"},
+		{"the code to enter now 2150", "the code to enter now [REDACTED]"},
+		{"the code for 2026 login 20261", "the code for 2026 login 20261"},
+		{"the code from 20264813", "the code from [REDACTED]"},
 	}
 
 	for _, pair := range cases {

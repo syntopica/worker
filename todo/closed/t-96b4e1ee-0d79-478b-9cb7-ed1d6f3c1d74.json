@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-96b4e1ee-0d79-478b-9cb7-ed1d6f3c1d74",
   "title": "Confine codex reads for profiles with an input_root and drop SYNTOPICA_DATA from the runner environment",
-  "state": "pending",
+  "state": "done",
   "category": "security",
   "type": "chore",
   "priority": "normal",
@@ -15,5 +15,10 @@
   ],
   "done_when": [
     "The sandbox read scope is recorded; a runner cannot read the worker state directory; test or documented manual check"
+  ],
+  "closed": "2026-12-24",
+  "result": "Confine codex reads for profiles with an input_root and drop SYNTOPICA_DATA from the runner environment",
+  "evidence": [
+    "codex 0.180.0 on macOS: -s read-only reads files outside the workspace; with codexReadScope a real codex exec run read the workspace and was denied an outside file and a write. TestCodexWithInputsConfinesReads; measurement in docs/audits/review-2026-12-08.md finding 6. Linux not measured."
   ]
 }

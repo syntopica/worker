@@ -24,19 +24,33 @@ func codex() *runner {
 	}
 }
 
-// codexInvocation asks with -s read-only and no --search: the workspace is
-// all it may read. --json prints events on stdout, whose turn.completed
-// carries the usage; the answer still comes from the -o file.
+// codexInvocation asks without --search. A prompt-only profile has no shell
+// tool; one with inputs has a shell that reads its workspace and the system's
+// own files only (codexReadScope). --json prints events on stdout, whose
+// turn.completed carries the usage; the answer still comes from the -o file.
 func codexInvocation(task *job) invocation {
 	answer := filepath.Join(task.scratch, "last-message.txt")
-	argv := []string{
-		task.command("codex"), "exec", "-", "-C", task.workspace, "-s", "read-only",
-		"--skip-git-repo-check", "--json", "-o", answer, "--ephemeral", "--ignore-user-config",
-	}
+	binary := task.command("codex")
+
+	var (
+		scope       []string
+		environment []string
+	)
 
 	if task.profile.InputRoot == "" {
-		argv = append(argv, "--disable", "shell_tool", "--disable", "shell_snapshot")
+		scope = []string{"-s", "read-only", "--disable", "shell_tool", "--disable", "shell_snapshot"}
+	} else {
+		binary = resolveCommand(binary)
+		scope = codexReadScope(binary)
+		// codex takes the first shell on PATH, and one installed outside the
+		// system directories cannot start inside the read scope.
+		environment = []string{"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "SHELL=/bin/sh"}
 	}
+
+	argv := append([]string{
+		binary, "exec", "-", "-C", task.workspace,
+		"--skip-git-repo-check", "--json", "-o", answer, "--ephemeral", "--ignore-user-config",
+	}, scope...)
 
 	if task.profile.Model != "" {
 		argv = append(argv, "-m", task.profile.Model)
@@ -50,7 +64,7 @@ func codexInvocation(task *job) invocation {
 		argv = append(argv, "--output-schema", task.schemaFile)
 	}
 
-	return invocation{argv: argv, stdin: task.prompt, answerFile: answer}
+	return invocation{argv: argv, stdin: task.prompt, answerFile: answer, env: environment}
 }
 
 // codexEvents is the events of a codex --json stream. Runners can print
