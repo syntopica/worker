@@ -15,18 +15,21 @@ func TestSubmitValidation(t *testing.T) {
 		raw  string
 		code string
 	}{
-		"non-object":         {"[]", "bad_json"},
-		"trailing JSON":      {document + " {}", "bad_json"},
-		"contract":           {strings.Replace(document, "1", "2", 1), "unsupported_contract"},
-		"kind":               {strings.Replace(document, "inference", "unsupported", 1), "unsupported_kind"},
-		"privacy":            {strings.Replace(document, "mail", "unknown", 1), "unknown_privacy"},
-		"tier":               {strings.Replace(document, `"kind"`, `"tier":"unknown","kind"`, 1), "unknown_tier"},
-		"empty key":          {strings.Replace(document, `"x"`, `""`, 1), "bad_idempotency_key"},
-		"boolean priority":   {strings.Replace(document, `"kind"`, `"priority":true,"kind"`, 1), "out_of_range"},
-		"large priority":     {strings.Replace(document, `"kind"`, `"priority":101,"kind"`, 1), "out_of_range"},
-		"empty split parent": {strings.Replace(document, `"kind"`, `"parent_id":"","kind"`, 1), "bad_split_child"},
-		"invalid messages":   {strings.Replace(document, `"content":"test"`, `"content":7`, 1), "bad_input"},
-		"invalid exclusion":  {strings.Replace(document, `"models"`, `"exclude_providers":[3],"models"`, 1), "bad_requirements"},
+		"non-object":          {"[]", "bad_json"},
+		"trailing JSON":       {document + " {}", "bad_json"},
+		"contract":            {strings.Replace(document, "1", "2", 1), "unsupported_contract"},
+		"kind":                {strings.Replace(document, "inference", "unsupported", 1), "unsupported_kind"},
+		"privacy":             {strings.Replace(document, "mail", "unknown", 1), "unknown_privacy"},
+		"tier":                {strings.Replace(document, `"kind"`, `"tier":"unknown","kind"`, 1), "unknown_tier"},
+		"empty key":           {strings.Replace(document, `"x"`, `""`, 1), "bad_idempotency_key"},
+		"boolean priority":    {strings.Replace(document, `"kind"`, `"priority":true,"kind"`, 1), "out_of_range"},
+		"large priority":      {strings.Replace(document, `"kind"`, `"priority":101,"kind"`, 1), "out_of_range"},
+		"empty split parent":  {strings.Replace(document, `"kind"`, `"parent_id":"","kind"`, 1), "bad_split_child"},
+		"invalid messages":    {strings.Replace(document, `"content":"test"`, `"content":7`, 1), "bad_input"},
+		"unknown schema type": {strings.Replace(document, `"input":{`, `"input":{"schema":{"type":"strng"},`, 1), "bad_input"},
+		"remote schema":       {strings.Replace(document, `"input":{`, `"input":{"schema":{"$ref":"https://example.invalid/s"},`, 1), "bad_input"},
+		"schema pattern":      {strings.Replace(document, `"input":{`, `"input":{"schema":{"pattern":"("},`, 1), "bad_input"},
+		"invalid exclusion":   {strings.Replace(document, `"models"`, `"exclude_providers":[3],"models"`, 1), "bad_requirements"},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
