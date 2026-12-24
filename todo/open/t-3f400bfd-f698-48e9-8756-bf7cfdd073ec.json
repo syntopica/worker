@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-3f400bfd-f698-48e9-8756-bf7cfdd073ec",
+  "title": "Apply a changed min_free_pct or max_load without restarting the node",
+  "state": "pending",
+  "category": "execution",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Observed: the spec (2026-09-30, operability, item 3) says node and tasks reload config.json and only the listen address needs a restart. The host sampler is built once from the node policy read at start (internal/cli/executor_node.go:19, internal/cli/executor_tasks.go:33, internal/host/default_sampler.go:16-24), so a new min_free_pct or max_load is accepted by the reload and never used. idle_threshold_s and memory_budget_gb in the same block do apply at once, so an operator who tightens the limits of a busy machine sees half of them take effect and no message. task_slots, remote_slots, openrouter_key_file and coordinator_url are also read only at start.",
+    "Evidence: overlay test in internal/cli that loads an executor, rewrites config.json with min_free_pct and idle_threshold_s changed from 10 to 55, and reads both sides: the live configuration has 55 and 55 s, the policy the sampler was built from still has 10.",
+    "First step: have the sampler read its two limits from the current configuration on each sample, and list in the spec the settings that do need a restart."
+  ],
+  "done_when": [
+    "A changed min_free_pct or max_load decides the next sample without a restart, and the spec names every node setting that still needs one"
+  ]
+}

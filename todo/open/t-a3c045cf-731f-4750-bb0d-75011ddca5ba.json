@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-a3c045cf-731f-4750-bb0d-75011ddca5ba",
+  "title": "List every error code a failed result can carry in the contract",
+  "state": "pending",
+  "category": "execution",
+  "type": "chore",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Observed: contract/README.md line 61 calls the codes of a failed result a fixed vocabulary, but leaves out codes that charge the attempt and so can be a job's last one: output_too_large (internal/link/completion_answer.go:20), runner_unavailable and runner_auth (internal/tasks/reason.go:16-18) and model_not_free (internal/remote/attempt.go:90). It lists timeout as a task code, while a local inference call can now end timeout too (internal/node/attempt_verdict.go:24).",
+    "Observed: the same paragraph says rate_limited and node_shutdown never reach a result. internal/jobs/requeue_uncharged.go:19-21 charges a job with that code once it has been handed back more than max_uncharged_requeues times, so failAttempt can close it as failed with either code. A producer that treats the list as complete meets a code it was told cannot arrive.",
+    "Evidence: read against internal/jobs/known_error_code.go, internal/jobs/settle_unsuccessful.go and internal/jobs/fail_attempt.go; no test run was needed.",
+    "First step: add the missing codes to that paragraph and correct the sentence about rate_limited and node_shutdown."
+  ],
+  "done_when": [
+    "Every code that can end a job as failed is in contract/README.md, and a test compares that list with knownErrorCode"
+  ]
+}
