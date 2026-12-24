@@ -23,7 +23,7 @@ func fixture() *config.Config {
 			modelB: {Name: modelB, ColdGB: 20, WarmGB: 2},
 		},
 		Nodes: map[string]config.NodePolicy{
-			"node-a": {Name: "node-a", Trust: "owner", MemoryBudgetGB: 44},
+			"node-a": {Name: "node-a", Trust: "owner", MemoryBudgetGB: 44, OpenRouterKeyFile: "key"},
 			"node-g": {Name: "node-g", Trust: "guest", MemoryBudgetGB: 8},
 		},
 		Queues: map[string]config.QueuePolicy{

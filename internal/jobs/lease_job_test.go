@@ -42,7 +42,7 @@ func jobConfig() *config.Config {
 		Producers: map[string][]string{"producer": {"work"}},
 		Models:    map[string]config.ModelPin{"model": {ColdGB: 2}},
 		Nodes: map[string]config.NodePolicy{
-			"local": {Trust: "owner", MemoryBudgetGB: 10},
+			"local": {OpenRouterKeyFile: "key", Trust: "owner", MemoryBudgetGB: 10},
 			"other": {Trust: "guest", MemoryBudgetGB: 10},
 		},
 		Queues: map[string]config.QueuePolicy{

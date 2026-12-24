@@ -25,9 +25,9 @@ type Breaker struct {
 // failed in a row with the same code, then 5 minutes, doubling up to 30.
 //
 // The retries of one job count once, and neither a request the endpoint refuses for its
-// content nor an oversized answer counts, so no single job can rest a loop others share.
+// content nor an oversized prompt or answer counts, so no single job can rest a loop others share.
 func (b *Breaker) Record(job, code string) time.Duration {
-	if slices.Contains([]string{"http_400", "http_413", "http_422", "output_too_large"}, code) {
+	if slices.Contains([]string{"http_400", "http_413", "http_422", "output_too_large", "context_too_small"}, code) {
 		return 0
 	}
 

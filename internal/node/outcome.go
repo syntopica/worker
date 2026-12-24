@@ -12,7 +12,8 @@ const (
 )
 
 // ran reports whether the attempt ran on the model, and so loaded it.
-// Of the failures only a timeout and an empty answer prove it.
+// Of the failures only a timeout, an empty answer and a prompt found too long,
+// which takes the model's own tokenizer, prove it.
 func (o outcome) ran(why reason) bool {
-	return o == succeeded || o == preempted || o == fenced || o == drainFailed || why == timedOut || why == noOutput
+	return o == succeeded || o == preempted || o == fenced || o == drainFailed || why == timedOut || why == noOutput || why == contextTooSmall
 }

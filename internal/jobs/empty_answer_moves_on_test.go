@@ -21,9 +21,6 @@ func laddered(t *testing.T, executors ...string) jobTestStore {
 	t.Helper()
 	data := jobTestStore{openJobs(t), jobConfig()}
 	data.cfg.Privacy["mail"] = executors
-	node := data.cfg.Nodes["local"]
-	node.OpenRouterKeyFile = "key"
-	data.cfg.Nodes["local"] = node
 	data.cfg.Profiles = map[string]config.TaskProfile{"auto": {Name: "auto", Runner: "auto-cli", Privacy: []string{"mail"}}}
 	queue := data.cfg.Queues["work"]
 	queue.LocalAfter = 3600e9

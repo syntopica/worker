@@ -27,6 +27,7 @@ func TestOnlyDifferentJobsFailingInARowWithOneCodeRestTheLoop(t *testing.T) {
 		{"1", "a", 0},
 		{"2", "a", 0},
 		{"3", "http_400", 0},
+		{"3", "context_too_small", 0},
 		{"3", "a", 5 * time.Minute},
 		{"1", "a", 5 * time.Minute},
 		{"4", "a", 10 * time.Minute},

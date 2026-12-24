@@ -58,7 +58,7 @@ func selectLease(ctx context.Context, tx store.Conn, cfg *config.Config, req *le
 	if err != nil {
 		return nil, err
 	}
-	policy.ForgetSpentRungs(candidates, cfg, resting, req.capped)
+	policy.ForgetSpentRungs(candidates, cfg, resting, req.capped, req.now)
 	candidates = leaseCandidates(candidates, cfg, req)
 	if profile, found := cfg.Profiles[req.request.Profile]; found && req.request.Profile != "" {
 		candidates, err = onDemandPayloads(ctx, tx, candidates, &profile, req.now)

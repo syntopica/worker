@@ -26,4 +26,5 @@ type jobRow struct {
 	ShadowOf      string
 	Pin           string
 	Exclude       string
+	Created       float64
 }

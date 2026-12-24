@@ -39,7 +39,7 @@ func emptyAnswerMovesOn(
 		return false, err
 	}
 	return policy.AnotherRung(&policy.Candidate{
-		Queue: job.Queue, Privacy: job.Privacy, Model: job.Model,
+		Queue: job.Queue, Privacy: job.Privacy, Model: job.Model, Created: job.Created,
 		ExcludeProviders: excluded, Unusable: append(unusable, executorRunner),
-	}, cfg, resting, capped), nil
+	}, cfg, resting, capped, now), nil
 }

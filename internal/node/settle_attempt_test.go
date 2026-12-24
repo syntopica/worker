@@ -32,11 +32,11 @@ func TestTheBackoffDoublesCapsAtTwoHoursAndResetsOnSuccess(t *testing.T) {
 func TestOnlyAFailureThatRanOwnsItsModel(t *testing.T) {
 	t.Parallel()
 
-	for _, why := range []reason{timedOut, transportError, "http_500"} {
+	for _, why := range []reason{timedOut, contextTooSmall, transportError, "http_500"} {
 		m := newMemory()
 		settleAttempt(m, testModel, false, failed, why, at(0))
 
-		if want := why == timedOut; m.owned[testModel] != want {
+		if want := why == timedOut || why == contextTooSmall; m.owned[testModel] != want {
 			t.Errorf("%s: owned %v, want %v", why, m.owned[testModel], want)
 		}
 	}

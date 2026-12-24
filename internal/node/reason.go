@@ -11,6 +11,7 @@ const (
 	userActive          reason = "user_active"
 	pressureRecovering  reason = "pressure_recovering"
 	drainBlocked        reason = "drain_failed"
+	contextTooSmall     reason = "context_too_small"
 	backendDown         reason = "backend_down"
 	pressureBackoff     reason = "pressure_backoff"
 	transportBackoff    reason = "transport_backoff"
