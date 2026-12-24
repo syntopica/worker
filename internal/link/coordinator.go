@@ -22,8 +22,9 @@ const (
 // Coordinator is a node's link to the coordinator.
 //
 // Transport errors never fail a call: the coordinator may be restarting. A
-// completion it could not deliver is held in memory (never on disk: it may
-// carry content) and retried before the next lease request; the attempt's
+// completion it could not deliver, or that the coordinator failed to store, is
+// held in memory (never on disk: it may carry content) and retried before the
+// next lease request; the attempt's
 // fencing data makes a late one safe, and lease expiry remains the safety
 // net for anything lost with the process.
 type Coordinator struct {
@@ -80,24 +81,27 @@ func (c *Coordinator) Heartbeat(ctx context.Context, attemptID string, generatio
 }
 
 // Complete delivers a completion now, or holds it for Flush when the
-// coordinator is unreachable.
+// coordinator is unreachable or cannot take it yet. An answer the coordinator
+// refuses for its size is reported again as a failure without it.
 func (c *Coordinator) Complete(ctx context.Context, attemptID string, generation int64, report *Completion) {
 	fenced := *report
 	fenced.Generation = generation
 
 	path := "/v1/attempts/" + url.PathEscape(attemptID) + "/complete"
-	status, _ := c.post(ctx, path, &fenced)
+	status := c.deliver(ctx, path, &fenced)
 	if status == 0 && errors.Is(ctx.Err(), context.Canceled) {
 		grace, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownReportTimeout)
-		status, _ = c.post(grace, path, &fenced)
+		status = c.deliver(grace, path, &fenced)
 		cancel()
 	}
-	if status == 0 && len(c.pending) < maxPending {
+	unsettled := status == 0 || status == http.StatusTooManyRequests || status >= http.StatusInternalServerError
+	if unsettled && len(c.pending) < maxPending {
 		c.pending = append(c.pending, held{attemptID, fenced})
 	}
 }
 
-// Flush retries the held completions; any answer, even a 409, settles one.
+// Flush retries the held completions; a 409 settles one too, so a report the
+// coordinator keeps failing on ends with its lease.
 func (c *Coordinator) Flush(ctx context.Context) {
 	if errors.Is(ctx.Err(), context.Canceled) {
 		grace, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownReportTimeout)
@@ -130,6 +134,18 @@ func (c *Coordinator) Report(ctx context.Context, report *HostReport) {
 // quota is spent; best effort.
 func (c *Coordinator) ReportWalls(ctx context.Context, walls map[string]float64) {
 	c.post(ctx, "/v1/nodes/"+url.PathEscape(c.node)+"/walls", walls)
+}
+
+// deliver posts a completion, once more without its answer when that is too
+// large, and returns the last status.
+func (c *Coordinator) deliver(ctx context.Context, path string, report *Completion) int {
+	status, _ := c.post(ctx, path, report)
+	if status == http.StatusRequestEntityTooLarge {
+		report.dropAnswer()
+		status, _ = c.post(ctx, path, report)
+	}
+
+	return status
 }
 
 // lease posts one lease request. Held completions go first; while any is

@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"reflect"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -201,6 +202,50 @@ func TestCoordinatorHoldsAnUndeliveredCompletion(t *testing.T) {
 
 	if down.Pending() != 32 {
 		t.Errorf("pending = %d, want the cap of 32", down.Pending())
+	}
+}
+
+func TestCoordinatorHoldsACompletionItCouldNotStore(t *testing.T) {
+	t.Parallel()
+
+	for status, pending := range map[int]int{500: 1, 503: 1, 429: 1, 200: 0, 400: 0, 404: 0, 409: 0} {
+		_, node := serve(t, status, "{}")
+		node.Complete(t.Context(), "a", 1, failed())
+
+		if node.Pending() != pending {
+			t.Errorf("status %d: pending = %d, want %d", status, node.Pending(), pending)
+		}
+	}
+}
+
+func TestCoordinatorReportsAnAnswerRefusedForItsSizeAsAFailure(t *testing.T) {
+	t.Parallel()
+
+	coordinator, node := serve(t, http.StatusRequestEntityTooLarge, "{}")
+	report := &link.Completion{Outcome: "succeeded", Output: map[string]any{"text": "long"}, Usage: map[string]any{"tokens_out": 9}}
+	node.Complete(t.Context(), "a", 7, report)
+
+	want := `/v1/attempts/a/complete {"outcome":"failed","output":null,"usage":{"tokens_out":9},` +
+		`"executor":{"node":"","provider":"","model":""},"error_code":"output_too_large","wall_s":0,"generation":7}`
+	if got := coordinator.requests(); len(got) != 2 || got[1] != want {
+		t.Errorf("seen = %v\nwant   %v", got, want)
+	}
+
+	if node.Pending() != 0 || report.Outcome != "succeeded" {
+		t.Errorf("pending = %d, the caller's report is now %s", node.Pending(), report.Outcome)
+	}
+}
+
+func TestCapAnswerFailsOnlyAnOversizedReport(t *testing.T) {
+	t.Parallel()
+
+	for size, outcome := range map[int]string{100: "succeeded", 2000: "failed"} {
+		report := &link.Completion{Outcome: "succeeded", Output: map[string]any{"text": strings.Repeat("x", size)}}
+		report.CapAnswer(1024)
+
+		if report.Outcome != outcome || (report.Output == nil) != (outcome == "failed") {
+			t.Errorf("size %d: outcome %s, output %d", size, report.Outcome, len(report.Output))
+		}
 	}
 }
 

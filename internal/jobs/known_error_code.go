@@ -14,7 +14,8 @@ func knownErrorCode(code string) string {
 	known := []string{
 		"bad_response", stateCancelled, "drain_failed", codeExecutorError, "host_state_unreadable",
 		"input_denied", "input_missing", "input_too_large", "inputs_not_allowed", "lease_lost",
-		"memory_pressure", "no_output", "node_error", "node_shutdown", "on_battery", "privacy_refused",
+		"memory_pressure", "no_output", "node_error", "node_shutdown", "on_battery",
+		"output_too_large", "privacy_refused",
 		codeQuotaWall, codeRateLimited, codeRunnerAuth, "runner_failed", "runner_unavailable",
 		codeSchemaViolation, "timeout", "transport_error", codeUnknownModel, "unknown_profile", "user_active",
 	}

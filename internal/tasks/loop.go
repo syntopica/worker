@@ -157,6 +157,8 @@ func (l *Loop) runLeased(ctx context.Context, cfg *config.Config, lease *contrac
 		return false
 	}
 
+	report.CapAnswer(cfg.MaxPayloadBytes)
+
 	if report.Outcome != string(succeeded) {
 		// Outcome and code are fixed allowlisted words; the job id is opaque.
 		l.logf("worker: task %s: %s job=%s\n", report.Outcome, *report.ErrorCode, lease.JobID)

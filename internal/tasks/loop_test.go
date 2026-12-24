@@ -110,6 +110,8 @@ func testLease(profile string) *contract.Lease {
 
 func testConfig(profile *config.TaskProfile) *config.Config {
 	return &config.Config{
+		MaxPayloadBytes: 10000,
+
 		Nodes:    map[string]config.NodePolicy{testNode: {Name: testNode, Trust: "owner", IdleThreshold: 5 * time.Minute}},
 		Profiles: map[string]config.TaskProfile{testProfile: *profile},
 		Privacy:  map[string][]string{"internal": {provider}, "secret": {"ollama"}},
@@ -165,6 +167,23 @@ func TestATaskIsLeasedRunAndCompleted(t *testing.T) {
 
 	if report := coordinator.completed[0]; report.Executor != (contract.Executor{Node: testNode, Provider: "codex", Model: "m-1"}) {
 		t.Errorf("executor %+v", report.Executor)
+	}
+}
+
+func TestAnAnswerOverThePayloadLimitFailsAndSaysSo(t *testing.T) {
+	t.Parallel()
+
+	coordinator := &fakeLink{leases: []*contract.Lease{testLease(testProfile)}}
+	cfg := testConfig(fake(t, "codex", codexAnswers))
+	cfg.MaxPayloadBytes = 10
+	loop, log := testLoop(coordinator, cfg)
+
+	if resting, err := loop.step(t.Context(), cfg); resting || err != nil {
+		t.Fatalf("resting %v, err %v", resting, err)
+	}
+
+	if got := coordinator.ended(); got != "failed/output_too_large" || !strings.Contains(log.String(), "output_too_large") {
+		t.Errorf("ended %q log %q", got, log)
 	}
 }
 

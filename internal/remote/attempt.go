@@ -118,5 +118,6 @@ func (a *attempt) complete(ctx context.Context, how outcome, why reason, answer 
 		report.Output, report.Usage = answer.Output(), answer.Usage()
 	}
 
+	report.CapAnswer(a.loop.Config().MaxPayloadBytes)
 	a.loop.Link.Complete(ctx, a.lease.AttemptID, a.lease.Generation, report)
 }

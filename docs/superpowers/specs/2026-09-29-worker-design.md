@@ -1539,3 +1539,15 @@ start, and to discard its finished work. The coordinator now extends every live
 lease to at least one TTL from its start, before it serves or sweeps. An
 executor that is still there heartbeats within that time; one that is gone loses
 its lease one TTL later than before.
+
+### Amendment 2026-12-24 - a finished answer survives a failing coordinator
+
+An executor holds a completion and retries it before its next lease not only
+when the coordinator is unreachable, but also when it answers `429` or a `5xx`.
+Any other answer settles it; a report the coordinator keeps failing on ends with
+its lease, whose expiry answers `409`.
+
+`max_payload_bytes` bounds a completion too. An executor reports a larger one as
+`failed` with `output_too_large`, without the answer and with its usage, and does
+the same when the coordinator answers `413`. The attempt is charged like any
+other failure, and the code does not count towards a loop's rest.

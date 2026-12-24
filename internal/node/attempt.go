@@ -173,6 +173,7 @@ func (a *attempt) complete(ctx context.Context, how outcome, why reason, answer 
 		report.Usage = map[string]any{"tokens_in": answer.TokensIn, "tokens_out": answer.TokensOut}
 	}
 
+	report.CapAnswer(a.node.Config().MaxPayloadBytes)
 	a.node.Link.Complete(ctx, a.lease.AttemptID, a.lease.Generation, report)
 }
 

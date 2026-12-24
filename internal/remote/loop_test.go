@@ -112,6 +112,8 @@ func testLease(privacy string) *contract.Lease {
 
 func testConfig() *config.Config {
 	return &config.Config{
+		MaxPayloadBytes: 10000,
+
 		Nodes:   map[string]config.NodePolicy{testNode: {Name: testNode, Trust: "owner"}},
 		Queues:  map[string]config.QueuePolicy{testQueue: {Name: testQueue}},
 		Privacy: map[string][]string{"public": {provider}, "internal": {"ollama"}},
@@ -157,6 +159,23 @@ func TestNothingToEscalateRestsBriefly(t *testing.T) {
 	loop, _ := testLoop(&fakeLink{}, &fakeProvider{left: 3, known: true}, testConfig())
 	if rest, err := loop.step(t.Context()); rest != idleRest || err != nil {
 		t.Errorf("rest %v err %v", rest, err)
+	}
+}
+
+func TestAnAnswerOverThePayloadLimitKeepsItsCost(t *testing.T) {
+	t.Parallel()
+
+	coordinator := &fakeLink{lease: testLease("public")}
+	cfg := testConfig()
+	cfg.MaxPayloadBytes = 10
+	loop, _ := testLoop(coordinator, &fakeProvider{left: 3, known: true, answer: &Answer{Content: "{}", CostUSD: 0.5}}, cfg)
+
+	if _, err := loop.step(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := coordinator.ended(); got != "failed/output_too_large" || coordinator.completed[0].Usage["cost_usd"] != 0.5 {
+		t.Errorf("ended %q usage %v", got, coordinator.completed[0].Usage)
 	}
 }
 

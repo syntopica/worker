@@ -2,6 +2,7 @@ package node
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -122,6 +123,8 @@ type harness struct {
 	stop   context.CancelFunc
 	rests  int
 	onRest func(n int)
+	// maxPayload is the payload limit; 0 is a roomy one.
+	maxPayload int
 }
 
 func newHarness(t *testing.T, url string, stopAt int, sample func() host.State) (*harness, context.Context) {
@@ -142,6 +145,8 @@ func newHarness(t *testing.T, url string, stopAt int, sample func() host.State) 
 		Name: testNode,
 		Config: func() *config.Config {
 			return &config.Config{
+				MaxPayloadBytes: cmp.Or(h.maxPayload, 10000),
+
 				Models:  map[string]config.ModelPin{testModel: {Name: testModel, NumCtx: 40960, KeepAlive: "5m", ColdGB: 30, WarmGB: 2}},
 				Nodes:   map[string]config.NodePolicy{testNode: h.policy},
 				Privacy: map[string][]string{"mail": {provider}},
@@ -189,6 +194,18 @@ func equal(t *testing.T, got, want []string) {
 	if strings.Join(got, ",") != strings.Join(want, ",") {
 		t.Fatalf("got %q, want %q", got, want)
 	}
+}
+
+func TestAnAnswerOverThePayloadLimitFailsTheAttempt(t *testing.T) {
+	t.Parallel()
+
+	h, ctx := newHarness(t, ollamatest.New(t).URL, 2, idleState)
+	h.maxPayload = 10
+	h.link.leases = []*contract.Lease{testLease(runWhenIdle)}
+
+	_ = h.node.Run(ctx)
+
+	equal(t, h.link.ended(), []string{"failed/output_too_large"})
 }
 
 func TestRunLeasesRunsAndReportsAJob(t *testing.T) {
