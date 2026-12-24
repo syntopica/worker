@@ -21,12 +21,18 @@ func SweepRetention(ctx context.Context, s *store.Store, cfg *config.Config, now
 			unackedBefore: now - float64(policy.UnackedTTLHours)*hourSeconds,
 			keepBefore:    now - float64(policy.RetentionDays)*daySeconds,
 		}
-		count, err := sweep.apply(ctx, s)
+		count, sweepErr := sweep.apply(ctx, s)
 		total += count
-		if err != nil {
-			return total, err
+		if sweepErr != nil {
+			return total, sweepErr
 		}
 	}
+	orphans, err := sweepOrphans(ctx, s, now)
+	total += orphans
+	if err != nil {
+		return total, err
+	}
+
 	// On every pass: an ack or a cancel also deletes content, which stays in the
 	// write-ahead log until a checkpoint.
 	return total, run(ctx, s, "checkpoint_payloads", nil)

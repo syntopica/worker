@@ -30,6 +30,22 @@ func TestSubmitPreservesTheJobDocument(t *testing.T) {
 	}
 }
 
+func TestJobsSaysWhenItsListMayBeCutShort(t *testing.T) {
+	for count, noted := range map[int]bool{99: false, 100: true} {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			reply(t, w, `{"results":[`+strings.TrimSuffix(strings.Repeat(`{"seq":1},`, count), ",")+`]}`)
+		}))
+		newInstance(t, server.Listener.Addr().String())
+
+		code, stdout, stderr := invoke(t, "", "jobs", "--producer", "producer", "--queue", "work")
+		server.Close()
+
+		if code != 0 || strings.Count(stdout, `"seq"`) != count || strings.Contains(stderr, "there may be more") != noted {
+			t.Fatalf("jobs with %d results = %d, %d printed, %q", count, code, strings.Count(stdout, `"seq"`), stderr)
+		}
+	}
+}
+
 func TestClearCooldownNamesItsKeyInThePath(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.EscapedPath() != "/v1/admin/cooldowns/runner:vendor%2Fm/clear" || r.Header.Get("Authorization") != "Bearer test-admin" {

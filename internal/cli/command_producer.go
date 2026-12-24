@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 
 	"github.com/syntopica/worker/internal/client"
 	"github.com/syntopica/worker/internal/contract"
@@ -42,6 +43,10 @@ func (c *command) listResults(ctx context.Context, cl *client.Client, queue stri
 	if rows == nil {
 		rows = []json.RawMessage{}
 	}
+	if len(rows) == limit {
+		_, _ = fmt.Fprintf(c.errOut, "worker: only the first %d results are shown and there may be more; acknowledge them to see the next ones\n", limit)
+	}
+
 	return writeJSON(c.out, rows, true)
 }
 

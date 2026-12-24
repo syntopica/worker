@@ -102,7 +102,7 @@ func TestContentAndItsHashKeyStayOutOfTheMetadata(t *testing.T) {
 	opened := freshStore(t, t.TempDir())
 
 	payload := tableNames(t, opened, "p")
-	if len(payload) != 3 || !payload["inputs"] || !payload["outputs"] || !payload["hash_key"] {
+	if len(payload) != 4 || !payload["orphans"] || !payload["inputs"] || !payload["outputs"] || !payload["hash_key"] {
 		t.Fatalf("payload tables = %v", payload)
 	}
 
@@ -191,7 +191,7 @@ func TestAnUnmigratedStoreIsRefused(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 
-	if refused.Error() != "store schema version 0 is older than 11; run worker serve" {
+	if refused.Error() != "store schema version 0 is older than 12; run worker serve" {
 		t.Fatalf("message = %q", refused.Error())
 	}
 }

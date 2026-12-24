@@ -134,6 +134,8 @@ worker run --producer '<producer-name>' --wait 1800 job.json > answer.json
 
 It prints the output (the JSON when there is one) and acknowledges it. Exit 1 means the job ended without output, 3 that it is parked behind its runner's quota wall, and 4 that it is still pending at `--wait`; in the last two cases running the same job again collects it by its idempotency key.
 
+`worker jobs --producer NAME --queue QUEUE` lists the first 100 unacknowledged results and says on stderr when there may be more. A producer that polls `/v1/results` with `after` must start again from 0 when the coordinator's metadata is restored from a backup, because the numbers go back with it.
+
 The LaunchAgents require a logged-in GUI session.
 The node reports `pressure_recovering` for its first 120 seconds, then no reason
 when it may take work, or the reason it may not (`on_battery`, `user_active`,

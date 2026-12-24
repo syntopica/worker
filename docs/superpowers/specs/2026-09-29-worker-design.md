@@ -1722,3 +1722,28 @@ last error: what decides whether a node may take them, apart from their age.
 - A limit that would stop the work it limits, or a negative duration or size, is
   refused at load. `max_outstanding: 0` stays valid and closes a queue to new
   jobs; `max_uncharged_requeues: 0` charges every requeue.
+
+### Amendment 2026-12-24 - after a restore
+
+- A payload whose job or result is no longer in the metadata is deleted by the
+  retention sweep once it has been in that state for seven days. The day it was
+  first seen is kept in the payload file, so restoring other metadata does not
+  reset it, and a job that comes back is forgotten as an orphan. This needs
+  store version 12.
+- Metadata without any job deletes no payload and starts the seven days again:
+  it is more likely a lost or misplaced file. Restore the right metadata within
+  seven days of the first job submitted to the wrong one.
+- `results.seq` goes back with the metadata, so new results may repeat numbers
+  a producer has already seen. A producer that keeps `after` must set it back to
+  0 after a restore; results it has acknowledged are not listed again unless the
+  backup is older than the acknowledgement.
+
+### Amendment 2026-12-24 - resident models and lost calls
+
+- `free_gb` is the node's budget minus the cold footprint of every resident
+  model in the configuration, not only the first. A model outside it has no known
+  footprint and is not subtracted; host pressure still ends the attempt.
+- A local call that ends in `transport_error` drains the server before it is
+  reported, as a release does, because the server may still be working on it. A
+  drain that fails while the server still answers blocks the node with
+  `drain_failed`; the transport backoff applies either way.
