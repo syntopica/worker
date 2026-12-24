@@ -179,7 +179,7 @@ func TestClientWaitFor(t *testing.T) {
 
 	pending, seen := coordinator(t, http.StatusOK, `{"id":"j-1","state":"queued","result":null}`)
 
-	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Millisecond)
+	ctx, cancel := context.WithTimeout(t.Context(), 300*time.Millisecond)
 	defer cancel()
 
 	if _, err = pending.WaitFor(ctx, "j-1", time.Millisecond); !errors.Is(err, context.DeadlineExceeded) {
