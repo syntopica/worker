@@ -7,6 +7,10 @@ import (
 	"github.com/syntopica/worker/internal/store"
 )
 
+// emptyAnswerRest is how long a job an on-demand profile answered with nothing
+// waits, in seconds.
+const emptyAnswerRest = 900
+
 // handBackDue is when a job handed back uncharged may run again: at once, but
 // after a rest when an on-demand profile answered it with nothing. That drain
 // asks for the next job straight away and would lease this one again and again.
@@ -21,7 +25,7 @@ func handBackDue(
 		return 0, err
 	}
 	if profile != nil && cfg.Profiles[*profile].OnDemand {
-		return now + maxRetryDelay, nil
+		return now + emptyAnswerRest, nil
 	}
 	return now, nil
 }
