@@ -15,7 +15,7 @@ func knownErrorCode(code string) string {
 		"bad_response", stateCancelled, "drain_failed", codeExecutorError, "host_state_unreadable",
 		"input_denied", "input_missing", "input_too_large", "inputs_not_allowed", "lease_lost",
 		"memory_pressure", "no_output", "node_error", "node_shutdown", "on_battery", "privacy_refused",
-		codeQuotaWall, codeRateLimited, "runner_auth", "runner_failed", "runner_unavailable",
+		codeQuotaWall, codeRateLimited, codeRunnerAuth, "runner_failed", "runner_unavailable",
 		codeSchemaViolation, "timeout", "transport_error", codeUnknownModel, "unknown_profile", "user_active",
 	}
 	if code == "" || slices.Contains(known, code) || httpCode.MatchString(code) {

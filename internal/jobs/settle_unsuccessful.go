@@ -1,6 +1,7 @@
 package jobs
 
 import (
+	"cmp"
 	"context"
 
 	"github.com/syntopica/worker/internal/config"
@@ -19,10 +20,9 @@ func settleUnsuccessful(
 		return preemptJob(ctx, tx, cfg, job, now)
 	case code == codeRateLimited, code == codeQuotaWall, code == codeUnknownModel && ranOnRunner(cfg, job, report):
 		return stateQueued, requeueAfterWall(ctx, tx, cfg, job, report, now)
+	case code == codeRunnerAuth:
+		return failSignedOut(ctx, tx, cfg, job, report, now)
 	default:
-		if code == "" {
-			code = codeExecutorError
-		}
-		return failAttempt(ctx, tx, job, code, nil, now)
+		return failAttempt(ctx, tx, job, cmp.Or(code, codeExecutorError), nil, now)
 	}
 }

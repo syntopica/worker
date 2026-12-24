@@ -55,6 +55,37 @@ func TestConsecutiveTransportFailuresBackOffAndSuccessResets(t *testing.T) {
 	}
 }
 
+func TestANodeThatKeepsFailingWithOneCodeRests(t *testing.T) {
+	t.Parallel()
+
+	m := newMemory()
+	m.normalSince = new(at(0))
+
+	for _, why := range []reason{nodeError, nodeError, nodeError, transportError, transportError, transportError} {
+		if keepsFailing(m, failed, why, at(1000)) {
+			t.Fatalf("%s tripped the breaker", why)
+		}
+	}
+
+	for i, want := range []bool{false, false, true} {
+		if got := keepsFailing(m, failed, "http_404", at(1000)); got != want {
+			t.Fatalf("failure %d: rest %v, want %v", i+1, got, want)
+		}
+	}
+
+	if keepsFailing(m, preempted, userActive, at(1001)) {
+		t.Fatal("a preemption counted as a failure")
+	}
+
+	if nodeBlock(m, idleState(), at(1299), false) != failureBackoff || nodeBlock(m, idleState(), at(1300), false) != "" {
+		t.Fatal("the failure backoff does not end at its time")
+	}
+
+	if keepsFailing(m, succeeded, "", at(1300)) || keepsFailing(m, failed, "http_404", at(1301)) {
+		t.Fatal("a success did not reset the count")
+	}
+}
+
 func TestTransportBackoffRemainsCappedThrough85Failures(t *testing.T) {
 	t.Parallel()
 

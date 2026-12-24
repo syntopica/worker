@@ -73,7 +73,8 @@ func validHostReason(reason *string) bool {
 	}
 	switch *reason {
 	case "host_state_unreadable", "on_battery", "memory_pressure", "user_active",
-		"pressure_recovering", "drain_failed", "backend_down", "pressure_backoff", "transport_backoff":
+		"pressure_recovering", "drain_failed", "backend_down", "pressure_backoff", "transport_backoff",
+		"failure_backoff":
 		return true
 	default:
 		return false

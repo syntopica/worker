@@ -5,8 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"time"
 
+	"github.com/syntopica/worker/internal/breaker"
 	"github.com/syntopica/worker/internal/config"
 	"github.com/syntopica/worker/internal/contract"
 	"github.com/syntopica/worker/internal/host"
@@ -48,6 +50,9 @@ type Loop struct {
 	Beat time.Duration
 	// Log receives the loop's log lines: fixed words only, never content.
 	Log io.Writer
+
+	failures  breaker.Breaker
+	restUntil time.Time
 }
 
 // Run loops until the context ends and returns its error. A failing
@@ -96,6 +101,10 @@ func (l *Loop) step(ctx context.Context, cfg *config.Config) (resting bool, err 
 		return true, errUnknownNode
 	}
 
+	if l.Now().Before(l.restUntil) {
+		return true, nil
+	}
+
 	state := l.Sample(ctx)
 	if state.OnAC != nil && !*state.OnAC {
 		return true, nil
@@ -117,8 +126,9 @@ func (l *Loop) step(ctx context.Context, cfg *config.Config) (resting bool, err 
 // runLeased runs one leased task under its profile and completes it, fenced
 // by its attempt. A running task is never preempted: it costs quota, and its
 // lease is heartbeated to the end; a stopped loop hands it back.
-// It reports whether the provider refused the call for its rate.
-func (l *Loop) runLeased(ctx context.Context, cfg *config.Config, lease *contract.Lease) (limited bool) {
+// It reports whether the slot must rest: the provider refused the call for its
+// rate, or the slot keeps failing with one code.
+func (l *Loop) runLeased(ctx context.Context, cfg *config.Config, lease *contract.Lease) (resting bool) {
 	run := &attempt{
 		loop:     l,
 		lease:    lease,
@@ -154,7 +164,32 @@ func (l *Loop) runLeased(ctx context.Context, cfg *config.Config, lease *contrac
 
 	l.Link.Complete(ctx, lease.AttemptID, lease.Generation, report)
 
-	return report.ErrorCode != nil && *report.ErrorCode == string(rateLimited)
+	return l.mustRest(report)
+}
+
+// mustRest counts the attempt's end towards the slot's breaker and reports
+// whether the slot must rest. The coordinator rests the runner for a wall,
+// a failed sign-in or an unknown model, and an input code is the job's own
+// fault, so none of them says that this slot is broken.
+func (l *Loop) mustRest(report *link.Completion) bool {
+	code := ""
+	if report.ErrorCode != nil {
+		code = *report.ErrorCode
+	}
+
+	if code == string(rateLimited) {
+		return true
+	}
+
+	notTheSlot := []reason{quotaWall, runnerAuth, unknownModel, inputsNotAllowed, inputMissing, inputDenied, inputTooLarge}
+	if slices.Contains(notTheSlot, reason(code)) {
+		return false
+	}
+
+	pause := l.failures.Record(code)
+	l.restUntil = l.Now().Add(pause)
+
+	return pause > 0
 }
 
 // logf writes one log line; a failed write is not worth stopping for.

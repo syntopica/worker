@@ -7,6 +7,7 @@ import (
 	"io"
 	"time"
 
+	"github.com/syntopica/worker/internal/breaker"
 	"github.com/syntopica/worker/internal/config"
 	"github.com/syntopica/worker/internal/contract"
 	"github.com/syntopica/worker/internal/policy"
@@ -44,6 +45,8 @@ type Loop struct {
 	Beat time.Duration
 	// Log receives the loop's log lines: fixed words only, never content.
 	Log io.Writer
+
+	failures breaker.Breaker
 }
 
 // Run loops until the context ends and returns its error. A failing
@@ -105,11 +108,22 @@ func (l *Loop) step(ctx context.Context) (time.Duration, error) {
 		l.logf("worker: remote %s: %s job=%s\n", how, why, lease.JobID)
 	}
 
+	return l.restAfter(how, why), nil
+}
+
+// restAfter is the pause an attempt's end calls for. Only an end that says
+// something about the endpoint counts towards the breaker: not a fenced or
+// stopped attempt, nor a node_error, which is an input that cannot be sent.
+func (l *Loop) restAfter(how outcome, why reason) time.Duration {
 	if why == rateLimited {
-		return rateLimitedRest, nil
+		return rateLimitedRest
 	}
 
-	return minGap, nil
+	if how != succeeded && (how != failed || why == nodeError) {
+		return minGap
+	}
+
+	return max(minGap, l.failures.Record(string(why)))
 }
 
 // logf writes one log line; a failed write is not worth stopping for.

@@ -13,7 +13,7 @@ func ExtendRunnerWalls(ctx context.Context, s *store.Store, walls map[string]flo
 			if reset <= now {
 				continue
 			}
-			if err := run(ctx, tx, "extend_runner_wall", params{keyRunner: runner, "until": reset}); err != nil {
+			if err := run(ctx, tx, "extend_runner_wall", params{keyRunner: runner, keyUntil: reset}); err != nil {
 				return err
 			}
 		}

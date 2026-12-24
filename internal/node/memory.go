@@ -1,6 +1,10 @@
 package node
 
-import "time"
+import (
+	"time"
+
+	"github.com/syntopica/worker/internal/breaker"
+)
 
 // memory is what the node remembers between iterations.
 type memory struct {
@@ -26,6 +30,10 @@ type memory struct {
 	// the node back until transportUntil.
 	transportFailures int
 	transportUntil    time.Time
+	// failures counts the other consecutive failures with one code, which
+	// hold the node back until failureUntil.
+	failures     breaker.Breaker
+	failureUntil time.Time
 	// drainRetryAt is when a failed drain's unload may be sent again.
 	drainRetryAt time.Time
 	// lastResident is the previous residency sample, nil before the first.

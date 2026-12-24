@@ -199,6 +199,31 @@ func TestARateLimitedCallRestsTheLoopFiveMinutes(t *testing.T) {
 	}
 }
 
+func TestARemoteThatKeepsFailingWithOneCodeRestsLonger(t *testing.T) {
+	t.Parallel()
+
+	coordinator := &fakeLink{}
+	remote := &fakeProvider{left: 3, known: true, code: "http_402"}
+	loop, _ := testLoop(coordinator, remote, testConfig())
+
+	for i, want := range []time.Duration{minGap, minGap, 5 * time.Minute, 10 * time.Minute} {
+		coordinator.lease = testLease("public")
+		if rest, err := loop.step(t.Context()); rest != want || err != nil {
+			t.Fatalf("step %d: rest %v err %v, want %v", i, rest, err, want)
+		}
+	}
+
+	if rest := loop.restAfter(failed, nodeError); rest != minGap {
+		t.Errorf("an input that cannot be sent rested the loop %v", rest)
+	}
+
+	remote.code, remote.answer = "", &Answer{Content: "{}"}
+	coordinator.lease = testLease("public")
+	if rest, err := loop.step(t.Context()); rest != minGap || err != nil {
+		t.Errorf("rest %v err %v after a success", rest, err)
+	}
+}
+
 func TestALeaseThisNodeMayNotSendRemoteIsRefusedUnrun(t *testing.T) {
 	t.Parallel()
 

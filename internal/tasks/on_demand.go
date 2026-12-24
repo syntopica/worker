@@ -21,8 +21,9 @@ type OnDemand struct {
 }
 
 // Run runs jobs until none is left for the profile, its runner is resting or
-// rate limited, or the context ends, and returns how many it ran. Held completions are
-// retried once more at the end, since no later lease will carry them.
+// rate limited, the slot keeps failing with one code, or the context ends, and
+// returns how many it ran. Held completions are retried once more at the end,
+// since no later lease will carry them.
 func (o *OnDemand) Run(ctx context.Context) int {
 	ran := 0
 
@@ -36,11 +37,11 @@ func (o *OnDemand) Run(ctx context.Context) int {
 			break
 		}
 
-		limited := o.Loop.runLeased(ctx, o.Loop.Config(), lease)
+		resting := o.Loop.runLeased(ctx, o.Loop.Config(), lease)
 
 		ran++
 
-		if limited {
+		if resting {
 			break
 		}
 	}

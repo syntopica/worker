@@ -30,6 +30,7 @@ const (
 	codeSchemaViolation = "schema_violation"
 	codeQuotaWall       = "quota_wall"
 	codeRateLimited     = "rate_limited"
+	codeRunnerAuth      = "runner_auth"
 	codeUnknownModel    = "unknown_model"
 	codeNotFound        = "not_found"
 	codeBadInput        = "bad_input"
@@ -44,6 +45,7 @@ const (
 	keySchema   = "schema"
 	keyProfile  = "profile"
 	keyRunner   = "runner"
+	keyUntil    = "until"
 	keyInput    = "input"
 	keyError    = "error"
 

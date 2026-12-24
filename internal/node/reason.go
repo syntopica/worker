@@ -14,6 +14,7 @@ const (
 	backendDown         reason = "backend_down"
 	pressureBackoff     reason = "pressure_backoff"
 	transportBackoff    reason = "transport_backoff"
+	failureBackoff      reason = "failure_backoff"
 	transportError      reason = "transport_error"
 	nodeShutdown        reason = "node_shutdown"
 	nodeError           reason = "node_error"

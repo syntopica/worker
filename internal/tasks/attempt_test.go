@@ -310,6 +310,50 @@ func TestOnDemandDrainsItsProfileThenFlushes(t *testing.T) {
 	}
 }
 
+func TestASlotThatKeepsFailingWithOneCodeRests(t *testing.T) {
+	t.Parallel()
+
+	leases := make([]*contract.Lease, 5)
+	for i := range leases {
+		leases[i] = testLease(testProfile)
+	}
+
+	coordinator := &fakeLink{leases: leases}
+	loop, _ := testLoop(coordinator, testConfig(fake(t, "codex", "exit 1")))
+	now := time.Unix(1000, 0)
+	loop.Now = func() time.Time { return now }
+
+	steps := []struct {
+		after   time.Duration
+		resting bool
+		ran     int
+	}{{0, false, 1}, {0, false, 2}, {0, true, 3}, {299 * time.Second, true, 3}, {time.Second, true, 4}}
+	for i, step := range steps {
+		now = now.Add(step.after)
+		if resting, err := loop.step(t.Context(), loop.Config()); resting != step.resting || err != nil || len(coordinator.completed) != step.ran {
+			t.Fatalf("step %d: resting %v, err %v, ran %d; want %+v", i, resting, err, len(coordinator.completed), step)
+		}
+	}
+
+	if ran := (&OnDemand{Loop: loop, Profile: testProfile}).Run(t.Context()); ran != 1 {
+		t.Errorf("ran %d; want the drain to stop on the same failure", ran)
+	}
+}
+
+func TestAJobsOwnFaultNeverRestsTheSlot(t *testing.T) {
+	t.Parallel()
+
+	loop, _ := testLoop(&fakeLink{}, testConfig(fake(t, "codex", codexAnswers)))
+
+	for range 5 {
+		for _, code := range []reason{inputMissing, quotaWall, runnerAuth} {
+			if loop.mustRest(&link.Completion{ErrorCode: new(string(code))}) {
+				t.Fatalf("%s rested the slot", code)
+			}
+		}
+	}
+}
+
 func TestARateLimitRestsTheSlotAndEndsTheOnDemandDrain(t *testing.T) {
 	t.Parallel()
 

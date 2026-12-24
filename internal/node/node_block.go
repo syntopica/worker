@@ -28,6 +28,8 @@ func nodeBlock(m *memory, state host.State, now time.Time, backendIsDown bool) r
 		return pressureBackoff
 	case now.Before(m.transportUntil):
 		return transportBackoff
+	case now.Before(m.failureUntil):
+		return failureBackoff
 	default:
 		return ""
 	}
