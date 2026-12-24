@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8de624c4-06e0-4818-a7bf-70a296a64689",
   "title": "Delete payloads whose job no longer exists without risking the payload file",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "low",
@@ -19,5 +19,10 @@
   ],
   "done_when": [
     "an orphan payload is deleted by a documented path and opening an empty metadata file deletes nothing"
+  ],
+  "closed": "2026-12-24",
+  "result": "Delete payloads whose job no longer exists without risking the payload file",
+  "evidence": [
+    "52838d8: the retention sweep records payloads without a job or result and deletes them after seven days; metadata without jobs deletes nothing; three tests, gate passed"
   ]
 }

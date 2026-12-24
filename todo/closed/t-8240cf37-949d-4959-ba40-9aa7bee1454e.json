@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8240cf37-949d-4959-ba40-9aa7bee1454e",
   "title": "Compile the macOS code in CI and give the Go job a time limit",
-  "state": "in_progress",
+  "state": "done",
   "category": "quality-gate",
   "type": "chore",
   "priority": "low",
@@ -19,5 +19,10 @@
   ],
   "done_when": [
     "CI vets the darwin build, or the reason it cannot is recorded"
+  ],
+  "closed": "2026-12-24",
+  "result": "Compile the macOS code in CI and give the Go job a time limit",
+  "evidence": [
+    "3f22a15: a CI job vets the darwin/arm64 build and the Go job stops after 20 minutes; all three CI jobs passed on 52838d8"
   ]
 }

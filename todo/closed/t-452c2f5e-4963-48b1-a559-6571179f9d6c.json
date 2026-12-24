@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-452c2f5e-4963-48b1-a559-6571179f9d6c",
+  "title": "Bound the answer read from OpenRouter",
+  "state": "done",
+  "category": "security",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "closed": "2026-12-24",
+  "result": "Bound the answer read from OpenRouter",
+  "evidence": [
+    "050d519: at most 16 MiB of an answer are read and a longer one is bad_response; test, gate passed"
+  ]
+}

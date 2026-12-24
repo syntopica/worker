@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-630fde9f-9670-41e9-965a-88c7d6858930",
   "title": "Say when worker jobs is cut short, and document that a restore resets result cursors",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "chore",
   "priority": "low",
@@ -19,5 +19,10 @@
   ],
   "done_when": [
     "both are visible to a producer"
+  ],
+  "closed": "2026-12-24",
+  "result": "Say when worker jobs is cut short, and document that a restore resets result cursors",
+  "evidence": [
+    "52838d8: worker jobs prints a notice on stderr at 100 results; README and spec say a restore resets result cursors; test, gate passed"
   ]
 }
