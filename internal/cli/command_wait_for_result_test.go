@@ -87,3 +87,42 @@ func serveRunOutcome(t *testing.T, w http.ResponseWriter, r *http.Request, answe
 		w.WriteHeader(http.StatusNotFound)
 	}
 }
+
+func TestAPollTheCoordinatorDoesNotAnswerIsTriedAgain(t *testing.T) {
+	const answer = `{"state":"succeeded","result":{"result_id":"answer","output":{"json":null,"text":"kept"},"executor":{"provider":"codex","model":"example"}}}`
+	for name, tc := range map[string]struct {
+		wait, output, diagnostic string
+		status, code             int
+		failures                 int32
+	}{
+		"dropped":         {"30", "kept\n", "", 0, 0, 3},
+		"failed":          {"30", "kept\n", "", http.StatusBadGateway, 0, 1},
+		"redirected":      {"30", "", "coordinator unreachable", http.StatusTemporaryRedirect, 1, 1},
+		"refused":         {"30", "", "404", http.StatusNotFound, 1, 1},
+		"out of patience": {"0", "", "is unknown", 0, 4, 99},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var acks, polls atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path != "/v1/jobs/job" || polls.Add(1) > tc.failures {
+					serveRunOutcome(t, w, r, answer, `{"result_id":"answer","decline":false}`, &acks)
+					return
+				}
+				if tc.status != 0 {
+					w.Header().Set("Location", "/v1/jobs/other")
+					w.WriteHeader(tc.status)
+					return
+				}
+				panic(http.ErrAbortHandler)
+			}))
+			defer server.Close()
+			newInstance(t, server.Listener.Addr().String())
+
+			args := []string{"run", "-", "--producer", "producer", "--poll", "0.01", "--wait", tc.wait}
+			code, stdout, stderr := invoke(t, `{"kind":"task"}`, args...)
+			if code != tc.code || stdout != tc.output || !strings.Contains(stderr, tc.diagnostic) {
+				t.Fatalf("run = %d, %q, %q", code, stdout, stderr)
+			}
+		})
+	}
+}

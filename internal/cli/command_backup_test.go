@@ -21,6 +21,14 @@ func TestBackupCommandExitStatuses(t *testing.T) {
 	assertBackupExit(t, dest, 0, "")
 	assertBackupExit(t, dest, 2, "worker: backup destination already exists\n")
 
+	daily := t.TempDir()
+	assertBackupExit(t, daily, 0, "", "--daily", "--keep", "3")
+	assertBackupExit(t, daily, 0, "", "--daily")
+	assertBackupExit(t, daily, 2, "worker: --keep must be at least 1\n", "--daily", "--keep", "0")
+	if entries, err := os.ReadDir(daily); err != nil || len(entries) != 1 {
+		t.Fatalf("daily backups = %v, %v; want one for today", entries, err)
+	}
+
 	if err := os.WriteFile(filepath.Join(state, "meta.sqlite3"), []byte("unparseable fixture"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -48,9 +56,9 @@ func TestServeSaysTheStoreIsNewer(t *testing.T) {
 	}
 }
 
-func assertBackupExit(t *testing.T, dest string, wantCode int, wantDiagnostic string) {
+func assertBackupExit(t *testing.T, dest string, wantCode int, wantDiagnostic string, flags ...string) {
 	t.Helper()
-	code, stdout, stderr := invoke(t, "", "backup", dest)
+	code, stdout, stderr := invoke(t, "", append([]string{"backup", dest}, flags...)...)
 	if code != wantCode || stdout != "" || stderr != wantDiagnostic {
 		t.Fatalf("backup = %d, %q, %q", code, stdout, stderr)
 	}

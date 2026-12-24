@@ -2,14 +2,18 @@ package cli
 
 import (
 	"context"
-	"errors"
-	"io/fs"
+	"time"
 
 	"github.com/syntopica/worker/internal/store"
 )
 
+// backup copies the metadata database to a new file, or with --daily to the
+// day's file in a directory it keeps tidy.
 func (c *command) backup(ctx context.Context) (int, error) {
-	flags := c.flags("backup DEST")
+	const keepDays = 14 // How many daily backups stay unless --keep says otherwise.
+	flags := c.flags("backup [--daily [--keep N]] DEST")
+	daily := flags.Bool("daily", false, "")
+	keep := flags.Int("keep", keepDays, "")
 	if err := c.parse(flags, 1); err != nil {
 		return usageExit, err
 	}
@@ -17,17 +21,13 @@ func (c *command) backup(ctx context.Context) (int, error) {
 	if err != nil {
 		return usageExit, err
 	}
-	err = store.Backup(ctx, state, flags.Arg(0))
-	switch {
-	case err == nil:
-		return 0, nil
-	case errors.Is(err, store.ErrBackupSourceMissing):
-		return usageExit, userError("no metadata store")
-	case errors.Is(err, store.ErrBackupDestination) && errors.Is(err, fs.ErrExist):
-		return usageExit, userError("backup destination already exists")
-	case errors.Is(err, store.ErrBackupDestination):
-		return usageExit, userError("backup destination cannot be created")
-	default:
-		return failedExit, err
+	if *keep < 1 {
+		return usageExit, userError("--keep must be at least 1")
 	}
+	if *daily {
+		err = store.DailyBackup(ctx, state, flags.Arg(0), time.Now(), *keep)
+	} else {
+		err = store.Backup(ctx, state, flags.Arg(0))
+	}
+	return backupExit(err)
 }

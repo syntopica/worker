@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"net/http"
 	"time"
 
 	"github.com/syntopica/worker/internal/client"
@@ -22,5 +21,7 @@ func (*command) client(principal string) (*client.Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	return client.New(baseURL(cfg), token, &http.Client{Timeout: requestTimeout}), nil
+	connection := newHTTPClient()
+	connection.Timeout = requestTimeout
+	return client.New(baseURL(cfg), token, connection), nil
 }

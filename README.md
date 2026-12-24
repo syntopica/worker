@@ -6,7 +6,7 @@ providers, under per-job privacy rules. Projects submit jobs through one
 stable HTTP contract and collect the results without knowing where the jobs
 ran.
 
-Status: phase 1a (coordinator, node, contract v1 for inference jobs) and phase 2a (read-only `task` jobs run by codex, agy or cursor-agent). The design is in
+Status: phase 1a (coordinator, node, contract v1 for inference jobs) and phase 2a (read-only `task` jobs run by codex, agy, cursor-agent, claude or max-lane). The design is in
 [`docs/superpowers/specs/2026-09-29-worker-design.md`](docs/superpowers/specs/2026-09-29-worker-design.md).
 
 ## Shape
@@ -58,12 +58,13 @@ A token or key file that its group or other users can read is refused.
 
 On macOS, set `SYNTOPICA_DATA` to the absolute path of the instance. Set
 `worker_node` to the configured node name and list the agents this machine
-will run in `worker_agents`. Include `tasks` or `remote` when configured.
+will run in `worker_agents`. Include `tasks` or `remote` when configured. On the
+coordinator's machine keep `backup`, which copies the metadata once a day.
 
 ```bash
 worker_go_bin="$HOME/.local/bin/worker"
 worker_node='<node-name>'
-worker_agents=(serve node)
+worker_agents=(serve node backup)
 worker_launch_dir="$HOME/Library/LaunchAgents"
 
 xml_sed_value() {
@@ -105,6 +106,17 @@ endpoints unless `zdr` is false.
 
 `worker costs --days 7` prints the ledger by day, provider and queue.
 
+A node on another machine than the coordinator's names it with
+`"coordinator_url"` in its `nodes` entry: every loop of that node sends its token
+there. It must be `https`, or `http` to a loopback address such as a local
+forward. Without it a node calls the coordinator's listen address on its own
+machine. `coordinator_url`, `openrouter_key_file`, `task_slots`, `remote_slots` and
+`listen` are read at start; every other setting applies after a reload.
+
+A key or a privacy class in `config.json` that the engine does not know is
+refused by name, so upgrade every machine before using a new key. Model names
+follow Ollama's: `model-a` means `model-a:latest`, and letter case does not matter.
+
 For an existing installation, unload each old agent with `launchctl bootout
 "gui/$(id -u)/com.syntopica.worker.<agent>"` before bootstrapping its replacement.
 Bootstrap the selected agents in the current GUI session.
@@ -114,6 +126,14 @@ for agent in "${worker_agents[@]}"; do
   launchctl bootstrap "gui/$(id -u)" "$worker_launch_dir/com.syntopica.worker.$agent.plist"
 done
 ```
+
+The `backup` agent runs `worker backup --daily "$SYNTOPICA_DATA/worker/backups"` at
+04:17, or when the machine next wakes. It writes `worker-meta-<date>.sqlite3` and
+keeps the newest 14 (`--keep N` changes that); it holds no job content, but
+git-ignore the directory in the instance too. Copy it to another disk. To
+restore, stop `serve`, move `worker/state/meta.sqlite3` and its `-wal` and `-shm`
+files away, copy a backup to `meta.sqlite3` with mode 600 and start `serve`: a live
+job whose input is gone ends `payload_lost`.
 
 The payload file is excluded from Time Machine automatically; exclude `$SYNTOPICA_DATA/worker/state` from any other backup tool that is not your own private copy.
 
@@ -132,7 +152,7 @@ A shell script that wants one answer submits and waits in one call; `-` reads th
 worker run --producer '<producer-name>' --wait 1800 job.json > answer.json
 ```
 
-It prints the output (the JSON when there is one) and acknowledges it. Exit 1 means the job ended without output, 3 that it is parked behind its runner's quota wall, and 4 that it is still pending at `--wait`; in the last two cases running the same job again collects it by its idempotency key.
+It prints the output (the JSON when there is one) and acknowledges it. Exit 1 means the job ended without output, 3 that it is parked behind its runner's quota wall, and 4 that it is still pending or unknown at `--wait`; a coordinator that stops answering meanwhile is asked again until `--wait`. In the last two cases running the same job again collects it by its idempotency key.
 
 `worker jobs --producer NAME --queue QUEUE` lists the first 100 unacknowledged results and says on stderr when there may be more. A producer that polls `/v1/results` with `after` must start again from 0 when the coordinator's metadata is restored from a backup, because the numbers go back with it.
 
