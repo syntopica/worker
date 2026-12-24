@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-044b07df-bf72-492f-9402-a5c345cf28d9",
   "title": "Ship a schedule for the daily metadata backup",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "chore",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Observed: section 9 of the spec says the metadata database is backed up daily. The engine has the worker backup DEST command but nothing that runs it, and the README does not say that an instance must schedule it. An instance set up by following the README has no backup of its jobs, ledger and quotas, and nothing says so.",
     "Evidence: launchd/ has templates for the node, remote, serve and tasks services only; the README mentions backups at lines 118 and 137, neither about running one; the only caller of store.Backup outside tests is internal/cli/command_backup.go. The command refuses a destination that exists, so a schedule needs a dated name and has to remove old copies.",

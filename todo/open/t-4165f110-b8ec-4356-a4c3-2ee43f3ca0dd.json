@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-4165f110-b8ec-4356-a4c3-2ee43f3ca0dd",
   "title": "Refuse a configured model name that the model server lists under another spelling",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Observed: a model configured without a tag, such as model-a, is accepted and runs, because Ollama resolves it to model-a:latest. But /api/ps always lists the full name with its tag, and the node compares names exactly, so it never recognises its own model. A drain after a preemption reports the server quiet at once, without a probe, while the cancelled request may still be running. The node also drops its ownership of the model, so it does not unload it on battery, under memory pressure, or when the owner returns to a local-idle-only node. It subtracts nothing for it from free memory and reports it as unexpected. Another letter case than the installed name has the same effect. Nothing is logged that points at the name.",
     "Evidence: internal/ollama/drain.go probeUntilQuiet and waitUnlisted, and internal/node/node_step.go step, leaseRequest and hostReport compare /api/ps names with the configured key by equality; internal/config checks only that the model's fields are present, and the README does not ask for a tag. In Ollama's source, DisplayShortest in types/model/name.go always includes the tag, and PsHandler uses it. One-file test with the fake model server busy for 10 minutes and pin model-a: listed as model-a, the drain probed and was not quiet after 3 s; listed as model-a:latest, it returned quiet in 0.0 s with no request sent. After a job loaded the model and the host went on battery, the first case sent one unload and the second none.",

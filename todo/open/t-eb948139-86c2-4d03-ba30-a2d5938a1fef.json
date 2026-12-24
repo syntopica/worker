@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-eb948139-86c2-4d03-ba30-a2d5938a1fef",
   "title": "Refuse redirects in the producer and admin commands",
-  "state": "pending",
+  "state": "in_progress",
   "category": "security",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:cloud",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "internal/cli/command_client.go uses a plain http.Client; a 307 from the listen address made worker status send its admin token to another port (throwaway test). The executors already refuse redirects."
   ],

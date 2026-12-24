@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-b23394ad-85e2-4c53-94ec-d100e7633e53",
   "title": "Refuse or honour exclude_providers on a task",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:cloud",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "submitTail in internal/jobs/parse_submit.go reads requirements.exclude_providers for inference only; a task that sends it is accepted and the exclusion is silently dropped, so its content can go to the excluded provider. Found by reading."
   ],

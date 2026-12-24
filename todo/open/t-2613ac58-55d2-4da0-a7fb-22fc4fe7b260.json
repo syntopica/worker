@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-2613ac58-55d2-4da0-a7fb-22fc4fe7b260",
   "title": "Keep worker run waiting when a poll cannot reach the coordinator",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Observed: waitForResult (internal/cli/command_wait_for_result.go:21-24) returns exit 1 on the first poll that fails. The README defines exit 1 as a job that ended without output, and 4 as one still pending, so a script that waits with --wait 1800 takes a coordinator restart of a few seconds for a failed job. The job runs on, and its result waits for an acknowledgement nobody sends.",
     "Evidence (test server that drops every connection for about one second after the first poll answered running, 2026-12-24): exit 1 with 'coordinator unreachable', while the next poll would have returned the result.",

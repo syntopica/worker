@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-b20578e1-eab7-4567-bbf6-be405689ae96",
   "title": "Return the existing copy when a sensitive job is retried twice",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Observed: the second POST /v1/admin/jobs/{id}/retry of the same mail, personal or secret job answers 410 content_gone and gives no id. The operator is told the content is gone, after a double click or a lost response, although a copy is already queued. The spec amendment on the admin API, item 6, says a repeated retry returns the same new job.",
     "Evidence: internal/jobs/retry_job.go:36-42 loads the original's input before retryExisting looks for the copy at line 58; the first retry acknowledged the original, and internal/jobs/mark_job_acked.go then deleted its payload. One-file test: a failed mail job gives a new id and then 410 content_gone; a failed public job gives a new id and then the same id.",

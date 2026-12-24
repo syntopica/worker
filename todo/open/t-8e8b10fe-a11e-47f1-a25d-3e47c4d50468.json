@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-8e8b10fe-a11e-47f1-a25d-3e47c4d50468",
   "title": "Report the queue, lease and database figures the spec promises, or drop them from it",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "chore",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Observed: section 13 of the spec lists figures that nothing reports: a queue <name> command (backlog, throughput, ETA, progress per batch), lease expiries, database busy time and WAL size, and quota headroom per account (only the daily OpenRouter count and its cap are shown). Section 9 says WAL size is monitored and raises alerts, and section 7 says a parked job shows the idle time it needs and wasted runtime is shown per job and per day. The recent failures and the sampling counts are in the JSON answer, but the text output of worker status leaves them out.",
     "Evidence: internal/cli/usage.go:3 has no queue command; internal/jobs/read_status.go returns only queues, nodes, cooldowns and recent_failures; internal/jobs/status_queues.go gives wasted time per queue for the last hour only; internal/cli/render_status.go prints neither recent_failures nor sampling_queued and sampling_failed. No later amendment removes these figures. Found by reading.",
