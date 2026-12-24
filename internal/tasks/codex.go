@@ -11,7 +11,17 @@ var codexWall = regexp.MustCompile(`(?i)your workspace is out of credits\.\s*ask
 
 // codex is the read-only codex exec runner.
 func codex() *runner {
-	return &runner{wall: codexWall, invoke: codexInvocation, usage: codexUsage, failures: codexFailures}
+	return &runner{
+		wall:               codexWall,
+		answerRulesOutWall: true,
+		invoke:             codexInvocation,
+		usage:              codexUsage,
+		failures:           codexFailures,
+		// Agent messages and tool output on stdout may quote the wall sentence.
+		judged: func(stdout, stderr string, _ bool) string {
+			return stderr + "\n" + codexFailures(stdout)
+		},
+	}
 }
 
 // codexInvocation asks with -s read-only and no --search: the workspace is

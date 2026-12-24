@@ -1551,3 +1551,17 @@ its lease, whose expiry answers `409`.
 `failed` with `output_too_large`, without the answer and with its usage, and does
 the same when the coordinator answers `413`. The attempt is charged like any
 other failure, and the code does not count towards a loop's rest.
+
+### Amendment 2026-12-24 - a codex wall is read from codex's own messages
+
+With `--json` codex prints model messages and tool output on stdout too, and
+either may quote the wall sentence from the material it was given. A codex wall
+is now read only from stderr and the `error` and `turn.failed` events, and a run
+that answered is never one.
+
+### Amendment 2026-12-24 - redaction covers environment files and request headers
+
+The credential patterns also match a label that ends a longer name
+(`DB_PASSWORD=`, `SECRET_KEY=`), a PGP private key block, a private key block cut
+before its end line (redacted to the end of the text), `Authorization: Basic`,
+`Cookie:` and `Set-Cookie:` values, and the token prefixes of more vendors.

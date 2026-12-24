@@ -21,6 +21,9 @@ const (
 	// outOfUsage is the sentence cursor prints when its account is spent.
 	outOfUsage = "ActionRequiredError: Increase limits for faster responses You're out of usage. " +
 		"Switch to Auto, or ask your admin to increase your limit to continue."
+	outOfCredits = "Your workspace is out of credits. Ask your workspace owner to refill in order to continue."
+	// codexQuote is a model message that repeats the sentence.
+	codexQuote = `{"type": "item.completed", "item": {"type": "agent_message", "text": "` + outOfCredits + ` Resets in 300h."}}`
 	// codexReports answers with the sandbox flags, the workspace's entries
 	// and whether HOME reached the runner.
 	codexReports = `flags="$5 $6"; seen=$(ls | tr '\n' ' ')
@@ -135,8 +138,16 @@ func TestRunnersEndings(t *testing.T) {
 		runner, body, want string
 	}{
 		"codex credit wall": {
-			"codex", `echo "ERROR: Your workspace is out of credits. Ask your workspace owner to refill in order to continue."; exit 1`,
-			"failed/quota_wall",
+			"codex", `echo "ERROR: ` + outOfCredits + `" >&2; exit 1`, "failed/quota_wall",
+		},
+		"codex credit wall event": {
+			"codex", `echo '{"type": "error", "message": "` + outOfCredits + `"}'; exit 1`, "failed/quota_wall",
+		},
+		"codex quoting its wall": {
+			"codex", `echo '` + codexQuote + `'; ` + codexAnswers, "succeeded/",
+		},
+		"codex quoting its wall unanswered": {
+			"codex", `echo '` + codexQuote + `'; exit 1`, "failed/runner_failed",
 		},
 		"codex without an answer": {"codex", "exit 3", "failed/runner_failed"},
 		"codex blank answer":      {"codex", `while [ $# -gt 1 ]; do [ "$1" = "-o" ] && printf ' ' > "$2"; shift; done`, "failed/no_output"},
