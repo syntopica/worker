@@ -65,6 +65,8 @@ func cand(id string, change ...func(*policy.Candidate)) *policy.Candidate {
 
 func public(c *policy.Candidate) { c.Privacy = "public" }
 
+func internal(c *policy.Candidate) { c.Privacy = "internal" }
+
 func task(profile string) func(*policy.Candidate) {
 	return func(c *policy.Candidate) { c.Kind, c.Model, c.Privacy = "task", profile, "public" }
 }

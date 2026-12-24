@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-5da57f0b-ef13-418e-877d-56c5c536fed9",
   "title": "Check a task profile's privacy again when a task is leased",
-  "state": "pending",
+  "state": "done",
   "category": "security",
   "type": "bug",
   "priority": "high",
@@ -14,5 +14,10 @@
   ],
   "notes": [
     "Observed: after a profile stopped accepting a class, queued tasks of that class still ran under it (internal/policy/runnable_profile.go)."
+  ],
+  "closed": "2026-12-24",
+  "result": "Check a task profile's privacy again when a task is leased",
+  "evidence": [
+    "TestATaskRunsUnderItsProfileOrAQueueFallback has the narrowed-profile case, which failed before the fix."
   ]
 }

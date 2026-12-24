@@ -1770,3 +1770,10 @@ The task and remote loops reach the coordinator through the node's own
 `coordinator_url`, as the node loop does. Before, they used the listen address,
 which on a node behind a forward is a port of that node, and sent the node's
 token there.
+
+### Amendment 2026-12-24 - a task's privacy is checked again at lease time
+
+A queued task runs only under a profile that accepts its privacy class as
+configured when it is leased. After the owner narrows a profile's `privacy`,
+tasks already queued under it wait for a fallback that still accepts their
+class, or expire.

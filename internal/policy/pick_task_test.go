@@ -24,6 +24,7 @@ func TestATaskRunsUnderItsProfileOrAQueueFallback(t *testing.T) {
 		{"a pinned task never falls back", cand("a", task("bulk.agy"), pinned("judge")), request(), resting, ""},
 		{"fallback not allowed on the node", cand("a", task("bulk.agy")), request(guest), resting, ""},
 		{"an on-demand profile is not automatic", cand("a", task("max")), request(), nil, ""},
+		{"class the profile no longer accepts", cand("a", task("bulk.agy"), internal), request(), nil, ""},
 		{"removed profile", cand("a", task("gone")), request(), nil, ""},
 		{"removed queue", cand("a", task("bulk.agy"), func(c *policy.Candidate) { c.Queue = "removed" }), request(), nil, ""},
 		{"idle queue under an active user", cand("a", task("bulk.agy")), request(active), nil, ""},
@@ -53,6 +54,7 @@ func TestTheTaskLoopLeasesTasksAndRoutedInference(t *testing.T) {
 		cand("local", public, old, pinned("ollama:model-a")),
 		cand("lane", public, pinned("runner:max")),
 		cand("mailpin", pinned("runner:bulk.agy")),
+		cand("excluded", task("bulk.agy"), pinned("judge"), func(c *policy.Candidate) { c.ExcludeProviders = []string{"agy"} }),
 	)
 
 	got := ids(policy.RunnerCandidates(jobs, cfg, nil, owner(), 0))
