@@ -6,7 +6,11 @@ import (
 	"time"
 )
 
-const defaultCooldownS = 3600
+const (
+	defaultCooldown = time.Hour
+	// maxCooldown is the longest wall the coordinator accepts from a node.
+	maxCooldown = 40 * 24 * time.Hour
+)
 
 var errModelWindows = errors.New("model_windows must map windows to model fragments")
 
@@ -20,7 +24,13 @@ func fillRunners(config *Config, runners map[string]rawRunner) error {
 
 	for name := range runners {
 		runner := runners[name]
-		config.RunnerCooldown[name] = seconds(orDefault(runner.CooldownS, defaultCooldownS))
+
+		cooldown, err := positiveSeconds(runner.CooldownS, defaultCooldown, maxCooldown)
+		if err != nil {
+			return fmt.Errorf("runner %s: cooldown_s %w", name, err)
+		}
+
+		config.RunnerCooldown[name] = cooldown
 
 		if runner.QuotaProvider != "" {
 			config.RunnerQuota[name] = RunnerQuota{Provider: runner.QuotaProvider, Windows: runner.QuotaWindows}

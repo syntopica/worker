@@ -8,11 +8,13 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 )
 
 const (
-	defaultTimeoutS = 900
-	maxLane         = "max-lane"
+	defaultTimeout = 15 * time.Minute
+	maxTimeout     = 24 * time.Hour
+	maxLane        = "max-lane"
 )
 
 var (
@@ -38,7 +40,6 @@ func parseProfile(name string, raw *rawProfile, configDir string) (TaskProfile, 
 		Model:      raw.Model,
 		Reasoning:  raw.Reasoning,
 		Privacy:    raw.Privacy,
-		Timeout:    seconds(orDefault(raw.TimeoutS, defaultTimeoutS)),
 		Nodes:      raw.Nodes,
 		Command:    raw.Command,
 		DeniedRoot: resolve(filepath.Join(configDir, "state")),
@@ -64,6 +65,11 @@ func parseProfile(name string, raw *rawProfile, configDir string) (TaskProfile, 
 		if filepath.IsAbs(*raw.InputRoot) {
 			profile.InputRoot = resolve(*raw.InputRoot)
 		}
+	}
+
+	profile.Timeout, err = positiveSeconds(raw.TimeoutS, defaultTimeout, maxTimeout)
+	if err != nil {
+		return profile, fmt.Errorf("profile %s: timeout_s %w", name, err)
 	}
 
 	profile.Env = profileEnv(raw.Env)
