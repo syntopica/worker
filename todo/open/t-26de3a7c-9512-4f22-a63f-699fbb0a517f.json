@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-26de3a7c-9512-4f22-a63f-699fbb0a517f",
   "title": "Keep a task's own profile when it runs under a fallback",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:lane",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "discovered_from": "t-3d18854f-b4cb-4e68-9e8f-27e16e5603a5",
   "notes": [
     "docs/audits/review-2026-12-24.md finding 29: a wall on the fallback parks the job for that wall although the primary is free. Needs a spec amendment."
