@@ -14,11 +14,16 @@
     "agent:cloud"
   ],
   "notes": [
-    "Found on the way: retrying a job with an unreadable input answered 500 instead of content_gone."
+    "Found on the way: retrying a job with an unreadable input answered 500 instead of content_gone.",
+    "",
+    "Reopened 2026-12-24: Correct the test file names in the evidence",
+    "- Was done, closed 2026-12-24.",
+    "- Result: Cover splitting, parking, task grants, acks and retries with tests",
+    "- Evidence: lifecycle_test.go, task_grant_test.go and TestARetryKeepsTheExclusionsAndRefusesLostContent pass; the retry case failed before the fix."
   ],
   "closed": "2026-12-24",
   "result": "Cover splitting, parking, task grants, acks and retries with tests",
   "evidence": [
-    "lifecycle_test.go, task_grant_test.go and TestARetryKeepsTheExclusionsAndRefusesLostContent pass; the retry case failed before the fix."
+    "preempt_job_test.go, resolve_job_model_test.go and TestARetryKeepsTheExclusionsAndRefusesLostContent pass; the retry case failed before the fix."
   ]
 }
