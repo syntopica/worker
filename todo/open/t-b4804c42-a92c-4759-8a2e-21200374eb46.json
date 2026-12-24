@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-b4804c42-a92c-4759-8a2e-21200374eb46",
+  "title": "Refuse a configuration key or privacy class the engine does not know",
+  "state": "pending",
+  "category": "execution",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Observed: a misspelled key in config.json is ignored without a word, and the default takes its place. For the keys that restrict where content may go, the default is the wider setting. A top-level privacy override meant to keep internal jobs on local executors, written with the key or the class name misspelled, loads cleanly and leaves the internal class allowed on runners, so its jobs can go to a cloud runner. A profile whose privacy list is misspelled accepts public and internal instead of public only.",
+    "Evidence: internal/config/load.go Load decodes with json.Unmarshal, which drops unknown keys; fill copies every class name of raw.Privacy without checking it against defaultClasses; parse_profile.go fills in public and internal when privacy is absent. One-file test on Load, override internal to executors local only and profile privacy public only: spelled right gives executors [local] and profile [public]; key misspelled gives [ollama local-cpu runner] and [public internal] with err nil; class misspelled gives [ollama local-cpu runner] with err nil.",
+    "First step: decode with a json.Decoder and DisallowUnknownFields, and refuse a class name in privacy that defaultClasses does not define. A reload already keeps the last good configuration when Load fails. Decide in the same change whether an older node may read a newer file, since it would then refuse a key it does not know yet."
+  ],
+  "done_when": [
+    "Load refuses an unknown key at any level and an unknown privacy class, naming it, with a load case for each."
+  ]
+}
