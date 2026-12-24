@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-230bc0d4-841f-44a3-87d7-33c6537def9c",
   "title": "Hold and retry a completion on 5xx and report an oversized output with a fixed code",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "5xx and 429 keep the completion held; a 413 becomes a failed completion with output_too_large; executors cap the answer"
+  ],
+  "closed": "2026-12-24",
+  "result": "Hold and retry a completion on 5xx and report an oversized output with a fixed code",
+  "evidence": [
+    "14e8db9: 5xx and 429 keep a completion held, a 413 is reported again as failed output_too_large, and the three executors cap a report at max_payload_bytes; tests in internal/link, node, remote and tasks; codeality-go gate passed"
   ]
 }

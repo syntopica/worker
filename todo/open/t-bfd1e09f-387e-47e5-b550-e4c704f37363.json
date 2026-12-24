@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-bfd1e09f-387e-47e5-b550-e4c704f37363",
   "title": "Read the lease clock inside the write transaction and never shorten a lease on heartbeat",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-08",
   "created_by": "agent:claude",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Review 2026-12-08, finding 16 in docs/audits/review-2026-12-08.md. internal/api/handler.go:83, internal/jobs/sql/heartbeat.sql."
   ],

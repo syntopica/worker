@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-fef85fb6-e945-401a-8f71-bd42c127a19a",
   "title": "Read the codex quota wall from runner messages only, not from model text",
-  "state": "pending",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -14,5 +14,10 @@
   ],
   "done_when": [
     "Codex has answerRulesOutWall and a judged function; a test quotes the wall sentence in an answered run"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read the codex quota wall from runner messages only, not from model text",
+  "evidence": [
+    "dab0898: codex has answerRulesOutWall and a judged function over stderr and its error events; TestRunnersEndings quotes the wall sentence in an answered and in an unanswered run; codeality-go gate passed"
   ]
 }

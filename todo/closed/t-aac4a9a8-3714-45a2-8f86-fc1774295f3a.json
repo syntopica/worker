@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-aac4a9a8-3714-45a2-8f86-fc1774295f3a",
   "title": "Widen credential redaction: identifier-prefixed labels, PGP and unterminated key blocks, more token prefixes, Basic auth",
-  "state": "pending",
+  "state": "done",
   "category": "security",
   "type": "bug",
   "priority": "normal",
@@ -14,5 +14,10 @@
   ],
   "done_when": [
     "One test case per shape listed in the finding passes"
+  ],
+  "closed": "2026-12-24",
+  "result": "Widen credential redaction: identifier-prefixed labels, PGP and unterminated key blocks, more token prefixes, Basic auth",
+  "evidence": [
+    "a747212: one case per shape of finding 7 in internal/redact/credentials_test.go; codeality-go gate passed"
   ]
 }

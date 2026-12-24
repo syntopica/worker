@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-5d460d34-1a00-4088-9dea-319224224d1d",
   "title": "Refuse a non-positive runner cooldown_s at load",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-08",
   "created_by": "agent:claude",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Review 2026-12-08, finding 12 in docs/audits/review-2026-12-08.md. internal/config/fill_runners.go:23, internal/jobs/requeue_after_wall.go:26-40."
   ],
