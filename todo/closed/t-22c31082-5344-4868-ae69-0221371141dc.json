@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-22c31082-5344-4868-ae69-0221371141dc",
   "title": "Extend live leases at coordinator start before the first sweep",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "A restart after a long outage does not expire a lease whose executor heartbeats within one TTL of start; scenario test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Extend live leases at coordinator start before the first sweep",
+  "evidence": [
+    "b98ab54: ExtendLiveLeases runs in prepareStore before the first sweep; TestAnAttemptOutlivesALongCoordinatorOutage restarts a real server over an expired lease and heartbeats it; codeality-go gate passed (7 stages, coverage 84.4%)"
   ]
 }

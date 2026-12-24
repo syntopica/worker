@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-230bc0d4-841f-44a3-87d7-33c6537def9c",
   "title": "Hold and retry a completion on 5xx and report an oversized output with a fixed code",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-08",
   "created_by": "agent:claude",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Review 2026-12-08, finding 4 in docs/audits/review-2026-12-08.md. internal/link/coordinator.go:89-100, internal/api/read_body.go. Any HTTP answer currently settles a completion; a 413 reruns the job until lease_lost."
   ],
