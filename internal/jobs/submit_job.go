@@ -31,6 +31,11 @@ func SubmitJob(
 	if grantErr := checkQueueGrant(cfg, producer, sub.Queue); grantErr != nil {
 		return "", false, grantErr
 	}
+	if schema := jobSchema(sub.Input); schema != nil {
+		if _, _, schemaErr := compileSchema(schema); schemaErr != nil {
+			return "", false, bad(codeBadInput)
+		}
+	}
 	model, err := resolveJobModel(cfg, sub)
 	if err != nil {
 		return "", false, err

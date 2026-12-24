@@ -27,11 +27,11 @@ func checkOutputSchema(input map[string]any, output any) (string, bool) {
 }
 
 func validateOutputSchema(schema *jsonschema.Schema, value any, patterns *schemaRegexes) (string, bool) {
-	steps := schemaSteps{}
-	steps.count(schema)
+	clock := schemaClock{}
+	clock.start(schema)
 	err := schema.Validate(value)
 	// A check cut short is indeterminate, including under `not` or `if`.
-	if patterns.failed || steps.left < 0 {
+	if patterns.failed || clock.expired {
 		return "", false
 	}
 

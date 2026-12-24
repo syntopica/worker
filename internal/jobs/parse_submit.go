@@ -37,12 +37,6 @@ func parseSubmit(body map[string]any) (*submission, error) {
 	if err != nil {
 		return nil, err
 	}
-	if schema := jobSchema(input); schema != nil {
-		if _, _, err := compileSchema(schema); err != nil {
-			return nil, bad(codeBadInput)
-		}
-	}
-
 	return sub, submitTail(body, sub)
 }
 

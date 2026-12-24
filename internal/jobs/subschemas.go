@@ -8,16 +8,14 @@ import (
 )
 
 // subschemas lists every schema that validating against this one can enter;
-// the list can hold nil.
+// the list can hold nil. compileSchema refuses dynamic references, whose target
+// is known only while validating.
 func subschemas(schema *jsonschema.Schema) []*jsonschema.Schema {
 	found := slices.Concat(schema.AllOf, schema.AnyOf, schema.OneOf, schema.PrefixItems, []*jsonschema.Schema{
-		schema.Ref, schema.RecursiveRef, schema.Not, schema.If, schema.Then, schema.Else,
+		schema.Ref, schema.Not, schema.If, schema.Then, schema.Else,
 		schema.PropertyNames, schema.UnevaluatedProperties,
 		schema.Contains, schema.Items2020, schema.UnevaluatedItems, schema.ContentSchema,
 	})
-	if schema.DynamicRef != nil {
-		found = append(found, schema.DynamicRef.Ref)
-	}
 	found = slices.AppendSeq(found, maps.Values(schema.Properties))
 	found = slices.AppendSeq(found, maps.Values(schema.PatternProperties))
 	found = slices.AppendSeq(found, maps.Values(schema.DependentSchemas))

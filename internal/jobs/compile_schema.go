@@ -1,6 +1,7 @@
 package jobs
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"time"
@@ -13,9 +14,17 @@ const (
 	schemaRegexMatchBudget = 100 * time.Millisecond
 )
 
+var (
+	errSchemaSize    = errors.New("jobs: output schema is too large or too deep")
+	errSchemaDynamic = errors.New("jobs: output schema has a dynamic reference")
+)
+
 // compileSchema prepares a job's schema, reading no other resource, and
 // returns the budget its patterns share.
 func compileSchema(schema any) (*jsonschema.Schema, *schemaRegexes, error) {
+	if !schemaFits(schema) {
+		return nil, nil, errSchemaSize
+	}
 	patterns := &schemaRegexes{remaining: schemaRegexMatchBudget}
 	compiler := jsonschema.NewCompiler()
 	compiler.DefaultDraft(jsonschema.Draft2020)
@@ -27,6 +36,11 @@ func compileSchema(schema any) (*jsonschema.Schema, *schemaRegexes, error) {
 	compiled, err := compiler.Compile(schemaLocation)
 	if err != nil {
 		return nil, nil, fmt.Errorf("compile output schema: %w", err)
+	}
+	for _, reached := range reachableSchemas(compiled) {
+		if reached.DynamicRef != nil || reached.RecursiveRef != nil {
+			return nil, nil, errSchemaDynamic
+		}
 	}
 	return compiled, patterns, nil
 }

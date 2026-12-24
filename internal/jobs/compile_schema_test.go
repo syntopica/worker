@@ -1,6 +1,7 @@
 package jobs
 
 import (
+	"errors"
 	"fmt"
 	"testing"
 	"time"
@@ -30,7 +31,7 @@ func TestADoublingSchemaIsCutShort(t *testing.T) {
 	}
 }
 
-func TestStepsReachEveryPlaceASchemaCanBe(t *testing.T) {
+func TestTheClockReachesEveryPlaceASchemaCanBe(t *testing.T) {
 	t.Parallel()
 	leaf := map[string]any{"type": "string"}
 	cases := map[string]struct{ schema, answer any }{
@@ -44,7 +45,6 @@ func TestStepsReachEveryPlaceASchemaCanBe(t *testing.T) {
 		"prefixItems":           {map[string]any{"prefixItems": []any{leaf}}, []any{"x"}},
 		"contains":              {map[string]any{"contains": leaf}, []any{"x"}},
 		"if":                    {map[string]any{"if": leaf}, "x"},
-		"dynamicRef":            {map[string]any{"$defs": map[string]any{"a": leaf}, "$dynamicRef": "#/$defs/a"}, "x"},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -53,13 +53,38 @@ func TestStepsReachEveryPlaceASchemaCanBe(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			steps := schemaSteps{}
-			steps.count(compiled)
-			if err := compiled.Validate(tc.answer); err != nil {
-				t.Fatal(err)
+			if found := reachableSchemas(compiled); len(found) != 2 {
+				t.Fatalf("reachable = %d, want the schema and its subschema", len(found))
 			}
-			if taken := maxSchemaSteps - steps.left; taken != 2 {
-				t.Fatalf("steps = %d, want the schema and its subschema", taken)
+			clock := schemaClock{}
+			clock.start(compiled)
+			compiled.Format = nil
+			clock.deadline = time.Time{}
+			if err := compiled.Validate(tc.answer); !clock.expired {
+				t.Fatalf("the subschema never looked at the clock: %v", err)
+			}
+		})
+	}
+}
+
+func TestASchemaThatCannotBeBoundedDoesNotCompile(t *testing.T) {
+	t.Parallel()
+	var deep any = map[string]any{"type": "string"}
+	for range maxSchemaDepth {
+		deep = map[string]any{"items": deep}
+	}
+	for name, tc := range map[string]struct {
+		schema any
+		want   error
+	}{
+		"deep":       {deep, errSchemaSize},
+		"large":      {map[string]any{"enum": make([]any, maxSchemaValues)}, errSchemaSize},
+		"dynamicRef": {map[string]any{"$defs": map[string]any{"a": true}, "items": map[string]any{"$dynamicRef": "#/$defs/a"}}, errSchemaDynamic},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			if _, _, err := compileSchema(tc.schema); !errors.Is(err, tc.want) {
+				t.Fatalf("compileSchema() = %v, want %v", err, tc.want)
 			}
 		})
 	}

@@ -1677,6 +1677,9 @@ of 0.1 ms on one laptop. The setting has no effect on Linux.
 - A `schema` or `output_schema` that does not compile, or that needs a resource
   outside itself, is refused at submission with `bad_input`. Before, the job ran
   and failed `schema_violation` after its last attempt.
-- Checking an answer may enter at most 1,000,000 schemas, about half a second.
-  References can double the work at every level, and the check runs while the
-  store is held. An answer cut short is a schema violation without a path.
+- So is one with more than 10,000 JSON values or 100 levels of nesting, since
+  compiling time grows much faster than size, and one with `$dynamicRef` or
+  `$recursiveRef`, whose cost cannot be known beforehand.
+- Checking an answer may take one second. References can double the work at every
+  level, and the check runs while the store is held. An answer cut short is a
+  schema violation without a path.
