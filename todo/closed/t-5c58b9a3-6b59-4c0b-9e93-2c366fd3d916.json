@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-5c58b9a3-6b59-4c0b-9e93-2c366fd3d916",
   "title": "Test that the OpenRouter loop calls the node's coordinator_url",
-  "state": "in_progress",
+  "state": "done",
   "category": "quality-gate",
   "type": "chore",
   "priority": "low",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "A test fails when the loop uses the listen address, without a request to OpenRouter"
+  ],
+  "closed": "2026-12-24",
+  "result": "Test that the OpenRouter loop calls the node's coordinator_url",
+  "evidence": [
+    "executor_remote_test.go replaces the network and fails when the loop asks any address but coordinator_url for work (checked by a mutation); no request reaches OpenRouter"
   ]
 }
