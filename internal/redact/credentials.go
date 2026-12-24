@@ -15,6 +15,8 @@ const (
 	spaceRunes = `\s\v\x1c-\x1f\x85\p{Z}`
 	space      = `[` + spaceRunes + `]`
 
+	cookieName = `[^` + spaceRunes + `"'=;]+`
+
 	// Python's case-insensitive i also matches dotted and dotless I.
 	foldI = `[iİı]`
 )
@@ -36,11 +38,14 @@ var (
 	// "Basic" and "Cookie" are ordinary words, so each needs its header around it.
 	basic = regexp.MustCompile(`(?i)` + wordStart + `Authorization["']?` + space + `*[:=]` + space + `*["']?Basic` + space +
 		`+(?P<secret>[A-Za-z0-9+/=_-]{4,})`)
-	// A quoted cookie value, an escaped quote and an apostrophe inside a value do
-	// not end the list; the quote around the whole header does.
-	cookie = regexp.MustCompile(`(?i)` + wordStart + `Cookie["']?` + space + `*:` + space +
-		`*["']?(?P<secret>[^` + spaceRunes + `"'=;]+(?:="[^"\r\n]*"|=)` +
-		`(?:="[^"\r\n]*"|\\"|'[^` + spaceRunes + `"',;)}\]]|[^\r\n"'])*)`)
+	// A header that a quote opens ends at that quote; any other runs to the end
+	// of its line, whatever quotes its values hold.
+	doubleQuotedCookie = regexp.MustCompile(`(?i)"(?:Set-)?Cookie(?:"` + space + `*:` + space + `*"|` + space + `*:` + space + `*)` +
+		`(?P<secret>` + cookieName + `=(?:[^"\\\r\n]|\\.)*)`)
+	singleQuotedCookie = regexp.MustCompile(`(?i)'(?:Set-)?Cookie(?:'` + space + `*:` + space + `*'|` + space + `*:` + space + `*)` +
+		`(?P<secret>` + cookieName + `=(?:[^'\\\r\n]|\\.)*)`)
+	cookie = regexp.MustCompile(`(?i)` + wordStart + `Cookie\\?["']?` + space + `*:` + space +
+		`*\\?["']?(?P<secret>` + cookieName + `=[^\r\n]*)`)
 	urlPassword = regexp.MustCompile(`://[^` + spaceRunes + `/:@]+:(?P<secret>[^` + spaceRunes + `/@]+)@`)
 	// The label may end a longer name, as in DB_PASSWORD.
 	labelled = regexp.MustCompile(`(?i)` + wordStart + `(?:[` + wordRunes + `]*_)?` +
@@ -65,7 +70,8 @@ func Credentials(text string) string {
 	// Supply the leading delimiter for patterns that start at the first rune.
 	text = " " + text
 	for _, pattern := range []*regexp.Regexp{
-		privateKey, vendorKey, bearer, basic, cookie, urlPassword, labelled, oneTimeCode, queryParam,
+		privateKey, vendorKey, bearer, basic,
+		doubleQuotedCookie, singleQuotedCookie, cookie, urlPassword, labelled, oneTimeCode, queryParam,
 	} {
 		text = mask(pattern, text)
 	}
