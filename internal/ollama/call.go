@@ -114,9 +114,11 @@ func (c *Call) run(ctx context.Context, client *http.Client, url string, body an
 	defer func() { _ = response.Body.Close() }()
 
 	if response.StatusCode != http.StatusOK {
-		_, _ = io.Copy(io.Discard, response.Body)
+		const maxRefusalBytes = 64 << 10 // Enough to tell the cause.
 
-		return nil, "http_" + strconv.Itoa(response.StatusCode)
+		raw, _ := io.ReadAll(io.LimitReader(response.Body, maxRefusalBytes))
+
+		return nil, refusalCode(raw, "http_"+strconv.Itoa(response.StatusCode))
 	}
 
 	answer, code = readChatStream(response.Body, func() {

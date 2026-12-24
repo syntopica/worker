@@ -12,6 +12,9 @@ import (
 // RequestBody builds an /api/chat body with the model's pinned options (spec
 // 5): num_ctx and keep_alive always come from the pin, never the job.
 //
+// truncate is off so a prompt that does not fit is refused: by default Ollama
+// drops the start of it and answers what is left.
+//
 // The answer is streamed so the node knows whether a cancel lands in prefill
 // or generation (the 1c cancel-to-quiet measurement).
 func RequestBody(pin *config.ModelPin, input json.RawMessage) (map[string]any, error) {
@@ -45,6 +48,7 @@ func RequestBody(pin *config.ModelPin, input json.RawMessage) (map[string]any, e
 		"model":      pin.Name,
 		"messages":   messages,
 		"stream":     true,
+		"truncate":   false,
 		"think":      false,
 		"keep_alive": pin.KeepAlive,
 		"options":    options,

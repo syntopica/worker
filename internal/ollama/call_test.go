@@ -98,6 +98,9 @@ func TestCallErrorCodesAreAllowlisted(t *testing.T) {
 		want   string
 	}{
 		{500, "boom secret text", "http_500"},
+		{400, "boom secret text", "http_400"},
+		{400, `{"error":"{\"error\":{\"code\":400,\"type\":\"exceed_context_size_error\"}}"}`, "context_too_small"},
+		{200, `{"error":"the prompt exceeds the context length"}`, "context_too_small"},
 		{200, `{"error": "x"}`, "bad_response"},
 		{200, "not json", "bad_response"},
 		{200, "[1]", "bad_response"},

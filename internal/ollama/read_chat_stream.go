@@ -16,7 +16,7 @@ const (
 
 // readChatStream reads a streamed /api/chat response into one answer, or the
 // error code: bad_response when no done chunk arrives, no_output when the
-// chunks hold no text.
+// chunks hold no text, context_too_small when the prompt does not fit.
 //
 // The answer carries the counts of the final chunk and the content of every
 // chunk joined. onChunk runs as each chunk arrives: with the first, prefill
@@ -41,8 +41,8 @@ func readChatStream(body io.Reader, onChunk func()) (answer *Answer, code string
 			return nil, codeBadResponse
 		}
 
-		if _, failed := chunk["error"]; failed {
-			return nil, codeBadResponse
+		if message, failed := chunk["error"]; failed {
+			return nil, refusalCode(message, codeBadResponse)
 		}
 
 		var message struct {

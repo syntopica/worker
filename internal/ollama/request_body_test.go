@@ -39,7 +39,7 @@ func TestRequestBodyPinnedOptionsCannotBeOverridden(t *testing.T) {
 		"keep_alive": "24h", "think": true, "stream": false, "format": "json"
 	}`)
 	want := `{"format":"json","keep_alive":"30m","messages":[{"role":"user","content":"hi"}],` +
-		`"model":"model-a","options":{"num_ctx":40960,"temperature":0},"stream":true,"think":false}`
+		`"model":"model-a","options":{"num_ctx":40960,"temperature":0},"stream":true,"think":false,"truncate":false}`
 
 	if got != want {
 		t.Errorf("body = %s\nwant   %s", got, want)
@@ -49,7 +49,7 @@ func TestRequestBodyPinnedOptionsCannotBeOverridden(t *testing.T) {
 func TestRequestBodyFormat(t *testing.T) {
 	t.Parallel()
 
-	base := `"keep_alive":"30m","messages":[],"model":"model-a","options":{"num_ctx":40960},"stream":true,"think":false}`
+	base := `"keep_alive":"30m","messages":[],"model":"model-a","options":{"num_ctx":40960},"stream":true,"think":false,"truncate":false}`
 	cases := map[string]string{
 		`{}`:                               `{` + base,
 		`{"messages": null}`:               `{` + base,
