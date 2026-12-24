@@ -75,6 +75,25 @@ func TestAWorkspaceHoldsOnlyTheManifestAndNeverTheWorkersState(t *testing.T) {
 	}
 }
 
+func TestTheWorkersStateIsDeniedInOtherCapitals(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	denied := filepath.Join(root, "worker", "state")
+	write(t, filepath.Join(denied, "a.token"), "t")
+
+	want := inputDenied
+	if _, err := os.Stat(filepath.Join(root, "WORKER")); err != nil {
+		want = inputMissing // The file system tells the spellings apart.
+	}
+
+	for _, entry := range []string{"worker/State/a.token", "WORKER/state/a.token"} {
+		if why := buildWorkspace(root, []string{entry}, t.TempDir(), denied); why != want {
+			t.Errorf("%s: %q, want %q", entry, why, want)
+		}
+	}
+}
+
 func TestAWorkspaceIsBoundedInSize(t *testing.T) {
 	t.Parallel()
 

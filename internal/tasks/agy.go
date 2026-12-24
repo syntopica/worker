@@ -50,6 +50,14 @@ func agy() *runner {
 
 			return stderr
 		},
+		// A failed run names its error in the final result, not only on stderr.
+		failures: func(stdout string) string {
+			if final := readAgyFinal(stdout); final != nil {
+				return final.runnerError()
+			}
+
+			return ""
+		},
 		// agy exits 0 with no answer when its quota is spent, in the older
 		// output shape only: an incomplete stream is not quota evidence.
 		silentWall: func(stdout string) bool {

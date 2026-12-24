@@ -1,6 +1,10 @@
 package tasks
 
-import "testing"
+import (
+	"strings"
+	"testing"
+	"time"
+)
 
 func TestLastJSONObject(t *testing.T) {
 	t.Parallel()
@@ -14,8 +18,22 @@ func TestLastJSONObject(t *testing.T) {
 	}
 
 	for text, want := range cases {
-		if got := lastJSONObject(text); got != want {
+		if got := lastJSON(text, '{'); got != want {
 			t.Errorf("%q: %q", text, got)
 		}
+	}
+}
+
+func TestAnUnclosedNestingIsGivenUpInTime(t *testing.T) {
+	t.Parallel()
+
+	started := time.Now()
+
+	if got := lastJSON(`{"b": 1} `+strings.Repeat(`{"a":`, 200000), '{'); got != `{"b": 1}` {
+		t.Errorf("object %q", got)
+	}
+
+	if took := time.Since(started); took > 20*time.Second {
+		t.Errorf("the scan took %s", took)
 	}
 }

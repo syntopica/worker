@@ -76,11 +76,11 @@ func (a *attempt) run(ctx context.Context) *link.Completion {
 		return a.refuse(nodeError)
 	}
 
-	return a.collect(ctx, runner, stdout, stderr, call, task.schema() != "")
+	return a.collect(ctx, runner, stdout, stderr, call, task.schema())
 }
 
 func (a *attempt) collect(
-	ctx context.Context, runner *process, stdout, stderr *os.File, call *invocation, schema bool,
+	ctx context.Context, runner *process, stdout, stderr *os.File, call *invocation, schema string,
 ) *link.Completion {
 	how := runner.supervise(ctx, a.profile.Timeout, a.loop.Beat, func() bool {
 		return a.loop.Link.Heartbeat(ctx, a.lease.AttemptID, a.lease.Generation, false)

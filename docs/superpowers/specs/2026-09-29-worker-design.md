@@ -1811,3 +1811,53 @@ reduced to it, and an array of objects to its last element.
 Bytes of a runner's answer that are not UTF-8 are replaced by U+FFFD before it
 is reported. The coordinator refuses a body that is not UTF-8, so one stray byte
 lost the answer and charged the attempt as a lost lease.
+
+### Amendment 2026-12-24 - an unusable answer moves a job to the next executor
+
+This replaces the rule that a runner rung is skipped after `no_output`.
+
+An answer is unusable when it is empty (`no_output`) or breaks the job's schema
+(`schema_violation`). For six hours after one, that executor kind (local model,
+OpenRouter or runners) leaves the unpinned inference job to the kinds of its
+queue's ladder that have not failed it this way, less those the job excludes or
+its class forbids. When none is left, every kind may try again, so a job with
+one possible executor keeps retrying there.
+
+An empty answer is still uncharged only when a runner gave it to an unpinned
+inference job and another kind is left. The local model and OpenRouter now
+report `no_output` too, and that is charged with the usual backoff, since each
+costs time or a daily request. Before, their empty answers were delivered as
+`succeeded`.
+
+An error OpenRouter reports inside a 200, for the call or for its choice, is
+never an answer, even with partial text: `rate_limited` for a 429, else
+`bad_response`.
+
+### Amendment 2026-12-24 - an empty answer rests the profile, not the job
+
+This replaces the 15-minute wait of "an empty answer ends an on-demand
+profile's turn". The job is due at once for every other executor. The on-demand
+profile that answered it with nothing is not offered it again for 15 minutes.
+
+### Amendment 2026-12-24 - only a corrupt input is lost
+
+A stored input that decodes but that a runner prompt cannot be made of stays
+queued for the other executors. Only an input that cannot be decoded ends its
+job with `payload_lost`, which also deletes the job's payloads.
+
+### Amendment 2026-12-24 - a narrated array
+
+For a runner that narrates, under a schema whose `type` is `array`, `json` is
+the last balanced array of the answer, else its last object. The search gives up
+after reading 64 MiB of text that does not parse.
+
+### Amendment 2026-12-24 - held completions, denied inputs and cooling
+
+- Every loop retries its held completions at the start of each iteration, before
+  any reason to rest, so a finished answer does not outlive its lease on battery
+  or under memory pressure.
+- The worker's state directory is recognised by file identity, whatever the
+  spelling of an entry's path.
+- A failed agy run is classified from the error in its final result as well as
+  from stderr.
+- `cooling_until` counts only the profiles that accept the job's class.

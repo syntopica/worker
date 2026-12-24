@@ -15,6 +15,8 @@ type Coordinator interface {
 	Heartbeat(ctx context.Context, attemptID string, generation int64, draining bool) bool
 	// Complete reports how an attempt ended.
 	Complete(ctx context.Context, attemptID string, generation int64, report *link.Completion)
+	// Flush retries the completions the link still holds.
+	Flush(ctx context.Context)
 	// Report sends the host state.
 	Report(ctx context.Context, report *link.HostReport)
 }

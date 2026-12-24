@@ -82,6 +82,9 @@ func (l *Loop) step(ctx context.Context) (time.Duration, error) {
 		return 0, errUnknownNode
 	}
 
+	// Before any reason to rest: a held completion outlives its lease otherwise.
+	l.Link.Flush(ctx)
+
 	if wait := l.Pace.Claim(l.Now()); wait > 0 {
 		return wait, nil
 	}

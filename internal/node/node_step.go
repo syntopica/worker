@@ -25,6 +25,9 @@ func (n *Node) step(ctx context.Context) (rest bool, err error) {
 		return true, errUnknownNode
 	}
 
+	// Before any reason to rest: a held completion outlives its lease otherwise.
+	n.Link.Flush(ctx)
+
 	m, backend := n.remembered(), n.Backend(policy.OllamaURL)
 	state, now := n.Sample(ctx), n.Now()
 	observeHostState(m, state, now)

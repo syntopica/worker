@@ -18,8 +18,8 @@ type finished struct {
 	// answer is its answer, when answered.
 	answer   string
 	answered bool
-	// schema is set when the task asked for JSON of a given shape.
-	schema bool
+	// schema is the JSON Schema the task asked for, empty when it asked for none.
+	schema string
 }
 
 // verdict turns the run into an outcome, an error code and an output.
@@ -49,16 +49,18 @@ func (f *finished) verdict() (how outcome, why reason, output map[string]any) {
 // output is the answer as text and as JSON, null when it holds none.
 //
 // An answer that is one JSON document is read whole. In a narrated one the last
-// balanced object counts as the JSON; it replaces the text only when the task
+// balanced object, or array under an array's schema, counts as the JSON; it replaces the text only when the task
 // had a schema, since otherwise the prose is the answer.
 func (f *finished) output() map[string]any {
 	text, parsed := f.answer, jsonanswer.Parse(f.answer)
 
-	if object := lastJSONObject(f.answer); parsed == nil && f.cli.narrates && object != "" {
-		parsed = json.RawMessage(object)
+	if parsed == nil && f.cli.narrates {
+		if value := narratedJSON(f.answer, f.schema); value != "" {
+			parsed = json.RawMessage(value)
 
-		if f.schema {
-			text = object
+			if f.schema != "" {
+				text = value
+			}
 		}
 	}
 

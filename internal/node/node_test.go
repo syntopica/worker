@@ -27,6 +27,7 @@ const (
 // fakeLink is a scripted coordinator that records what the node sends.
 type fakeLink struct {
 	mu        sync.Mutex
+	flushes   int
 	leases    []*contract.Lease
 	fenced    bool
 	reasons   []string
@@ -48,6 +49,13 @@ func (f *fakeLink) Lease(_ context.Context, request link.LeaseRequest) *contract
 	f.leases = f.leases[1:]
 
 	return lease
+}
+
+func (f *fakeLink) Flush(context.Context) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	f.flushes++
 }
 
 func (f *fakeLink) Heartbeat(_ context.Context, _ string, _ int64, draining bool) bool {
@@ -265,6 +273,10 @@ func TestRunNeverLeasesOnBatteryOrWithTheBackendDown(t *testing.T) {
 	_ = down.node.Run(ctx)
 
 	equal(t, battery.link.reasons, []string{string(onBattery), string(onBattery)})
+
+	if battery.link.flushes != 2 {
+		t.Errorf("held completions were sent %d times", battery.link.flushes)
+	}
 	equal(t, down.link.reasons[1:], []string{string(backendDown), string(backendDown)})
 
 	if len(battery.link.requests)+len(down.link.requests) != 0 {

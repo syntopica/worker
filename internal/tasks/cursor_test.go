@@ -47,15 +47,17 @@ func TestANarratedAnswerLosesItsProseOnlyUnderASchema(t *testing.T) {
 
 	cases := map[string]struct {
 		answer     string
-		schema     bool
+		schema     string
 		text, json string
 	}{
-		"narrated object":         {`Here: {"a": 1}.`, true, `{"a": 1}`, `{"a": 1}`},
-		"prose around an object":  {`Use {"a": 1} here.`, false, `Use {"a": 1} here.`, `{"a": 1}`},
-		"an array of objects":     {`[{"a": 1}, {"a": 2}]`, true, `[{"a": 1}, {"a": 2}]`, `[{"a": 1}, {"a": 2}]`},
-		"a fenced array":          {"```json\n[{\"a\": 1}]\n```", true, "```json\n[{\"a\": 1}]\n```", `[{"a": 1}]`},
-		"code with an empty body": {`Write func f() {} there.`, false, `Write func f() {} there.`, `{}`},
-		"prose":                   {`none`, true, `none`, ``},
+		"narrated object":         {`Here: {"a": 1}.`, `{}`, `{"a": 1}`, `{"a": 1}`},
+		"prose around an object":  {`Use {"a": 1} here.`, ``, `Use {"a": 1} here.`, `{"a": 1}`},
+		"an array of objects":     {`[{"a": 1}, {"a": 2}]`, `{}`, `[{"a": 1}, {"a": 2}]`, `[{"a": 1}, {"a": 2}]`},
+		"a fenced array":          {"```json\n[{\"a\": 1}]\n```", `{}`, "```json\n[{\"a\": 1}]\n```", `[{"a": 1}]`},
+		"code with an empty body": {`Write func f() {} there.`, ``, `Write func f() {} there.`, `{}`},
+		"a narrated array":        {`Here: [{"a": 1}, {"a": 2}]`, `{"type": "array"}`, `[{"a": 1}, {"a": 2}]`, `[{"a": 1}, {"a": 2}]`},
+		"no array after all":      {`Here: {"a": 1}`, `{"type": "array"}`, `{"a": 1}`, `{"a": 1}`},
+		"prose":                   {`none`, `{}`, `none`, ``},
 	}
 
 	for name, test := range cases {

@@ -55,7 +55,7 @@ func admit(root, entry, denied string) (source string, size int64, why reason) {
 		return "", 0, inputMissing
 	}
 
-	if denied != "" && within(denied, source) {
+	if denied != "" && (within(denied, source) || insideDirectory(denied, source)) {
 		return "", 0, inputDenied
 	}
 

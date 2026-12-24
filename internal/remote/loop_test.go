@@ -24,6 +24,7 @@ const (
 // fakeLink hands out one lease and records what the loop sends.
 type fakeLink struct {
 	mu        sync.Mutex
+	flushes   int
 	lease     *contract.Lease
 	fenced    bool
 	completed []*link.Completion
@@ -37,6 +38,13 @@ func (f *fakeLink) LeaseRemote(context.Context) *contract.Lease {
 	f.lease = nil
 
 	return lease
+}
+
+func (f *fakeLink) Flush(context.Context) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	f.flushes++
 }
 
 func (f *fakeLink) Heartbeat(context.Context, string, int64, bool) bool {
@@ -151,6 +159,10 @@ func TestNoHeadroomOrUnknownHeadroomRestsWithoutLeasing(t *testing.T) {
 
 	if coordinator.lease == nil || coordinator.ended() != "" {
 		t.Error("the lease was taken")
+	}
+
+	if coordinator.flushes != 2 {
+		t.Errorf("held completions were sent %d times", coordinator.flushes)
 	}
 }
 

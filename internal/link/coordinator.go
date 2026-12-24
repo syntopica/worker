@@ -23,8 +23,8 @@ const (
 //
 // Transport errors never fail a call: the coordinator may be restarting. A
 // completion it could not deliver, or that the coordinator failed to store, is
-// held in memory (never on disk: it may carry content) and retried before the
-// next lease request; the attempt's
+// held in memory (never on disk: it may carry content) and retried on
+// every iteration of its loop, and before the next lease request; the attempt's
 // fencing data makes a late one safe, and lease expiry remains the safety
 // net for anything lost with the process.
 type Coordinator struct {

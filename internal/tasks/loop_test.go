@@ -212,6 +212,10 @@ func TestOnlyAKnownBatteryTakesNoTask(t *testing.T) {
 			t.Errorf("%s: resting %v, err %v, requests %d", name, resting, err, len(coordinator.requests))
 		}
 
+		if coordinator.flushed != 1 {
+			t.Errorf("%s: held completions sent %d times", name, coordinator.flushed)
+		}
+
 		if test.leases == 1 && coordinator.requests[0].UserActive != test.userActive {
 			t.Errorf("%s: user active %v", name, coordinator.requests[0].UserActive)
 		}

@@ -154,10 +154,18 @@ func TestRunnersEndings(t *testing.T) {
 		"codex failure event": {
 			"codex", `echo '{"type": "turn.failed", "error": {"message": "429 Too Many Requests"}}'; exit 1`, "failed/rate_limited",
 		},
-		"agy silent wall":        {"agy", `echo '{"response": null}'`, "failed/quota_wall"},
-		"agy incomplete stream":  {"agy", `echo '{"event": "step_update", "text": "partial"}'`, "failed/no_output"},
-		"agy incomplete, exit 1": {"agy", `echo '{"event": "step_update", "text": "partial"}'; exit 1`, "failed/runner_failed"},
-		"agy incomplete, exit 2": {"agy", `echo '{"event": "step_update", "text": "partial"}'; exit 2`, "failed/runner_failed"},
+		"agy silent wall":                  {"agy", `echo '{"response": null}'`, "failed/quota_wall"},
+		"agy incomplete stream":            {"agy", `echo '{"event": "step_update", "text": "partial"}'`, "failed/no_output"},
+		"agy incomplete, exit 1":           {"agy", `echo '{"event": "step_update", "text": "partial"}'; exit 1`, "failed/runner_failed"},
+		"agy incomplete, exit 2":           {"agy", `echo '{"event": "step_update", "text": "partial"}'; exit 2`, "failed/runner_failed"},
+		"agy rate limit in its result":     {"agy", `echo '{"event": "result", "result": {"status": "ERROR", "error": "429 Too Many Requests", "response": "x"}}'; exit 1`, "failed/rate_limited"},
+		"agy sign-in in its result":        {"agy", `echo '{"event": "result", "result": {"status": "ERROR", "error": "401 Unauthorized", "response": "x"}}'; exit 1`, "failed/runner_auth"},
+		"agy unserved model in its result": {"agy", `echo '{"event": "result", "result": {"status": "ERROR", "error": "m-1 is not recognized as a known model", "response": "x"}}'; exit 1`, "failed/unknown_model"},
+		"agy outage in its result":         {"agy", `echo '{"event": "result", "result": {"status": "ERROR", "error": "503 service unavailable", "response": "x"}}'; exit 1`, "failed/runner_unavailable"},
+		"agy other error in its result":    {"agy", `echo '{"event": "result", "result": {"status": "ERROR", "error": "boom", "response": "x"}}'; exit 1`, "failed/runner_failed"},
+		"agy quoting an error": {
+			"agy", `echo '{"event": "step_update", "text": "429 Too Many Requests"}'; exit 1`, "failed/runner_failed",
+		},
 		"agy unknown model": {
 			"agy", `echo 'model m-1 is not recognized as a known model or custom model in settings' >&2; exit 1`, "failed/unknown_model",
 		},
@@ -381,7 +389,7 @@ func TestARateLimitRestsTheSlotAndEndsTheOnDemandDrain(t *testing.T) {
 		t.Errorf("resting %v, err %v; want a rest", resting, err)
 	}
 
-	if ran := (&OnDemand{Loop: loop, Profile: testProfile}).Run(t.Context()); ran != 1 || coordinator.flushed != 1 {
+	if ran := (&OnDemand{Loop: loop, Profile: testProfile}).Run(t.Context()); ran != 1 || coordinator.flushed != 2 {
 		t.Errorf("ran %d, flushed %d; want the drain to stop after one", ran, coordinator.flushed)
 	}
 

@@ -101,6 +101,9 @@ func (l *Loop) step(ctx context.Context, cfg *config.Config) (resting bool, err 
 		return true, errUnknownNode
 	}
 
+	// Before any reason to rest: a held completion outlives its lease otherwise.
+	l.Link.Flush(ctx)
+
 	if l.Now().Before(l.restUntil) {
 		return true, nil
 	}
