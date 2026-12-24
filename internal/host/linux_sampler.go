@@ -12,14 +12,13 @@ import (
 // for the user: a server has no keyboard and no battery, and its users are
 // the services it hosts.
 //
-// Idle is the time since the one-minute load average last exceeded maxLoad
+// Idle is the time since the one-minute load average last exceeded MaxLoad
 // (nil: since the sampler was made), so a busy host blocks idle-only queues
 // and releases their attempts exactly as a returning user does. The load
-// includes the node's own model, so maxLoad must leave room for it. OnAC is
-// always true. Memory counts as warn below minFreePct available.
+// includes the node's own model, so MaxLoad must leave room for it. OnAC is
+// always true. Memory counts as warn below MinFreePct available.
 func LinuxSampler(
-	maxLoad *float64,
-	minFreePct float64,
+	limits func() Limits,
 	read func(path string) (string, bool),
 	now func() time.Time,
 	log io.Writer,
@@ -27,7 +26,7 @@ func LinuxSampler(
 	quietSince := now()
 
 	return func(context.Context) State {
-		at := now()
+		at, limit := now(), limits()
 		load := readParsed(read, "/proc/loadavg", parseLoadavg)
 		free := readParsed(read, "/proc/meminfo", parseMeminfoFreePct)
 
@@ -42,12 +41,12 @@ func LinuxSampler(
 
 		logFailedReaders(log, failed)
 
-		state := State{OnAC: new(true), Pressure: linuxPressure(free, minFreePct), Load1m: load}
+		state := State{OnAC: new(true), Pressure: linuxPressure(free, limit.MinFreePct), Load1m: load}
 		if load == nil {
 			return state
 		}
 
-		if maxLoad != nil && *load > *maxLoad {
+		if limit.MaxLoad != nil && *load > *limit.MaxLoad {
 			quietSince = at
 		}
 

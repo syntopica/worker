@@ -68,7 +68,7 @@ func waitUnlisted(
 		listed, ok := backend.Resident(ctx)
 		answered = ok
 
-		if ok && !slices.Contains(listed, model) {
+		if ok && !lists(listed, model) {
 			return true, true
 		}
 
@@ -90,7 +90,7 @@ func probeUntilQuiet(
 		fenced := !heartbeat(ctx)
 		listed, ok := backend.Resident(ctx)
 
-		if ok && !slices.Contains(listed, pin.Name) {
+		if ok && !lists(listed, pin.Name) {
 			return true, true
 		}
 
@@ -108,4 +108,9 @@ func probeUntilQuiet(
 	}
 
 	return false, false
+}
+
+// lists reports whether a listing of /api/ps holds a model.
+func lists(listed []string, model string) bool {
+	return slices.ContainsFunc(listed, func(name string) bool { return SameModel(name, model) })
 }

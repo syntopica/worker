@@ -1,7 +1,6 @@
 package config
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
@@ -21,10 +20,11 @@ const (
 var (
 	errRequired = errors.New("config: models, queues, nodes and producers are required")
 	errLoopback = errors.New("config: listen is not a loopback address")
+	errClass    = errors.New("config: privacy names an unknown class")
 )
 
 // Load parses config.json, applying the spec's defaults, and refuses an
-// invalid value.
+// invalid value or a key it does not know: a default would take its place.
 func Load(path string) (*Config, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -33,7 +33,7 @@ func Load(path string) (*Config, error) {
 
 	var raw rawConfig
 
-	err = json.Unmarshal(data, &raw)
+	err = decodeStrict(data, &raw)
 	if err != nil {
 		return nil, fmt.Errorf("config: %w", err)
 	}
@@ -77,9 +77,9 @@ func fill(config *Config, raw *rawConfig, configDir string) error {
 		return err
 	}
 
-	config.Privacy, config.Trust = defaultClasses()
-	for class, override := range raw.Privacy {
-		config.Privacy[class], config.Trust[class] = override.Executors, override.Trust
+	err = fillClasses(config, raw.Privacy)
+	if err != nil {
+		return err
 	}
 
 	for name, model := range raw.Models {
@@ -116,6 +116,21 @@ func fill(config *Config, raw *rawConfig, configDir string) error {
 	}
 
 	return fillRunners(config, raw.Runners)
+}
+
+// fillClasses replaces the defaults of each class the instance overrides.
+func fillClasses(config *Config, overrides map[string]rawClass) error {
+	config.Privacy, config.Trust = defaultClasses()
+
+	for class, override := range overrides {
+		if _, known := config.Privacy[class]; !known {
+			return fmt.Errorf("%w: %q", errClass, class)
+		}
+
+		config.Privacy[class], config.Trust[class] = override.Executors, override.Trust
+	}
+
+	return nil
 }
 
 // listen reads the bind address. Tokens travel in plaintext; only a

@@ -16,7 +16,7 @@ func (e *executor) node(ctx context.Context) error {
 	loop := &node.Node{
 		Name: e.name, Config: e.current, Link: e.link(),
 		Backend: func(url string) ollama.Backend { return &ollama.Server{URL: url, HTTP: e.http, Run: run} },
-		HTTP:    e.http, Sample: host.DefaultSampler(&e.policy, runtime.GOOS, e.diagnostics),
+		HTTP:    e.http, Sample: host.DefaultSampler(e.limits, runtime.GOOS, e.diagnostics),
 		Now: time.Now, Sleep: pause, Log: e.diagnostics,
 	}
 	return loop.Run(ctx)

@@ -30,7 +30,7 @@ func (e *executor) tasks(ctx context.Context, args executorArgs, out io.Writer) 
 	slots := make([]*tasks.Loop, count)
 	for i := range slots {
 		slots[i] = e.taskSlot(e.current)
-		slots[i].Sample = host.DefaultSampler(&e.policy, runtime.GOOS, e.diagnostics)
+		slots[i].Sample = host.DefaultSampler(e.limits, runtime.GOOS, e.diagnostics)
 	}
 	slots[0].Usage = (tasks.CodexBar{}).Usage
 	return tasks.RunSlots(ctx, slots)

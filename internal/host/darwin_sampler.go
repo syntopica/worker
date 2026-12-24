@@ -23,7 +23,7 @@ const (
 // host_state_unreadable flap.
 func DarwinSampler(
 	run func(ctx context.Context, name string, args ...string) (string, bool),
-	minFreePct float64,
+	limits func() Limits,
 	log io.Writer,
 ) Sampler {
 	return func(ctx context.Context) State {
@@ -56,7 +56,7 @@ func DarwinSampler(
 
 		logFailedReaders(log, failed)
 
-		return State{Idle: idle, OnAC: onAC, Pressure: effectivePressure(level, free, minFreePct)}
+		return State{Idle: idle, OnAC: onAC, Pressure: effectivePressure(level, free, limits().MinFreePct)}
 	}
 }
 

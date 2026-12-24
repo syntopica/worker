@@ -312,9 +312,10 @@ Rust client crate, and both are tested against shared JSON fixtures.
   whether to resubmit it.
 - Wasted work is therefore bounded at N + `max_parked_runs` interrupted runs
   per job. Latency is not bounded. A parked job on a machine that never stays
-  idle long enough waits until then, and `queue` shows it as parked with the
-  idle time it needs.
-- Wasted runtime per job and per day is recorded and shown in `status`.
+  idle long enough waits until then, and the admin job view shows it as
+  parked.
+- Wasted runtime is recorded per attempt; `status` shows it per queue for the
+  last hour.
 
 **Model residency.**
 - Each node keeps one managed model loaded at a time.
@@ -417,7 +418,7 @@ preempt an idle-only job that is in flight; they run next.
 | Other payloads | Stored in the same payload file. Deleted after the queue's retention (default 7 days after ack or terminal state). |
 | Errors | Allowlisted fields only: error class, HTTP status, exit code, a truncated provider error code. Never raw provider bodies, generated text or runner output. |
 | Backups | Daily `sqlite3 .backup` of the metadata database file only. It holds jobs, attempts, the ledger and quotas, and no content, because content lives in the payload file. On restore, a non-terminal job whose payload is missing becomes `failed` with `payload_lost`, and its producer resubmits it. |
-| WAL | Checkpointed on a schedule. Size is monitored and alerts are raised. |
+| WAL | Checkpointed on a schedule. `status` shows its size. |
 | Logs | Structured, metadata only, under the same allowlist. |
 
 Node reports accept only the host state fields `reason`, `idle_s`, `on_ac`,
@@ -487,9 +488,9 @@ The CLI supports `--json` everywhere.
     (`sampling_queued`);
   - useful completed work per hour;
   - wasted preemption time;
-  - lease expiries;
-  - database busy time and WAL size;
-  - quota headroom per account;
+  - leases lost in the last hour, per queue;
+  - the size of the databases' write-ahead logs;
+  - today's OpenRouter requests against their cap, and each resting runner;
   - recent failures of production jobs; shadow copies and their judges are
     sampling, so their failures are left out, and each queue reports how many
     of its failed jobs were sampling (`sampling_failed`).
@@ -497,8 +498,6 @@ The CLI supports `--json` everywhere.
   example `user active 12s`, `on battery`, `pressure warn`, `budget` or
   `draining`. It also shows the resident model and any unexpected runner or
   reload that was observed.
-- `queue <name>` shows backlog, throughput, ETA and progress per producer
-  batch.
 - `costs --since` shows the ledger by provider, queue and day.
 - `GET /v1/activity?hours=N` (admin, N clamped to 1..168) aggregates finished
   attempts by time bucket (an hour up to 48 hours, six hours beyond), queue,
@@ -1861,3 +1860,40 @@ after reading 64 MiB of text that does not parse.
 - A failed agy run is classified from the error in its final result as well as
   from stderr.
 - `cooling_until` counts only the profiles that accept the job's class.
+
+### Amendment 2026-12-24 - configuration is read strictly
+
+A key at any level that the engine does not know, or a class in `privacy` that
+section 8 does not define, is refused by name. Defaults are often the wider
+setting, so a misspelled restriction must not pass. An older engine therefore
+refuses a file with a newer key: upgrade every machine first. A reload that is
+refused keeps the last good configuration, as before.
+
+Model names are compared as Ollama compares them: without letter case, and
+without a tag meaning `latest`. The node reports and unloads a resident model
+under its configured name.
+
+`min_free_pct` and `max_load` apply to the next sample after a reload. Only
+`listen`, `coordinator_url`, `openrouter_key_file`, `task_slots` and
+`remote_slots` need a restart. An on-demand drain keeps the configuration it
+started with.
+
+### Amendment 2026-12-24 - requirements are honoured or refused
+
+`min_context` passes over a local model configured with a smaller `num_ctx`,
+tier models included, and refuses the submit with `context_too_small` when none
+is left. `capability` is informative. A task that lists `exclude_providers` is
+refused with `exclusions_not_supported`.
+
+### Amendment 2026-12-24 - wall reports, retries, waiting and backups
+
+- A wall report's rest for a key the coordinator's configuration lacks is
+  ignored; the others apply. A malformed value still refuses the report.
+- A repeated retry of a job finds its copy before it reads the original's input,
+  which the first retry may have deleted.
+- `worker run` polls again after an unanswered poll or a 5xx until `--wait` ends,
+  then exits 4. The producer and admin commands refuse redirects.
+- `worker backup --daily [--keep N] DIR` writes the day's file and removes its
+  oldest beyond N (default 14). A launchd template runs it once a day.
+- Section 13 no longer promises a `queue` command, database busy time or
+  headroom per account, which were never built.

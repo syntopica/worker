@@ -46,7 +46,7 @@ func sampleDarwin(t *testing.T, answers map[string]string) (state host.State, lo
 	t.Helper()
 
 	log := &bytes.Buffer{}
-	state = host.DarwinSampler(commands(answers, &ran), 15, log)(t.Context())
+	state = host.DarwinSampler(commands(answers, &ran), limited(nil), log)(t.Context())
 
 	return state, log.String(), ran
 }

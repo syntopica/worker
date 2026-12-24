@@ -33,6 +33,8 @@ func (n *Node) step(ctx context.Context) (rest bool, err error) {
 	observeHostState(m, state, now)
 
 	resident, answered := backend.Resident(ctx)
+	resident = configuredNames(cfg, resident)
+
 	if answered {
 		maps.DeleteFunc(m.owned, func(model string, _ bool) bool { return !slices.Contains(resident, model) })
 

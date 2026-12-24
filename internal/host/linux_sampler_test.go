@@ -26,7 +26,7 @@ func TestLinuxSamplerLoadStandsInForTheUser(t *testing.T) {
 	}
 	at := time.Unix(1000, 0)
 	log := &bytes.Buffer{}
-	sample := host.LinuxSampler(new(2.0), 15, procFiles(files), func() time.Time { return at }, log)
+	sample := host.LinuxSampler(limited(new(2.0)), procFiles(files), func() time.Time { return at }, log)
 
 	at = at.Add(90 * time.Second)
 
@@ -63,7 +63,7 @@ func TestLinuxSamplerWithoutALimitNeverCountsAsBusy(t *testing.T) {
 
 	files := map[string]string{"/proc/loadavg": "64.0 1 1\n", "/proc/meminfo": "MemTotal: 1000 kB\nMemAvailable: 100 kB\n"}
 	at := time.Unix(1000, 0)
-	sample := host.LinuxSampler(nil, 15, procFiles(files), func() time.Time { return at }, &bytes.Buffer{})
+	sample := host.LinuxSampler(limited(nil), procFiles(files), func() time.Time { return at }, &bytes.Buffer{})
 
 	at = at.Add(time.Minute)
 
@@ -89,7 +89,7 @@ func TestLinuxSamplerNamesTheReadersThatFailed(t *testing.T) {
 	for name, files := range cases {
 		log := &bytes.Buffer{}
 
-		state := host.LinuxSampler(nil, 15, procFiles(files), time.Now, log)(t.Context())
+		state := host.LinuxSampler(limited(nil), procFiles(files), time.Now, log)(t.Context())
 		if state.Idle != nil || state.Load1m != nil || state.Pressure != host.PressureUnknown {
 			t.Errorf("%s: state = %+v, want unreadable", name, state)
 		}
@@ -97,5 +97,30 @@ func TestLinuxSamplerNamesTheReadersThatFailed(t *testing.T) {
 		if got := log.String(); got != "worker: host readers failed: loadavg,meminfo\n" {
 			t.Errorf("%s: log = %q", name, got)
 		}
+	}
+}
+
+// limited is fixed limits: 15% of free memory and maxLoad.
+func limited(maxLoad *float64) func() host.Limits {
+	return func() host.Limits { return host.Limits{MaxLoad: maxLoad, MinFreePct: 15} }
+}
+
+func TestAChangedLimitDecidesTheNextSample(t *testing.T) {
+	t.Parallel()
+
+	at := time.Unix(0, 0)
+	limits := host.Limits{MinFreePct: 10}
+	files := map[string]string{"/proc/loadavg": "3.0 1 1 1/1 1", "/proc/meminfo": "MemTotal: 100 kB\nMemAvailable: 30 kB\n"}
+	sample := host.LinuxSampler(func() host.Limits { return limits }, procFiles(files), func() time.Time { return at }, &bytes.Buffer{})
+	at = at.Add(time.Minute)
+
+	if state := sample(t.Context()); state.Pressure != host.PressureNormal || *state.Idle != time.Minute {
+		t.Errorf("before: %+v", state)
+	}
+
+	limits = host.Limits{MinFreePct: 55, MaxLoad: new(2.0)}
+
+	if state := sample(t.Context()); state.Pressure != host.PressureWarn || *state.Idle != 0 {
+		t.Errorf("after: %+v", state)
 	}
 }
