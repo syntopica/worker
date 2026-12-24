@@ -32,13 +32,16 @@ func mintLease(
 	if _, err := queryRow(ctx, tx, "mint_lease", values, &lease.Generation); err != nil {
 		return nil, err
 	}
-	var profile any
-	if req.request.Kind == kindTask {
+	var profile, provider any
+	switch req.request.Kind {
+	case kindTask:
 		profile = c.Model
+	case kindOpenRouter:
+		provider = kindOpenRouter // counts against the daily caps from now on
 	}
 	if err := run(ctx, tx, "insert_attempt", params{
 		keyID: c.JobID, keyAttempt: lease.AttemptID, keyNode: req.node.Name, keyNow: req.now,
-		keyGeneration: lease.Generation, keyProfile: profile,
+		keyGeneration: lease.Generation, keyProfile: profile, keyProvider: provider,
 	}); err != nil {
 		return nil, err
 	}

@@ -240,11 +240,13 @@ func TestOpenRouterDailyCapReleasesTheLocalRung(t *testing.T) {
 	if lease.JobID != id || lease.Model != "test/free:free" {
 		t.Fatalf("LeaseJob() = %v; want the remote route", lease)
 	}
+	// The call in flight counts already, and still does once its end is reported.
+	next := submit(t, data.store, data.cfg, strings.Replace(document, `"x"`, `"next"`, 1))
+	requireNoLease(t, data, remote, 2)
 	complete(t, data, lease.AttemptID, lease.Generation, &jobs.CompletionReport{
 		Outcome: "succeeded", Output: map[string]any{"text": "answer"},
 		Executor: map[string]any{"provider": "openrouter", "model": lease.Model},
 	}, 3)
-	next := submit(t, data.store, data.cfg, strings.Replace(document, `"x"`, `"next"`, 1))
 	requireNoLease(t, data, remote, 4)
 	if got := leaseAt(t, localLeaseRequest(), data, 4); got.JobID != next || got.Model != "model" {
 		t.Fatalf("LeaseJob() = %v; want the local rung", got)
