@@ -1597,3 +1597,15 @@ A lease lasts 60 seconds and one heartbeat may take 30. Between two heartbeats
 the inference node therefore gives an unload 20 seconds and a host sample 15, and
 a command that ended gets one second to close its output. A reader cut short
 counts as unreadable.
+
+### Amendment 2026-12-24 - a killed executor leaves nothing running
+
+Each task attempt works in its own locked directory under one private root in
+the temporary directory, and records its runner's process group and start time.
+The lock ends with the executor. When a task executor starts, it deletes every
+directory nobody holds, after killing the recorded runner. It kills only a group
+whose leader started at the recorded time, since the system reuses process ids;
+a helper that outlived its leader there is left alone. A root that is not the
+user's own private directory is refused, and tasks fail with `node_error`.
+
+When a runner ends normally, whatever is left of its process group is killed.

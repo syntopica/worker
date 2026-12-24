@@ -38,12 +38,14 @@ func (a *attempt) run(ctx context.Context) *link.Completion {
 		return a.refuse(nodeError)
 	}
 
-	scratch, err := os.MkdirTemp("", "worker-task-")
+	private, err := newScratch(ScratchRoot())
 	if err != nil {
 		return a.refuse(nodeError)
 	}
 
-	defer func() { _ = os.RemoveAll(scratch) }()
+	defer private.remove()
+
+	scratch := private.path
 
 	call, why := a.prepare(scratch, &task)
 	if why != "" {
@@ -64,6 +66,14 @@ func (a *attempt) run(ctx context.Context) *link.Completion {
 		_, _ = stdout.Close(), stderr.Close()
 
 		return a.refuse(runnerFailed)
+	}
+
+	if private.record(runner.cmd.Process.Pid, time.Now()) != nil {
+		runner.kill()
+
+		_, _ = stdout.Close(), stderr.Close()
+
+		return a.refuse(nodeError)
 	}
 
 	return a.collect(ctx, runner, stdout, stderr, call.answerFile)

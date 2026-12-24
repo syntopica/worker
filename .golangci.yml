@@ -268,15 +268,20 @@ linters:
         linters: [gosec]
         text: '^G204:'
         source: 'exec\.CommandContext\(ctx, command, "usage",|exec\.Command\(call\.argv\[0\], call\.argv\[1:\]\.\.\.\)'
+      # ps is a fixed binary and its only variable argument is a number.
+      - path: ^internal/tasks/leads_group_since\.go$
+        linters: [gosec]
+        text: '^G204:'
+        source: 'exec\.CommandContext\(ctx, psPath,.*strconv\.Itoa\(pid\)\)'
+      # The scratch root is checked to be this user's own; everything below it is the worker's.
+      - path: ^internal/tasks/(lock_directory|remove_orphans)\.go$
+        linters: [gosec]
+        text: '^G304:'
+        source: 'os\.Open\(path\)|os\.ReadFile\(filepath\.Join\(path, runnerRecord\)\)'
       # The supervisor handles cancellation and the deadline by killing the whole group.
       - path: ^internal/tasks/process\.go$
         linters: [noctx]
         source: 'exec\.Command\(call\.argv\[0\], call\.argv\[1:\]\.\.\.\)'
-      # The synthetic runner is owner-executable and lives in a test-only temporary directory.
-      - path: ^internal/tasks/process_test\.go$
-        linters: [gosec]
-        text: '^G302:'
-        source: 'os\.Chmod\(command, 0o700\)'
       # The runner's streams and answer file are inside the private scratch directory.
       - path: ^internal/tasks/(attempt|read_tail)\.go$
         linters: [gosec]

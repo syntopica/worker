@@ -17,6 +17,13 @@ func (e *executor) tasks(ctx context.Context, args executorArgs, out io.Writer) 
 	if count == 0 {
 		count = e.policy.TaskSlots
 	}
+	removed, err := tasks.RemoveOrphans(ctx, tasks.ScratchRoot())
+	if err != nil {
+		_, _ = fmt.Fprintln(e.diagnostics, "worker: task scratch cleanup failed")
+	}
+	if removed > 0 {
+		_, _ = fmt.Fprintf(e.diagnostics, "worker: removed %d stale task directories\n", removed)
+	}
 	if args.profile != "" {
 		return e.drainTasks(ctx, args, count, out)
 	}

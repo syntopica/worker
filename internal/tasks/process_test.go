@@ -2,6 +2,7 @@ package tasks
 
 import (
 	"context"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -19,6 +20,35 @@ func TestProcessIsReapedWithUnreadStdin(t *testing.T) {
 			t.Parallel()
 			assertUnreadProcessReaped(t, want)
 		})
+	}
+}
+
+func TestAFinishedRunnerLeavesNoHelper(t *testing.T) {
+	t.Parallel()
+
+	profile := fake(t, "codex", "sleep 60 &")
+	output, stdout, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = output.Close() }()
+
+	runner, err := startProcess(profile, &invocation{argv: []string{profile.Command}}, t.TempDir(), stdout, stdout)
+	_ = stdout.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	how := runner.supervise(t.Context(), 30*time.Second, time.Second, func() bool { return true })
+	if how != exited || runner.exit() != 0 {
+		t.Fatalf("runner ending = %v, exit %d; want a normal exit", how, runner.exit())
+	}
+
+	// The pipe ends when the last process that holds it does.
+	if err := output.SetReadDeadline(time.Now().Add(10 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.ReadAll(output); err != nil {
+		t.Fatalf("the helper outlived its runner: %v", err)
 	}
 }
 
@@ -75,14 +105,13 @@ func assertProcessKilled(t *testing.T, runner *process) {
 	}
 }
 
-// fake is a profile whose runner executes the test's shell fixture.
+// fake is a profile whose runner executes the test's shell fixture. The runner
+// is a file of the repository: one written here could still be open for writing
+// in a process that a parallel test forks, and would not start.
 func fake(t *testing.T, runner, body string) *config.TaskProfile {
 	t.Helper()
-	command := filepath.Join(t.TempDir(), "runner")
-	if err := os.WriteFile(command, []byte("#!/bin/sh\neval \"$FAKE_BODY\"\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Chmod(command, 0o700); err != nil {
+	command, err := filepath.Abs(filepath.Join("testdata", "runner"))
+	if err != nil {
 		t.Fatal(err)
 	}
 	return &config.TaskProfile{

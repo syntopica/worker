@@ -301,10 +301,12 @@ func TestOnDemandDrainsItsProfileThenFlushes(t *testing.T) {
 
 	before := 12.5
 	coordinator := &fakeLink{leases: []*contract.Lease{testLease(testProfile), testLease(testProfile), testLease(testProfile)}}
-	loop, _ := testLoop(coordinator, testConfig(fake(t, "codex", codexAnswers)))
-	loop.Sample = nil
+	cfg := testConfig(fake(t, "codex", codexAnswers))
 
 	drain := func() *OnDemand {
+		loop, _ := testLoop(coordinator, cfg)
+		loop.Sample = nil
+
 		return &OnDemand{Loop: loop, Profile: testProfile, OverridePins: true, CreatedBefore: &before}
 	}
 

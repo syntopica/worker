@@ -60,6 +60,9 @@ func startProcess(profile *config.TaskProfile, call *invocation, workspace strin
 
 	go func() {
 		_ = cmd.Wait() // the exit status is read from the process state
+		// A helper the runner left behind. This follows the exit at once: later
+		// the system may have given the id to another group.
+		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
 
 		close(started.done)
 	}()
@@ -107,9 +110,15 @@ func (p *process) exit() int {
 	return p.cmd.ProcessState.ExitCode()
 }
 
-// kill ends the runner and everything it started, then reaps it; the runner
-// itself may already be gone.
+// kill ends the runner and everything it started, then reaps it; one that
+// already ended took its group with it.
 func (p *process) kill() {
+	select {
+	case <-p.done:
+		return
+	default:
+	}
+
 	_ = syscall.Kill(-p.cmd.Process.Pid, syscall.SIGKILL)
 
 	select {
