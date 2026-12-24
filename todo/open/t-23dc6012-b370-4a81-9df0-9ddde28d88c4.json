@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-23dc6012-b370-4a81-9df0-9ddde28d88c4",
+  "title": "Honour or refuse requirements.min_context and requirements.capability",
+  "state": "pending",
+  "category": "execution",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Observed: the contract lets a producer state requirements.min_context (internal/contract/requirements.go:9 calls it the smallest context window that fits the job; the spec's section 6 example and contract/fixtures/submit_inference.json send 32000), and the spec's section 8 sends an inference job only to executors that satisfy its capability and model requirements. No code reads either field: internal/jobs/parse_submit.go:128-160 reads only exclude_providers from requirements, and resolveJobModel (internal/jobs/resolve_job_model.go:29) takes the first configured name.",
+    "Example: models [small, large] with num_ctx 8192 and 40960 and min_context 32000. The job is accepted and runs on small.",
+    "First step: skip a model whose configured num_ctx is below min_context when resolving the model, tier route included, and refuse with 400 when none is left. For capability, either drop it from the contract and the fixtures or say that it is informative."
+  ],
+  "done_when": [
+    "A submit with min_context above the first model's num_ctx resolves to the next model that fits, or is refused"
+  ]
+}

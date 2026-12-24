@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-919c60f5-2c2c-478b-8948-1c6610054622",
+  "title": "Fail a local prompt that does not fit the model's context instead of letting Ollama cut it",
+  "state": "pending",
+  "category": "execution",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "related": [
+    "t-23dc6012-b370-4a81-9df0-9ddde28d88c4"
+  ],
+  "notes": [
+    "Observed: RequestBody (internal/ollama/request_body.go:44-51) sends num_ctx but neither truncate nor shift. In Ollama's /api/chat both default to true (server/routes.go at v0.34.4, the version the plan pins, line 2787: truncate := req.Truncate == nil || *req.Truncate), and server/prompt.go then drops the oldest messages that do not fit, with a debug line in the server's own log as the only trace. The attempt ends succeeded.",
+    "Effect: a producer that sends a long document, split over several messages, gets an answer about a part of it and no sign that the rest was not read. The coordinator accepts inputs far larger than any configured num_ctx.",
+    "Read in Ollama's source; not run against a live server. How a single message larger than num_ctx ends with truncate false was not confirmed.",
+    "First step: against the supported Ollama build, send an oversized chat with truncate false and shift false, and map the answer it gives to a code of its own that is not retried (the server's text says the prompt is longer than the context length)."
+  ],
+  "done_when": [
+    "A prompt longer than num_ctx ends failed with a code that names the cause, checked once on the supported Ollama build"
+  ]
+}
