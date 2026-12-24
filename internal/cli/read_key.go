@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -15,7 +16,10 @@ func readKey(path string) (string, error) {
 		}
 		path = filepath.Join(home, relative)
 	}
-	key, err := os.ReadFile(path)
+	key, err := readPrivateFile(path)
+	if errors.Is(err, errLooseMode) {
+		return "", errLooseMode
+	}
 	if err != nil {
 		return "", unreadable
 	}

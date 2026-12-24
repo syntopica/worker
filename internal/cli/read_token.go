@@ -15,9 +15,12 @@ func readToken(state, name string) (string, error) {
 	if !tokenName.MatchString(name) {
 		return "", userError("invalid principal name")
 	}
-	token, err := os.ReadFile(filepath.Join(state, "tokens", name+".token"))
+	token, err := readPrivateFile(filepath.Join(state, "tokens", name+".token"))
 	if errors.Is(err, os.ErrNotExist) {
 		return "", userError(fmt.Sprintf("no token for '%s' (run: worker token add --name %s)", name, name))
+	}
+	if errors.Is(err, errLooseMode) {
+		return "", errLooseMode
 	}
 	if err != nil {
 		return "", userError("token file cannot be read")

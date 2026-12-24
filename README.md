@@ -53,6 +53,8 @@ worker token add --kind producer --name '<producer-name>'
 ```
 
 Each token is printed once and then saved at `$SYNTOPICA_DATA/worker/state/tokens/` with mode `0600`.
+A token or key file that its group or other users can read is refused.
+`worker token revoke --name NAME` ends a token at once and deletes its file.
 
 On macOS, set `SYNTOPICA_DATA` to the absolute path of the instance. Set
 `worker_node` to the configured node name and list the agents this machine
