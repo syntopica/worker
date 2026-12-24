@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-c0061ae6-9c85-4a64-b08e-b55245a6e262",
+  "title": "Do not settle an empty or failed OpenRouter answer as succeeded",
+  "state": "pending",
+  "category": "execution",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Observed: decodeAnswer (internal/remote/open_router.go:114-153) reads only message.content, so a 200 whose choice has no text, or that ended with finish_reason error, becomes an answer, and settle (internal/remote/attempt.go) reports it as succeeded. A job without a schema then ends succeeded with an empty text, and no other executor is tried.",
+    "Evidence (Post against the package's fake server, 2026-12-24): content null with finish_reason stop, content empty with finish_reason length and only reasoning, and finish_reason error with choices[0].error code 502 all return an answer with empty content and no code. Text that stops halfway next to a choice error is delivered as complete in the same way.",
+    "OpenRouter documents all three cases: https://openrouter.ai/docs/api/reference/errors-and-debugging. A runner's empty answer already ends no_output (spec, amendment 2026-10-01).",
+    "Same place: a 200 whose body is only an error object with code 429 returns bad_response, which charges the job an attempt, while an HTTP 429 is rate_limited, uncharged, and rests the slots.",
+    "First step: read finish_reason and choices[0].error in decodeAnswer; answer no_output for an empty content, rate_limited for an embedded 429 and bad_response for another embedded error. Then decide where a job goes after no_output from OpenRouter, so that it is not sent back to the same model at once. The local model's empty answer (internal/ollama/read_chat_stream.go) settles as succeeded too; decide both together."
+  ],
+  "done_when": [
+    "Tests in internal/remote cover an empty content, a choice error with partial text and an embedded 429, and none of them reports succeeded"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-f0da3a04-3724-4043-9ee7-398543f3f88d",
+  "title": "Match the denied worker state directory by file identity, not by path spelling",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:reviewer",
+  "notes": [
+    "Observed: on a file system that ignores letter case (the macOS default), a task entry that spells the worker's state directory with other capitals is not refused with input_denied; the file is copied into the runner's workspace. internal/tasks/build_workspace.go:58 calls within(denied, source), which compares strings, and filepath.EvalSymlinks (line 48) keeps the spelling the caller gave.",
+    "Evidence: with an input root that contains worker/state, buildWorkspace answers input_denied for worker/state/tokens/a.token, but no reason for worker/State/tokens/a.token and for WORKER/state/tokens/a.token, and the copy holds the file's content (single-package test with a temporary directory, 2026-12-24).",
+    "Effect: a producer allowed to use a profile whose input_root contains the state directory can have a token file or a payload database sent to the runner's remote model. The spec says that worker state is never an input, whatever the profile's input_root.",
+    "First step: walk the parents of the resolved source and refuse when os.SameFile matches the denied directory."
+  ],
+  "done_when": [
+    "A test in internal/tasks/build_workspace_test.go shows an entry with other capitals ends input_denied on a file system that ignores case"
+  ]
+}
