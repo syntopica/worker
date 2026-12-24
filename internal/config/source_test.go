@@ -24,14 +24,14 @@ func TestAChangedFileIsReloadedAndAnInvalidOneIsRefused(t *testing.T) {
 	path := writeConfig(t, baseConfig())
 	stampFile(t, path, 1)
 
-	initial, err := Load(path)
+	var log bytes.Buffer
+
+	source, err := NewSource(path, &log)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	var log bytes.Buffer
-
-	source := NewSource(path, initial, &log)
+	initial := source.Current()
 	if source.Current() != initial {
 		t.Error("an unchanged file was reloaded")
 	}
@@ -69,11 +69,11 @@ func TestIncompleteModelRetainsThePreviousConfig(t *testing.T) {
 	t.Parallel()
 	path := writeConfig(t, baseConfig())
 	stampFile(t, path, 1)
-	initial, err := Load(path)
+	source, err := NewSource(path, t.Output())
 	if err != nil {
 		t.Fatal(err)
 	}
-	source := NewSource(path, initial, t.Output())
+	initial := source.Current()
 	incomplete := with("models", object{"model-a": object{"num_ctx": 40960, "keep_alive": "5m", "warm_gb": 2}})
 	if err := os.Rename(writeConfig(t, incomplete), path); err != nil {
 		t.Fatal(err)

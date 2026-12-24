@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net"
-	"net/netip"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -62,6 +61,10 @@ func Load(path string) (*Config, error) {
 
 	err = fill(config, &raw, filepath.Dir(path))
 	if err != nil {
+		return nil, err
+	}
+
+	if err := checkLimits(config); err != nil {
 		return nil, err
 	}
 
@@ -123,8 +126,7 @@ func listen(config *Config, address string) error {
 		return fmt.Errorf("config: listen: %w", err)
 	}
 
-	ip, err := netip.ParseAddr(host)
-	if host != "localhost" && (err != nil || !ip.IsLoopback()) {
+	if !loopback(host) {
 		return errLoopback
 	}
 

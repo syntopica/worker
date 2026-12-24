@@ -2,7 +2,6 @@ package config
 
 import (
 	"errors"
-	"net/netip"
 	"net/url"
 )
 
@@ -20,11 +19,7 @@ func checkCoordinatorURL(address string) error {
 		return errCoordinatorURL
 	}
 
-	host := parsed.Hostname()
-	ip, err := netip.ParseAddr(host)
-	loopback := host == "localhost" || err == nil && ip.IsLoopback()
-
-	if parsed.Scheme == "https" || parsed.Scheme == "http" && loopback {
+	if parsed.Scheme == "https" || parsed.Scheme == "http" && loopback(parsed.Hostname()) {
 		return nil
 	}
 

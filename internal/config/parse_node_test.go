@@ -28,6 +28,36 @@ func TestANodeNeverTalksToItsCoordinatorInClear(t *testing.T) {
 	}
 }
 
+func TestTheModelServerIsOnTheNode(t *testing.T) {
+	t.Parallel()
+
+	for address, want := range map[string]error{
+		"":                            nil,
+		"http://127.0.0.1:11434":      nil,
+		"http://localhost:11434":      nil,
+		"http://[::1]:11434":          nil,
+		"http://192.0.2.7:11434":      errOllamaURL,
+		"https://models.example.com":  errOllamaURL,
+		"http://localhost@192.0.2.7":  errOllamaURL,
+		"127.0.0.1:11434":             errOllamaURL,
+		"unix://localhost/run/socket": errOllamaURL,
+	} {
+		if err := loadNode(t, "ollama_url", address); !errors.Is(err, want) {
+			t.Errorf("ollama_url %q: %v, want %v", address, err, want)
+		}
+	}
+}
+
+func TestANodeNumberIsNotNegative(t *testing.T) {
+	t.Parallel()
+
+	for _, key := range []string{"memory_budget_gb", "idle_threshold_s"} {
+		if err := loadNode(t, key, -1); !errors.Is(err, errLimit) {
+			t.Errorf("%s -1: %v, want %v", key, err, errLimit)
+		}
+	}
+}
+
 func TestRemoteSlotsAreBounded(t *testing.T) {
 	t.Parallel()
 

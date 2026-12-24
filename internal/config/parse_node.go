@@ -19,6 +19,10 @@ func parseNode(name string, raw *rawNode) (NodePolicy, error) {
 		return NodePolicy{}, fmt.Errorf("node %s: %w", name, err)
 	}
 
+	if err := checkOllamaURL(*raw.OllamaURL); err != nil {
+		return NodePolicy{}, fmt.Errorf("node %s: %w", name, err)
+	}
+
 	if raw.RemoteSlots > maxRemoteSlots {
 		return NodePolicy{}, fmt.Errorf("node %s: %w", name, errRemoteSlots)
 	}

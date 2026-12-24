@@ -37,12 +37,12 @@ type Server struct {
 func Listen(ctx context.Context, configPath, stateDir string, diagnostics io.Writer) (*Server, error) {
 	ctx, cancel := context.WithTimeout(ctx, startTimeout)
 	defer cancel()
-	cfg, err := config.Load(configPath)
+	output := &diagnosticWriter{dest: diagnostics}
+	source, err := config.NewSource(configPath, output)
 	if err != nil {
 		return nil, err
 	}
-	output := &diagnosticWriter{dest: diagnostics}
-	source := config.NewSource(configPath, cfg, output)
+	cfg := source.Current()
 	address := net.JoinHostPort(cfg.ListenHost, strconv.Itoa(cfg.ListenPort))
 	var binder net.ListenConfig
 	listener, err := binder.Listen(ctx, "tcp", address)

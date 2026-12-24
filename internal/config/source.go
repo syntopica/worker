@@ -27,13 +27,20 @@ type stamp struct {
 	size     int64
 }
 
-// NewSource watches path, starting from the configuration already loaded
-// from it.
-func NewSource(path string, initial *Config, log io.Writer) *Source {
-	source := &Source{path: path, log: log, config: initial}
+// NewSource loads path and watches it. The file is stamped before it is read,
+// so a change in between is loaded by the next Current.
+func NewSource(path string, log io.Writer) (*Source, error) {
+	source := &Source{path: path, log: log}
 	source.stamp, _ = source.read()
 
-	return source
+	var err error
+
+	source.config, err = Load(path)
+	if err != nil {
+		return nil, err
+	}
+
+	return source, nil
 }
 
 // Current is the configuration in force now.

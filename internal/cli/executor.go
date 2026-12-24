@@ -22,10 +22,12 @@ func loadExecutor(name string, diagnostics io.Writer) (*executor, error) {
 	if err != nil {
 		return nil, err
 	}
-	cfg, err := config.Load(path)
+	log := &serialLog{out: diagnostics}
+	source, err := config.NewSource(path, log)
 	if err != nil {
 		return nil, err
 	}
+	cfg := source.Current()
 	policy, ok := cfg.Nodes[name]
 	if !ok {
 		return nil, userError("node is not in the configuration")
@@ -34,8 +36,6 @@ func loadExecutor(name string, diagnostics io.Writer) (*executor, error) {
 	if err != nil {
 		return nil, err
 	}
-	log := &serialLog{out: diagnostics}
-	source := config.NewSource(path, cfg, log)
 	return &executor{name: name, token: token, cfg: cfg, policy: policy, current: source.Current, diagnostics: log, http: newHTTPClient()}, nil
 }
 

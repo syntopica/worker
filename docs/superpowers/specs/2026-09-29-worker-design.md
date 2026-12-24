@@ -1713,3 +1713,12 @@ last error: what decides whether a node may take them, apart from their age.
   longer asked to split work it has withdrawn.
 - `worker run` acknowledges a result after printing it. When it cannot be
   printed, it stays available to the producer.
+
+### Amendment 2026-12-24 - configuration that cannot work is refused
+
+- `ollama_url` must be on a loopback host, or empty for a node without a model
+  server. Every privacy class trusts the local executor because content stays on
+  its node.
+- A limit that would stop the work it limits, or a negative duration or size, is
+  refused at load. `max_outstanding: 0` stays valid and closes a queue to new
+  jobs; `max_uncharged_requeues: 0` charges every requeue.
