@@ -28,6 +28,7 @@ const (
 
 	codeExecutorError   = "executor_error"
 	codeSchemaViolation = "schema_violation"
+	codeNoOutput        = "no_output"
 	codeQuotaWall       = "quota_wall"
 	codeRateLimited     = "rate_limited"
 	codeRunnerAuth      = "runner_auth"

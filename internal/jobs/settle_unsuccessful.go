@@ -14,7 +14,7 @@ func settleUnsuccessful(
 	code := report.ErrorCode
 	switch {
 	case code == codeRateLimited && !ranOnRunner(cfg, job, report), code == "node_shutdown",
-		code == "no_output" && job.Kind == kindInference && job.Pin == "":
+		code == codeNoOutput && job.Kind == kindInference && job.Pin == "":
 		return requeueUncharged(ctx, tx, cfg, job, code, now)
 	case report.Outcome == outcomePreempted:
 		return preemptJob(ctx, tx, cfg, job, now)

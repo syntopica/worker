@@ -1783,3 +1783,10 @@ class, or expire.
 A stored input that cannot be read is treated like a lost one wherever a job is
 leased or completed: that job fails with `payload_lost`. Before, every lease
 request that reached it was refused with an error.
+
+### Amendment 2026-12-24 - an empty answer ends an on-demand profile's turn
+
+An unpinned inference job that an on-demand profile answered with nothing is
+still handed back uncharged, but it is due after 15 minutes instead of at once.
+The drain that took it asks for the next job straight away and would otherwise
+lease the same job until `max_uncharged_requeues`.

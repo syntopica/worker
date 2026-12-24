@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c999492d-e88f-4101-9b2b-5b534a8ec02e",
   "title": "Rest a job an on-demand profile answered with nothing",
-  "state": "pending",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -14,5 +14,10 @@
   ],
   "notes": [
     "Observed: an unpinned inference job with no_output was due at once, so one drain could lease it over a hundred times (internal/jobs/settle_unsuccessful.go)."
+  ],
+  "closed": "2026-12-24",
+  "result": "Rest a job an on-demand profile answered with nothing",
+  "evidence": [
+    "TestAnEmptyOnDemandAnswerRestsTheJobWithoutACharge failed before the fix and passes now."
   ]
 }

@@ -19,5 +19,9 @@ func requeueUncharged(
 	if count > cfg.MaxUnchargedRequeues {
 		return failAttempt(ctx, tx, job, code, nil, now)
 	}
-	return stateQueued, requeueJob(ctx, tx, job.ID, code, now, now)
+	due, err := handBackDue(ctx, tx, cfg, job, code, now)
+	if err != nil {
+		return "", err
+	}
+	return stateQueued, requeueJob(ctx, tx, job.ID, code, now, due)
 }
