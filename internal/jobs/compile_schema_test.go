@@ -1,8 +1,10 @@
 package jobs
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 )
@@ -79,6 +81,7 @@ func TestASchemaThatCannotBeBoundedDoesNotCompile(t *testing.T) {
 	}{
 		"deep":       {deep, errSchemaSize},
 		"large":      {map[string]any{"enum": make([]any, maxSchemaValues)}, errSchemaSize},
+		"number":     {map[string]any{"minimum": json.Number("1e1000000")}, errSchemaSize},
 		"dynamicRef": {map[string]any{"$defs": map[string]any{"a": true}, "items": map[string]any{"$dynamicRef": "#/$defs/a"}}, errSchemaDynamic},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -87,5 +90,19 @@ func TestASchemaThatCannotBeBoundedDoesNotCompile(t *testing.T) {
 				t.Fatalf("compileSchema() = %v, want %v", err, tc.want)
 			}
 		})
+	}
+}
+
+// The library panics on the first and takes milliseconds per comparison on the others.
+func TestAnAnswerWithAHugeNumberIsAViolation(t *testing.T) {
+	t.Parallel()
+	input := map[string]any{keySchema: map[string]any{"items": map[string]any{"multipleOf": json.Number("3")}}}
+	for number, want := range map[string]bool{
+		"3e2000000": false, "3E+999999": false, "3e-999999": false, "3" + strings.Repeat("0", maxNumberLength): false,
+		"3e30": true, "12": true,
+	} {
+		if _, valid := checkOutputSchema(input, map[string]any{"json": []any{json.Number(number)}}); valid != want {
+			t.Errorf("answer %.12s accepted = %t, want %t", number, valid, want)
+		}
 	}
 }

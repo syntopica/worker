@@ -1683,3 +1683,21 @@ of 0.1 ms on one laptop. The setting has no effect on Linux.
 - Checking an answer may take one second. References can double the work at every
   level, and the check runs while the store is held. An answer cut short is a
   schema violation without a path.
+- Numbers are compared exactly, so one of more than 100 characters or with an
+  exponent beyond 400 is refused in a schema and is a violation in an answer.
+
+### Amendment 2026-12-24 - a task keeps its own profile
+
+This replaces "the job then keeps that profile" in the fallback section of
+2026-09-30. A task that runs under a fallback keeps the profile it was submitted
+with; the attempt records the one that ran, and a wall is charged to that one. The
+next lease tries the task's own profile first, so a wall on the fallback no longer
+holds a task whose primary runner has rested. Quality and rating reports name the
+profile that ran when a runner reports no model.
+
+### Amendment 2026-12-24 - the candidate limit counts jobs that share a fate
+
+The limit of 200 jobs applied to each queue, so 200 jobs that no node could take
+hid every job behind them. It now applies to each group of jobs in a queue that
+have the same kind, model, privacy class, pin, excluded providers, parking and
+last error: what decides whether a node may take them, apart from their age.

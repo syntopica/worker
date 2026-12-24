@@ -18,6 +18,9 @@ func checkOutputSchema(input map[string]any, output any) (string, bool) {
 	if schema == nil {
 		return "", true
 	}
+	if !numbersFit(body["json"]) {
+		return "", false
+	}
 
 	compiled, patterns, err := compileSchema(schema)
 	if err != nil {

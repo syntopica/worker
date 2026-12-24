@@ -10,7 +10,7 @@ const (
 // schemaFits reports whether a decoded schema is small enough to compile.
 func schemaFits(schema any) bool {
 	left := maxSchemaValues
-	return valueFits(schema, maxSchemaDepth, &left)
+	return valueFits(schema, maxSchemaDepth, &left) && numbersFit(schema)
 }
 
 func valueFits(value any, depth int, left *int) bool {
