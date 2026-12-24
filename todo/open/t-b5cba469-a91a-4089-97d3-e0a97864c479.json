@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-b5cba469-a91a-4089-97d3-e0a97864c479",
+  "title": "Refuse a store newer than the binary and stop backup from migrating the live store",
+  "state": "in_progress",
+  "category": "execution",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:lane",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "discovered_from": "t-3d18854f-b4cb-4e68-9e8f-27e16e5603a5",
+  "notes": [
+    "docs/audits/review-2026-12-24.md finding 31 and 32"
+  ],
+  "done_when": [
+    "Open and Migrate refuse a newer store, and a backup leaves the source version unchanged"
+  ]
+}

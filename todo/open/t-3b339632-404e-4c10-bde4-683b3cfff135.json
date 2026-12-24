@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-3b339632-404e-4c10-bde4-683b3cfff135",
+  "title": "Count every resident model in the free memory a node reports, and settle the server after a transport failure",
+  "state": "pending",
+  "category": "execution",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:lane",
+  "discovered_from": "t-3d18854f-b4cb-4e68-9e8f-27e16e5603a5",
+  "notes": [
+    "docs/audits/review-2026-12-24.md finding 43 and 44"
+  ],
+  "done_when": [
+    "two resident models are both subtracted, and a call that failed in transport does not leave the next lease queued behind it"
+  ]
+}

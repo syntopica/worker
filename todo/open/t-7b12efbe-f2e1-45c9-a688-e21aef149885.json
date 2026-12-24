@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-7b12efbe-f2e1-45c9-a688-e21aef149885",
+  "title": "Stop one untakeable group of jobs from filling a queue's candidate window",
+  "state": "pending",
+  "category": "execution",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:lane",
+  "discovered_from": "t-3d18854f-b4cb-4e68-9e8f-27e16e5603a5",
+  "notes": [
+    "docs/audits/review-2026-12-24.md finding 30: 200 jobs no node can take starve the rest of the queue. Needs a spec amendment."
+  ],
+  "done_when": [
+    "a test with 200 untakeable jobs ahead still leases the runnable one"
+  ]
+}

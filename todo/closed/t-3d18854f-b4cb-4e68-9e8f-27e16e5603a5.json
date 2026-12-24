@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-3d18854f-b4cb-4e68-9e8f-27e16e5603a5",
   "title": "Complete the second review wave of 2026-12-08: scheduler and lifecycle, inference node, store, backup and CLI",
-  "state": "in_progress",
+  "state": "done",
   "category": "quality-gate",
   "type": "chore",
   "priority": "normal",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "The three areas are reviewed, verified findings are appended to the audit or a new dated audit, and each actionable one is a backlog item"
+  ],
+  "closed": "2026-12-24",
+  "result": "Complete the second review wave of 2026-12-08: scheduler and lifecycle, inference node, store, backup and CLI",
+  "evidence": [
+    "docs/audits/review-2026-12-24.md: the three areas reviewed, findings 29-47 recorded (8 reproduced with temporary tests), 13 backlog items added"
   ]
 }

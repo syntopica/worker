@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-ebf5d26f-d6d5-4b79-9964-2876e4d960b4",
+  "title": "End long polls when the coordinator stops",
+  "state": "pending",
+  "category": "execution",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:lane",
+  "discovered_from": "t-3d18854f-b4cb-4e68-9e8f-27e16e5603a5",
+  "notes": [
+    "docs/audits/review-2026-12-24.md finding 37"
+  ],
+  "done_when": [
+    "a stop during a long poll returns without an error and does not wait for the grace period"
+  ]
+}
