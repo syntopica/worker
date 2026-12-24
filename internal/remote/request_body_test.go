@@ -72,7 +72,7 @@ func TestCredentialsNeverLeaveInTheRemoteBody(t *testing.T) {
 	t.Parallel()
 
 	job := `{"messages": [{"role": "user", "content": "Your code is ٤８2913"}, {"role": "user"},` +
-		` {"role": "user", "content": ["token=abcdef1234"]}]}`
+		` {"role": "user", "content": ["token=abcdef1234"], "name": "Ann", "tool_calls": [{"id": "t"}]}]}`
 	messages := as[[]any](t, encoded(t, "vendor/model:free", job, false)["messages"])
 
 	first := as[map[string]any](t, messages[0])
@@ -86,6 +86,10 @@ func TestCredentialsNeverLeaveInTheRemoteBody(t *testing.T) {
 
 	if as[map[string]any](t, messages[2])["content"] != `["token=[REDACTED]"]` {
 		t.Errorf("third %v", messages[2])
+	}
+
+	if len(as[map[string]any](t, messages[2])) != 2 {
+		t.Errorf("third %v carries more than a role and a content", messages[2])
 	}
 }
 

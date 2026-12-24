@@ -2,6 +2,7 @@ package remote
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"github.com/syntopica/worker/internal/config"
@@ -18,6 +19,7 @@ type attempt struct {
 	lease    *contract.Lease
 	executor contract.Executor
 	started  time.Time
+	cost     float64
 }
 
 // posted is what a chat completion call came back with.
@@ -29,26 +31,13 @@ type posted struct {
 // run sends the job and heartbeats its lease while the call runs. The
 // completion is reported unless the attempt was fenced out; why is the
 // reported error code.
-//
-// Non-public jobs go to zero-data-retention endpoints unless the queue's
-// route turns that off. A pinned job asks its own model only, never the
-// route's fallbacks. A stopped loop hands the job back as a shutdown.
+// A stopped loop hands the job back as a shutdown.
 func (a *attempt) run(ctx context.Context, cfg *config.Config) (how outcome, why reason) {
-	zdr, fallbacks := true, []string(nil)
+	body, why := a.body(cfg)
+	if why != "" {
+		a.complete(ctx, failed, why, nil)
 
-	if route := cfg.Queues[a.lease.Queue].OpenRouter; route != nil {
-		zdr = route.ZDR
-
-		if !a.lease.Pinned {
-			fallbacks = route.Fallbacks
-		}
-	}
-
-	body, err := RequestBody(a.lease.Model, a.lease.Input, zdr && a.lease.Privacy != publicClass, fallbacks)
-	if err != nil {
-		a.complete(ctx, failed, nodeError, nil)
-
-		return failed, nodeError
+		return failed, why
 	}
 
 	// A fenced or stopped attempt cancels its call.
@@ -79,6 +68,40 @@ func (a *attempt) run(ctx context.Context, cfg *config.Config) (how outcome, why
 	}
 }
 
+// body is the request the job makes, or the code of what keeps it from being
+// sent.
+//
+// Non-public jobs go to zero-data-retention endpoints unless the queue's
+// route turns that off. A pinned job asks its own model only, never the
+// route's fallbacks. The configuration already refuses a model that is not
+// free; this is the last check before a request leaves.
+func (a *attempt) body(cfg *config.Config) (body map[string]any, why reason) {
+	route := cfg.Queues[a.lease.Queue].OpenRouter
+	if route == nil {
+		route = &config.OpenRouterRoute{ZDR: true}
+	}
+
+	models := []string{a.lease.Model}
+	if !a.lease.Pinned {
+		models = append(models, route.Fallbacks...)
+	}
+
+	if slices.ContainsFunc(models, func(model string) bool { return !config.FreeModel(model) }) {
+		return nil, modelNotFree
+	}
+
+	body, err := RequestBody(a.lease.Model, a.lease.Input, route.ZDR && a.lease.Privacy != publicClass, models[1:])
+	if err != nil {
+		return nil, nodeError
+	}
+
+	if route.MaxTokens != nil {
+		body["max_tokens"] = *route.MaxTokens
+	}
+
+	return body, ""
+}
+
 // settle reports the attempt's end. A call that did not answer on a stopped
 // loop is handed back, which charges nothing; if the coordinator cannot be
 // reached the lease simply expires.
@@ -89,7 +112,7 @@ func (a *attempt) settle(ctx context.Context, got posted) (how outcome, why reas
 			a.executor.Model = got.answer.Model
 		}
 
-		how = succeeded
+		how, a.cost = succeeded, got.answer.CostUSD
 	case ctx.Err() != nil:
 		how, why = preempted, nodeShutdown
 	default:

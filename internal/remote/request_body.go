@@ -13,16 +13,19 @@ import (
 var errNoMessages = errors.New("job input has no messages")
 
 // RequestBody is the chat-completions body for one escalated inference job:
-// messages with credentials redacted, and the job's schema as a strict
-// json_schema format.
+// the role and the content of each message and nothing else of it, with
+// credentials redacted, and the job's schema as a strict json_schema format.
 //
 // zdr restricts routing to zero-data-retention endpoints; fallbacks become
 // OpenRouter's ordered models list after model.
 func RequestBody(model string, input json.RawMessage, zdr bool, fallbacks []string) (map[string]any, error) {
 	var job struct {
-		Messages []map[string]json.RawMessage `json:"messages"`
-		Options  map[string]json.RawMessage   `json:"options"`
-		Schema   json.RawMessage              `json:"schema"`
+		Messages []struct {
+			Role    json.RawMessage `json:"role"`
+			Content json.RawMessage `json:"content"`
+		} `json:"messages"`
+		Options map[string]json.RawMessage `json:"options"`
+		Schema  json.RawMessage            `json:"schema"`
 	}
 
 	if err := json.Unmarshal(input, &job); err != nil {
@@ -36,12 +39,10 @@ func RequestBody(model string, input json.RawMessage, zdr bool, fallbacks []stri
 	messages := make([]map[string]any, len(job.Messages))
 
 	for at, message := range job.Messages {
-		messages[at] = map[string]any{}
-		for key, value := range message {
-			messages[at][key] = value
+		messages[at] = map[string]any{"content": redact.Credentials(contentText(message.Content))}
+		if message.Role != nil {
+			messages[at]["role"] = message.Role
 		}
-
-		messages[at]["content"] = redact.Credentials(contentText(message["content"]))
 	}
 
 	body := map[string]any{"model": model, "messages": messages}

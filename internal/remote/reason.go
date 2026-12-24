@@ -10,4 +10,5 @@ const (
 	rateLimited    reason = "rate_limited"
 	transportError reason = "transport_error"
 	badResponse    reason = "bad_response"
+	modelNotFree   reason = "model_not_free"
 )

@@ -18,9 +18,9 @@ const (
 
 	noHeadroomRest  = 900 * time.Second
 	idleRest        = 30 * time.Second
-	minGap          = 3100 * time.Millisecond // 20 requests per minute on free endpoints
 	rateLimitedRest = 300 * time.Second
 	errorRest       = 60 * time.Second
+	costRest        = time.Hour
 )
 
 // errUnknownNode is a loop whose node the configuration does not name.
@@ -37,6 +37,8 @@ type Loop struct {
 	Link Coordinator
 	// Remote is the endpoint the jobs are sent to.
 	Remote Provider
+	// Pace is shared by every loop that spends the same key.
+	Pace *Pacer
 	// Now is the clock.
 	Now func() time.Time
 	// Sleep waits, or returns early when the context ends.
@@ -66,8 +68,8 @@ func (l *Loop) Run(ctx context.Context) error {
 	return fmt.Errorf("remote loop stopped: %w", ctx.Err())
 }
 
-// step is one iteration: check headroom, lease, run. It returns how long to
-// rest before the next one.
+// step is one iteration: take a turn, check headroom, lease, run. It returns how
+// long to rest before the next one.
 //
 // Unknown headroom is no headroom (spec 8): the loop waits rather than
 // spending a request it cannot account for. The loop checks the lease's
@@ -78,6 +80,10 @@ func (l *Loop) step(ctx context.Context) (time.Duration, error) {
 	node, known := cfg.Nodes[l.Name]
 	if !known {
 		return 0, errUnknownNode
+	}
+
+	if wait := l.Pace.Claim(l.Now()); wait > 0 {
+		return wait, nil
 	}
 
 	if left, counted := l.Remote.Headroom(ctx); !counted || left <= 0 {
@@ -108,6 +114,15 @@ func (l *Loop) step(ctx context.Context) (time.Duration, error) {
 		l.logf("worker: remote %s: %s job=%s\n", how, why, lease.JobID)
 	}
 
+	if run.cost > 0 {
+		// Only free models are called, so a charge means the endpoint and the
+		// configuration disagree about what is free.
+		l.logf("worker: remote cost_reported job=%s\n", lease.JobID)
+		l.Pace.Rest(l.Now(), costRest)
+
+		return costRest, nil
+	}
+
 	return l.restAfter(lease.JobID, how, why), nil
 }
 
@@ -116,6 +131,8 @@ func (l *Loop) step(ctx context.Context) (time.Duration, error) {
 // stopped attempt, nor a node_error, which is an input that cannot be sent.
 func (l *Loop) restAfter(job string, how outcome, why reason) time.Duration {
 	if why == rateLimited {
+		l.Pace.Rest(l.Now(), rateLimitedRest)
+
 		return rateLimitedRest
 	}
 

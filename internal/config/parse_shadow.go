@@ -42,5 +42,5 @@ func badTarget(target string) bool {
 	kind, name, _ := strings.Cut(target, ":")
 
 	return !slices.Contains([]string{kindOllama, kindOpenRouter, kindRunner}, kind) || name == "" ||
-		kind == kindOpenRouter && !freeModel(name)
+		kind == kindOpenRouter && !FreeModel(name)
 }

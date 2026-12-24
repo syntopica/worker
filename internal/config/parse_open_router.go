@@ -8,7 +8,7 @@ import (
 var (
 	errRouteModels    = errors.New("openrouter.models must map local to :free remote models")
 	errRouteFallbacks = errors.New("openrouter.fallbacks must list :free endpoints")
-	errRouteCap       = errors.New("openrouter daily caps must be positive integers")
+	errRouteCap       = errors.New("openrouter daily caps and max_tokens must be positive integers")
 )
 
 // parseOpenRouter builds a queue's configured OpenRouter route.
@@ -21,16 +21,16 @@ func parseOpenRouter(raw *rawOpenRouter) (*OpenRouterRoute, error) {
 	}
 
 	for _, remote := range raw.Models {
-		if !freeModel(remote) {
+		if !FreeModel(remote) {
 			return nil, errRouteModels
 		}
 	}
 
-	if slices.ContainsFunc(raw.Fallbacks, func(model string) bool { return !freeModel(model) }) {
+	if slices.ContainsFunc(raw.Fallbacks, func(model string) bool { return !FreeModel(model) }) {
 		return nil, errRouteFallbacks
 	}
 
-	for _, limit := range []*int{raw.DailyCap, raw.DailyKeyCap} {
+	for _, limit := range []*int{raw.DailyCap, raw.DailyKeyCap, raw.MaxTokens} {
 		if limit != nil && *limit < 1 {
 			return nil, errRouteCap
 		}
@@ -43,5 +43,6 @@ func parseOpenRouter(raw *rawOpenRouter) (*OpenRouterRoute, error) {
 		Fallbacks:   raw.Fallbacks,
 		DailyCap:    raw.DailyCap,
 		DailyKeyCap: raw.DailyKeyCap,
+		MaxTokens:   raw.MaxTokens,
 	}, nil
 }

@@ -123,7 +123,7 @@ func TestEveryRouteIsRead(t *testing.T) {
 	data := queueWith(object{
 		"profiles":   []string{"p.one", "p.two"},
 		"fallbacks":  object{"p.one": []string{"p.two"}},
-		"openrouter": object{"models": object{"model-a": "vendor/model:free"}, "after_s": 100, "daily_cap": 5},
+		"openrouter": object{"models": object{"model-a": "vendor/model:free"}, "after_s": 100, "daily_cap": 5, "max_tokens": 900},
 		"tiers":      object{"strong": object{"models": []string{"model-a"}, "profiles": object{"p.one": "p.two"}}},
 		"runner":     object{"profile": "p.one", "after_s": 5, "fallbacks": []string{"p.two"}},
 		"shadow": object{
@@ -161,6 +161,7 @@ func TestEveryRouteIsRead(t *testing.T) {
 		Runner:    &RunnerRoute{Profile: "p.one", After: 5 * time.Second, Fallbacks: []string{"p.two"}},
 		OpenRouter: &OpenRouterRoute{
 			Models: map[string]string{"model-a": "vendor/model:free"}, After: 100 * time.Second, ZDR: true, DailyCap: &limit,
+			MaxTokens: new(900),
 		},
 		Shadow: &ShadowPolicy{
 			Rate: 0.5, Judge: "p.one", MaxPending: 20,
@@ -236,6 +237,7 @@ func TestAnInvalidConfigIsRefused(t *testing.T) {
 			route(object{"models": object{"model-a": "v/m:free"}, "fallbacks": []string{"v/m"}}), "fallbacks",
 		},
 		"zero cap":           {route(object{"models": object{"model-a": "v/m:free"}, "daily_key_cap": 0}), "daily caps"},
+		"zero answer":        {route(object{"models": object{"model-a": "v/m:free"}, "max_tokens": 0}), "max_tokens"},
 		"unknown tier":       {queueWith(object{"tiers": object{"best": object{}}}), "tiers"},
 		"unknown tier model": {queueWith(object{"tiers": object{"basic": object{"models": []string{"m"}}}}), "unknown models"},
 		"ungranted stand-in": {

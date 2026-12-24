@@ -87,7 +87,11 @@ func fill(config *Config, raw *rawConfig, configDir string) error {
 
 	for name := range raw.Nodes {
 		node := raw.Nodes[name]
-		config.Nodes[name] = parseNode(name, &node)
+
+		config.Nodes[name], err = parseNode(name, &node)
+		if err != nil {
+			return err
+		}
 	}
 
 	for name := range raw.Queues {

@@ -1623,3 +1623,21 @@ like a failure, with its backoff, so a job that keeps coming back ends.
 coordinator's machine. The token stops authenticating at once; a lease its node
 still holds expires and is charged like any lost lease. The commands refuse a
 token or OpenRouter key file that its group or other users can read.
+
+### Amendment 2026-12-24 - what a remote call may cost and carry
+
+- The remote loop sends the `role` and the redacted `content` of each message
+  and drops every other key.
+- A lease whose model or fallbacks are not free ends `model_not_free` before
+  anything is sent. An answer that reports a cost above zero is delivered, logged
+  as `cost_reported`, and rests every slot for an hour.
+- A node's slots share one pace: one call every 3.1 seconds together, and a
+  `rate_limited` answer to one rests them all. `remote_slots` is at most 16.
+- A queue's `openrouter` route may set `max_tokens`. A longer answer is cut
+  there and delivered as it is; one that must match a schema then fails it.
+- An attempt leased to the OpenRouter rung records its provider when it is
+  leased, so calls in flight and calls whose executor was lost count against
+  `daily_cap` and `daily_key_cap`. This replaces the overshoot allowed on
+  2026-10-05.
+- `coordinator_url` must be `https`, or `http` on a loopback host. An executor
+  follows no redirect.

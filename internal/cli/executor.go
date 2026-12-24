@@ -36,7 +36,7 @@ func loadExecutor(name string, diagnostics io.Writer) (*executor, error) {
 	}
 	log := &serialLog{out: diagnostics}
 	source := config.NewSource(path, cfg, log)
-	return &executor{name: name, token: token, cfg: cfg, policy: policy, current: source.Current, diagnostics: log, http: http.DefaultClient}, nil
+	return &executor{name: name, token: token, cfg: cfg, policy: policy, current: source.Current, diagnostics: log, http: newHTTPClient()}, nil
 }
 
 func (e *executor) link(url string) *link.Coordinator {

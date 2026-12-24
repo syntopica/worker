@@ -32,7 +32,7 @@ func routed() *config.Config {
 	cfg := testConfig()
 	cfg.Queues[testQueue] = config.QueuePolicy{
 		Name:       testQueue,
-		OpenRouter: &config.OpenRouterRoute{ZDR: true, Fallbacks: []string{"vendor/other:free"}},
+		OpenRouter: &config.OpenRouterRoute{ZDR: true, Fallbacks: []string{"vendor/other:free"}, MaxTokens: new(900)},
 	}
 
 	return cfg
@@ -68,7 +68,8 @@ func TestTheQueueRouteDecidesZDRAndFallbacks(t *testing.T) {
 		return remote.bodies[0]
 	}
 
-	if body := sent(routed(), "internal", false); body["provider"] == nil || len(as[[]string](t, body["models"])) != 2 {
+	if body := sent(routed(), "internal", false); body["provider"] == nil || len(as[[]string](t, body["models"])) != 2 ||
+		body["max_tokens"] != 900 {
 		t.Errorf("routed body %v", body)
 	}
 

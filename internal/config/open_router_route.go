@@ -22,4 +22,7 @@ type OpenRouterRoute struct {
 	// DailyKeyCap bounds the key instead: the queue stops once every queue's
 	// OpenRouter attempts that UTC day reach it.
 	DailyKeyCap *int
+	// MaxTokens bounds one answer, which is cut there; nil leaves it to the
+	// model.
+	MaxTokens *int
 }
