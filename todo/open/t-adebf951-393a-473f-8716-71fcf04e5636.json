@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-adebf951-393a-473f-8716-71fcf04e5636",
+  "title": "Keep a job's excluded providers on its shadow copies and judge",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud",
+  "assignees": [
+    "agent:cloud"
+  ],
+  "notes": [
+    "Observed: a job excluding openrouter, answered locally, was copied to an openrouter shadow target; the judge and pin overrides ignored exclusions too (internal/jobs/open_shadow_group.go)."
+  ]
+}

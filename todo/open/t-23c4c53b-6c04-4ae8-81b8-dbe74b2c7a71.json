@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-23c4c53b-6c04-4ae8-81b8-dbe74b2c7a71",
+  "title": "Settle a job with an unreadable input instead of failing every lease",
+  "state": "pending",
+  "category": "execution",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud",
+  "assignees": [
+    "agent:cloud"
+  ],
+  "notes": [
+    "Observed: one corrupt stored input made every lease request that reached it return an error (internal/jobs/lease_job.go)."
+  ]
+}

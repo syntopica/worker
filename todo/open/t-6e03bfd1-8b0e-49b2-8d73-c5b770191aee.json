@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-6e03bfd1-8b0e-49b2-8d73-c5b770191aee",
+  "title": "Use the node's coordinator_url in the task and remote loops",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud",
+  "assignees": [
+    "agent:cloud"
+  ],
+  "notes": [
+    "Observed: worker tasks on a node with coordinator_url sent its token to the listen address (internal/cli/executor_tasks.go, executor_remote.go)."
+  ]
+}
