@@ -2,7 +2,6 @@ package jobs
 
 import (
 	"encoding/json"
-	"slices"
 	"unicode/utf8"
 )
 
@@ -132,29 +131,5 @@ func submitTail(body map[string]any, sub *submission) error {
 		}
 		sub.Deadline = &deadline
 	}
-	if sub.Kind != kindInference {
-		return nil
-	}
-	return parseExclusions(object(body["requirements"]), sub)
-}
-
-func parseExclusions(requirements map[string]any, sub *submission) error {
-	excluded, present := requirements["exclude_providers"]
-	if !present {
-		return nil
-	}
-	names, isList := excluded.([]any)
-	if !isList {
-		return bad("bad_requirements")
-	}
-	for _, name := range names {
-		provider, _ := name.(string)
-		if provider == "" {
-			return bad("bad_requirements")
-		}
-		if !slices.Contains(sub.Exclude, provider) {
-			sub.Exclude = append(sub.Exclude, provider)
-		}
-	}
-	return nil
+	return parseRequirements(object(body["requirements"]), sub)
 }

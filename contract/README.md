@@ -40,6 +40,12 @@ An inference job may add `requirements.exclude_providers`, a list of non-empty s
 
 The field is additive, so the contract stays at version 1. A coordinator that predates it reads only `requirements.models` and ignores the rest, which runs the job on any provider: a producer that needs the guarantee must still check `executor.provider` on the result. Nodes never see `requirements`, so they are unaffected.
 
+A task names its own profile, so a task with a non-empty `exclude_providers` is refused with `400 exclusions_not_supported`.
+
+## Context window
+
+`requirements.min_context` is the smallest context window, in tokens, that fits an inference job. A model configured with less is passed over, the queue's tier models included; when no known model fits, the submit is refused with `400 context_too_small`. It is not checked for a job that OpenRouter or a runner takes from the queue. `requirements.capability` is a note for people: no routing reads it.
+
 ## Lifecycle
 
 1. Submit a job with a stable `idempotency_key`. Resubmitting the same body returns the same job; a different body under the same key is `idempotency_conflict`.
@@ -58,7 +64,16 @@ A result row with a non-null `control` carries no output, executor or usage, and
 - `expired`: the deadline passed before completion. `detail` is `{"error": "deadline"}`.
 - `unacked_expired`: a result was never acknowledged in time. `detail` is `{}`.
 
-The codes a `failed` result can carry come from a fixed vocabulary: `lease_lost`, `preemption_exhausted`, `schema_violation`, `executor_error`, `transport_error`, `bad_response`, `unknown_model`, `payload_lost` (the stored input is gone; resubmit the job) and `node_error` (the node failed unexpectedly), plus `no_eligible_executor` (the job's `exclude_providers` removed every executor its queue could have used; it fails at submit and is never retried elsewhere), plus `http_<status>` for a non-200 answer from the backend, where `<status>` is the numeric status only. Tasks add `timeout`, `runner_failed` (the runner exited non-zero with no answer, or could not start), `no_output` (it exited 0 with no answer), `input_missing`, `input_denied` (the entry is inside the worker's own state), `input_too_large`, `inputs_not_allowed` and `unknown_profile`. Any kind may end `privacy_refused` when the node's own policy forbids running the job there. A `schema_violation` result's `detail` may add `schema_path`, a JSON pointer into the producer's schema naming the first rule the output broke. A `quota_wall` never reaches a result: the job is requeued after the runner's cooldown. Neither does an `unknown_model` from a task runner, which rests that model and requeues the job for its fallback the same way. Nor does `rate_limited`, a free remote endpoint's 429, or `node_shutdown`, the node stopping mid-attempt: the job is requeued at once without charging an attempt. A `split_requested` left unanswered longer than the queue's unacknowledged TTL is declined for you: the job is parked. While a queued task's runner is resting, `GET /v1/jobs/{id}` reports the cooldown's end as `cooling_until` (epoch seconds, otherwise null), so a producer can stop waiting and collect the job later by its key. A code never contains provider or generated text.
+The codes a `failed` result can carry come from a fixed vocabulary; none ever contains provider or generated text. A code without a retry of its own ends the job once `max_attempts` are spent.
+
+- Any kind: `lease_lost`, `preemption_exhausted`, `schema_violation` (its `detail` may add `schema_path`, a JSON pointer into the producer's schema naming the first rule the output broke), `executor_error`, `node_error` (the node failed unexpectedly), `privacy_refused` (the node's own policy forbids running the job there), `payload_lost` (the stored input is gone or corrupt; resubmit the job), `timeout`, `no_output` (the model or runner answered with nothing) and `output_too_large` (the answer is larger than the coordinator accepts).
+- Inference: `transport_error`, `bad_response`, `unknown_model`, `model_not_free` (a route names an OpenRouter model that is not free), `no_eligible_executor` (the job's `exclude_providers` removed every executor its queue could have used; it fails at submit and is never retried elsewhere) and `http_<status>` for a non-200 answer from the backend, where `<status>` is the numeric status only.
+- Runners, for tasks and for inference routed to one: `runner_failed` (the runner exited non-zero with no answer, or could not start), `runner_unavailable` (its provider was down or overloaded), `runner_auth` (it is not signed in), `input_missing`, `input_denied` (the entry is inside the worker's own state), `input_too_large`, `inputs_not_allowed` and `unknown_profile`.
+- Only after the job has been handed back uncharged more than `max_uncharged_requeues` times: `rate_limited` (a provider's 429) and `node_shutdown` (the node stopped mid-attempt). Before that the job is requeued at once and no attempt is charged.
+
+These codes appear on attempts but never in a result: `quota_wall`, which requeues the job after the runner's cooldown; an `unknown_model` from a task runner, which rests that model and requeues the job for its fallback; and the reasons a node hands work back, `user_active`, `on_battery`, `memory_pressure`, `host_state_unreadable`, `drain_failed` and `cancelled`, which count as preemptions.
+
+A `split_requested` left unanswered longer than the queue's unacknowledged TTL is declined for you: the job is parked. While a queued task's runner is resting, `GET /v1/jobs/{id}` reports the cooldown's end as `cooling_until` (epoch seconds, otherwise null), so a producer can stop waiting and collect the job later by its key.
 
 ## Input
 

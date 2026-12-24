@@ -33,6 +33,12 @@ func RetryJob(
 func prepareRetry(
 	ctx context.Context, tx store.Conn, cfg *config.Config, job *jobRow, principal string, now float64,
 ) (contract.Submitted, error) {
+	// The first retry acknowledged the original, which deletes a sensitive
+	// job's input, so an existing copy is looked up before the input.
+	existing, found, err := retryExisting(ctx, tx, job, retryKey(job.ID))
+	if err != nil || found {
+		return contract.Submitted{ID: existing}, err
+	}
 	input, err := loadReadableInput(ctx, tx, job.ID)
 	if err != nil {
 		return contract.Submitted{}, err
@@ -54,10 +60,6 @@ func prepareRetry(
 	model, err := resolveJobModel(cfg, sub)
 	if err != nil {
 		return contract.Submitted{}, err
-	}
-	existing, found, err := retryExisting(ctx, tx, job, sub.Key)
-	if err != nil || found {
-		return contract.Submitted{ID: existing}, err
 	}
 	id, err := retryCopy(ctx, tx, cfg, job, sub, payloadHash(body), model, now)
 	if err != nil {

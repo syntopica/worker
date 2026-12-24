@@ -13,5 +13,7 @@ type submission struct {
 	Input       map[string]any
 	ParentID    *string
 	Deadline    *float64
-	Exclude     []string
+	// MinContext is the smallest context window that fits, in tokens.
+	MinContext float64
+	Exclude    []string
 }

@@ -16,7 +16,7 @@ func retryBody(job *jobRow, input map[string]any) (map[string]any, error) {
 		excluded = items
 	}
 	return map[string]any{
-		"contract": json.Number("1"), keyKind: job.Kind, keyQueue: job.Queue, "idempotency_key": "retry:" + job.ID,
+		"contract": json.Number("1"), keyKind: job.Kind, keyQueue: job.Queue, "idempotency_key": retryKey(job.ID),
 		keyPriority: json.Number(strconv.Itoa(job.Priority)), keyPrivacy: job.Privacy, keyTier: job.Tier,
 		keyMaxAttempts: json.Number(strconv.Itoa(job.MaxAttempts)),
 		"requirements": map[string]any{"models": []any{job.Model}, "exclude_providers": excluded},

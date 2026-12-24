@@ -9,7 +9,8 @@ import (
 )
 
 // resolveJobModel is the model, or the task profile, a submitted job runs on
-// (spec 6, quality tiers). The tier route's choice comes first; a task's
+// (spec 6, quality tiers). The tier route's choice comes first, and a
+// model whose context window is below the job's minimum is passed over; a task's
 // profile grant and privacy ceiling are checked here too.
 func resolveJobModel(cfg *config.Config, sub *submission) (string, error) {
 	queue := cfg.Queues[sub.Queue]
@@ -22,13 +23,18 @@ func resolveJobModel(cfg *config.Config, sub *submission) (string, error) {
 
 		return granted, err
 	}
+	code := codeUnknownModel
 	for _, model := range slices.Concat(route.Models, sub.Models) {
-		if _, known := cfg.Models[model]; known {
+		pin, known := cfg.Models[model]
+		if known && float64(pin.NumCtx) >= sub.MinContext {
 			return model, nil
+		}
+		if known {
+			code = "context_too_small"
 		}
 	}
 
-	return "", bad(codeUnknownModel)
+	return "", bad(code)
 }
 
 // checkTaskGrant says whether a queue's grant covers a task's profile,

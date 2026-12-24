@@ -6,7 +6,8 @@ import (
 	"github.com/syntopica/worker/internal/store"
 )
 
-// ReadStatus returns queue counts and recent totals, node status, cooldowns and failures.
+// ReadStatus returns queue counts and recent totals, node status, cooldowns, failures and the
+// size of the write-ahead logs.
 func ReadStatus(ctx context.Context, s *store.Store, now float64) (map[string]any, error) {
 	queues, err := statusQueues(ctx, s, now)
 	if err != nil {
@@ -24,7 +25,7 @@ func ReadStatus(ctx context.Context, s *store.Store, now float64) (map[string]an
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{"queues": queues, "nodes": nodes, "cooldowns": cooldowns, "recent_failures": failures}, nil
+	return map[string]any{"queues": queues, "nodes": nodes, "cooldowns": cooldowns, "recent_failures": failures, "wal_bytes": s.WALBytes()}, nil
 }
 
 func statusCooldowns(ctx context.Context, s *store.Store, now float64) (map[string]any, error) {

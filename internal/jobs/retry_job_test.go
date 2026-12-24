@@ -67,3 +67,19 @@ func TestARetryKeepsTheExclusionsAndRefusesLostContent(t *testing.T) {
 	_, err = jobs.RetryJob(t.Context(), data.store, data.cfg, copied.ID, "admin", 4)
 	requireRefusal(t, err, http.StatusGone, "content_gone")
 }
+
+func TestARepeatedRetryOfASensitiveJobReturnsTheSameCopy(t *testing.T) {
+	t.Parallel()
+	data := jobTestStore{openJobs(t), jobConfig()}
+	id := submit(t, data.store, data.cfg, document)
+	corrupt(t, data, "UPDATE jobs SET state = 'failed'")
+	first, err := jobs.RetryJob(t.Context(), data.store, data.cfg, id, "operator", 3)
+	if err != nil || !first.Created {
+		t.Fatalf("RetryJob() = %v, %v; want a copy", first, err)
+	}
+	requireCount(t, data, "SELECT count(*) FROM p.inputs", 1)
+	again, err := jobs.RetryJob(t.Context(), data.store, data.cfg, id, "operator", 4)
+	if err != nil || again.Created || again.ID != first.ID {
+		t.Fatalf("second RetryJob() = %v, %v; want the same copy %s", again, err, first.ID)
+	}
+}
