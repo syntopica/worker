@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-26de3a7c-9512-4f22-a63f-699fbb0a517f",
   "title": "Keep a task's own profile when it runs under a fallback",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -19,5 +19,10 @@
   ],
   "done_when": [
     "a test walls the primary and then the fallback, and the job leases under the primary once it has rested"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep a task's own profile when it runs under a fallback",
+  "evidence": [
+    "7ff7e70: the attempt records the fallback, the job keeps its profile; TestATaskReturnsToItsOwnProfileOnceItsRunnerHasRested; full gate passed"
   ]
 }

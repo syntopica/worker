@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-7b12efbe-f2e1-45c9-a688-e21aef149885",
   "title": "Stop one untakeable group of jobs from filling a queue's candidate window",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -19,5 +19,10 @@
   ],
   "done_when": [
     "a test with 200 untakeable jobs ahead still leases the runnable one"
+  ],
+  "closed": "2026-12-24",
+  "result": "Stop one untakeable group of jobs from filling a queue's candidate window",
+  "evidence": [
+    "7ff7e70: the 200 limit applies per group of jobs with the same needs; TestJobsNoNodeCanTakeDoNotHideTheOnesBehind; full gate passed"
   ]
 }
