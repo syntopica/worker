@@ -1565,3 +1565,15 @@ The credential patterns also match a label that ends a longer name
 (`DB_PASSWORD=`, `SECRET_KEY=`), a PGP private key block, a private key block cut
 before its end line (redacted to the end of the text), `Authorization: Basic`,
 `Cookie:` and `Set-Cookie:` values, and the token prefixes of more vendors.
+
+### Amendment 2026-12-24 - bounds on configuration, requests, leases and runner output
+
+- Loading refuses a profile `timeout_s` outside 0 (exclusive) to 86400 and a
+  runner `cooldown_s` outside 0 (exclusive) to 40 days, the longest wall a node
+  may report.
+- The API authenticates a request and checks its route and role before it reads
+  the body, so a refused principal gets `401`, `403` or `404` whatever it sends.
+- `lease_expires` comes from a clock read once the write lock is held, so the
+  wait for the lock no longer shortens a lease. A heartbeat never moves it back.
+- A task executor reads at most the last 64 MiB of a runner's stdout, stderr and
+  answer file.
