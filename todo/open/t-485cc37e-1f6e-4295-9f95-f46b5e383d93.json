@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-485cc37e-1f6e-4295-9f95-f46b5e383d93",
   "title": "Add token revoke and refuse group- or world-readable token and key files",
-  "state": "pending",
+  "state": "in_progress",
   "category": "security",
   "type": "feature",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-08",
   "created_by": "agent:claude",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Review 2026-12-08, finding 26 in docs/audits/review-2026-12-08.md. internal/cli/command_token.go:27, internal/cli/read_token.go:18, internal/cli/read_key.go:18. Spec section 11 names a revoke command."
   ],

@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-5adf922f-e668-4473-a21d-cb16c46234ff",
   "title": "Cap uncharged requeues per job",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "chore",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-08",
   "created_by": "agent:claude",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Review 2026-12-08, finding 8 in docs/audits/review-2026-12-08.md. internal/jobs/settle_unsuccessful.go:15-16. rate_limited, node_shutdown and unpinned no_output requeue with no counter."
   ],

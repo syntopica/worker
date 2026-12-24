@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-27f48e2a-2b92-4056-8853-2b4019d5a390",
   "title": "Close node heartbeat gaps: shorter unload timeout or a drain ticker, and WaitDelay on host commands",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "chore",
   "priority": "low",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "No code path leaves a leased attempt without a heartbeat for a full TTL"
+  ],
+  "closed": "2026-12-24",
+  "result": "Close node heartbeat gaps: shorter unload timeout or a drain ticker, and WaitDelay on host commands",
+  "evidence": [
+    "e08a8ca: model unload, host commands and the attempt sampler are bounded so every step between two heartbeats fits one lease; tests in host, node and ollama; full gate passed, coverage 84.7%"
   ]
 }
