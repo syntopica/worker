@@ -122,6 +122,8 @@ worker status
 worker nodes
 ```
 
+When `status` shows a runner cooldown that is wrong, `worker clear-cooldown <runner>[:<model>]` removes it and releases the jobs it parked.
+
 A shell script that wants one answer submits and waits in one call; `-` reads the job from stdin:
 
 ```bash

@@ -1,6 +1,9 @@
 package api
 
-import "strings"
+import (
+	"net/url"
+	"strings"
+)
 
 func matchPath(pattern string, parts []string) (string, bool) {
 	segments := strings.Split(pattern, "/")
@@ -10,7 +13,11 @@ func matchPath(pattern string, parts []string) (string, bool) {
 	var id string
 	for i, segment := range segments {
 		if segment == "*" {
-			id = parts[i]
+			unescaped, err := url.PathUnescape(parts[i])
+			if err != nil {
+				return "", false
+			}
+			id = unescaped
 		} else if segment != parts[i] {
 			return "", false
 		}

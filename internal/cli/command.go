@@ -31,6 +31,8 @@ func (c *command) dispatch(ctx context.Context) (int, error) {
 		return c.producer(ctx)
 	case "token":
 		return c.token()
+	case "clear-cooldown":
+		return c.clearCooldown(ctx)
 	case "backup":
 		return c.backup(ctx)
 	}

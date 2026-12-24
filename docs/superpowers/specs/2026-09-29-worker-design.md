@@ -513,6 +513,8 @@ The CLI supports `--json` everywhere.
     behind `X-Worker-Reveal` for a sensitive class;
   - `POST /v1/admin/jobs/{id}/cancel`, `/retry` and `/ack` act on any
     producer's job;
+  - `POST /v1/admin/cooldowns/{runner[:model]}/clear` removes one runner
+    cooldown (amendment 2026-12-24);
   - `GET /v1/admin/audit?days=N` (and `worker audit --days N`) lists the
     audit rows: sensitive reveals and admin actions, never content.
 
@@ -1494,3 +1496,15 @@ with a fixed rest of five minutes in place of the runner's cooldown: the
 next fallback or waits. The slot that met the limit rests before its next lease,
 and an on-demand drain stops on it. `rate_limited` from OpenRouter is unchanged:
 the job is due at once and the remote loop rests.
+
+### Amendment 2026-12-24 - an administrator can clear one cooldown
+
+A cooldown only ever grew, so a wrong wall reading could only be undone by
+editing the database. `POST /v1/admin/cooldowns/{key}/clear` (and
+`worker clear-cooldown KEY`) removes one key, `runner` or `runner:model` as
+`worker status` prints it, or answers `404 not_found`. The same transaction
+makes every queued job that a wall, a rate limit or an unknown model parked due
+again: a job whose runner still rests is not leased, so the release is safe. It
+also writes a `clear_cooldown` audit row, whose `job_id` holds the cooldown key
+and whose class is empty. A quota probe that still reads a spent quota rests the
+runner again.

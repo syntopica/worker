@@ -30,6 +30,22 @@ func TestSubmitPreservesTheJobDocument(t *testing.T) {
 	}
 }
 
+func TestClearCooldownNamesItsKeyInThePath(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.EscapedPath() != "/v1/admin/cooldowns/runner:vendor%2Fm/clear" || r.Header.Get("Authorization") != "Bearer test-admin" {
+			t.Errorf("request %s", r.URL.EscapedPath())
+		}
+		reply(t, w, `{"cleared":"runner:vendor/m"}`)
+	}))
+	defer server.Close()
+	newInstance(t, server.Listener.Addr().String())
+
+	code, stdout, stderr := invoke(t, "", "clear-cooldown", "runner:vendor/m")
+	if code != 0 || strings.TrimSpace(stdout) != `{"cleared":"runner:vendor/m"}` || stderr != "" {
+		t.Fatalf("clear-cooldown = %d, %q, %q", code, stdout, stderr)
+	}
+}
+
 func TestWorkerUsageDoesNotQuoteItsArguments(t *testing.T) {
 	t.Parallel()
 	code, stdout, stderr := invoke(t, "", "run", "--wait", "private payload")

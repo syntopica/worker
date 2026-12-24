@@ -25,6 +25,7 @@ func routes() []route {
 		{http.MethodPost, "v1/admin/jobs/*/cancel", admin, adminCancel},
 		{http.MethodPost, "v1/admin/jobs/*/retry", admin, adminRetry},
 		{http.MethodPost, "v1/admin/jobs/*/ack", admin, adminAck},
+		{http.MethodPost, "v1/admin/cooldowns/*/clear", admin, adminClearCooldown},
 		{http.MethodGet, "v1/admin/audit", admin, adminAudit},
 	}
 }
