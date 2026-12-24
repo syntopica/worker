@@ -12,6 +12,28 @@ jobs:
   go:
     uses: ./.github/workflows/codeality.yml
 
+  # The gate runs on Linux, which skips every file built only for macOS.
+  darwin:
+    name: vet the macOS build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+
+      - name: Vet
+        env:
+          CGO_ENABLED: '0'
+          GOARCH: arm64
+          GOOS: darwin
+        run: go vet ./...
+
   security:
     name: secrets + workflow lint
     runs-on: ubuntu-latest
