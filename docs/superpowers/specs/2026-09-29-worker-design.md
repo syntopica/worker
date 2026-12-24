@@ -1790,3 +1790,9 @@ An unpinned inference job that an on-demand profile answered with nothing is
 still handed back uncharged, but it is due after 15 minutes instead of at once.
 The drain that took it asks for the next job straight away and would otherwise
 lease the same job until `max_uncharged_requeues`.
+
+### Amendment 2026-12-24 - a probed quota rest lasts at most 35 days
+
+The task loop reports a reset further ahead as 35 days from now. The coordinator
+refuses a whole report over one rest beyond 40 days, so one provider's distant
+reset kept every other spent runner from resting.

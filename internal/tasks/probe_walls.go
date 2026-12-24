@@ -8,9 +8,14 @@ import (
 	"github.com/syntopica/worker/internal/config"
 )
 
+// maxQuotaRest covers a monthly quota and stays below the coordinator's limit
+// of 40 days, whatever the difference between the two clocks.
+const maxQuotaRest = 35 * 24 * time.Hour
+
 // probeWalls is until when (Unix seconds) each configured runner known to be
 // spent now rests. A runner with model windows rests per model instead,
-// under its "runner:model" key.
+// under its "runner:model" key. No rest is longer than maxQuotaRest: the
+// coordinator refuses the whole report over one it finds too long.
 func probeWalls(
 	ctx context.Context, cfg *config.Config, now time.Time, read func(ctx context.Context, provider string) map[string]any,
 ) map[string]float64 {
@@ -31,6 +36,11 @@ func probeWalls(
 		if until, spent := spentUntil(usage, quota.Windows, now); spent {
 			walls[runner] = until
 		}
+	}
+
+	latest := float64(now.Add(maxQuotaRest).Unix())
+	for key, until := range walls {
+		walls[key] = min(until, latest)
 	}
 
 	return walls

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-b36ce233-3652-4d3e-b917-1d647bb19fff",
   "title": "Cap a probed quota reset at what the coordinator accepts",
-  "state": "pending",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "low",
@@ -14,5 +14,10 @@
   ],
   "notes": [
     "Observed: one window resetting more than 40 days ahead made the coordinator refuse the report for every runner (internal/tasks/probe_walls.go)."
+  ],
+  "closed": "2026-12-24",
+  "result": "Cap a probed quota reset at what the coordinator accepts",
+  "evidence": [
+    "TestAFarResetIsReportedAsALimitTheCoordinatorAccepts passes; before, the reset was reported uncapped and wallResets refused the report."
   ]
 }

@@ -275,7 +275,7 @@ func TestSlotsRunUntilStoppedAndOnlyAProbingSlotReportsWalls(t *testing.T) {
 	probing, quiet := &fakeLink{onLease: cancel}, &fakeLink{}
 
 	first, _ := testLoop(probing, cfg)
-	first.Now = func() time.Time { return time.Unix(0, 0) }
+	first.Now = beforeLater
 	first.Usage = func(context.Context, string) map[string]any {
 		return map[string]any{"primary": map[string]any{"usedPercent": 100.0, "resetsAt": later}}
 	}

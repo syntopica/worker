@@ -17,7 +17,7 @@ func TestTheProbeMapsEachConfiguredRunner(t *testing.T) {
 	}}
 	usages := map[string]map[string]any{"cursor-usage": {"primary": window(100)}, "agy-usage": {"primary": window(10)}}
 
-	walls := probeWalls(t.Context(), cfg, time.Unix(0, 0), func(_ context.Context, provider string) map[string]any {
+	walls := probeWalls(t.Context(), cfg, beforeLater(), func(_ context.Context, provider string) map[string]any {
 		return usages[provider]
 	})
 
@@ -47,9 +47,25 @@ func TestModelWindowsRestOnlyTheProfilesWhoseModelTheSpentWindowMeters(t *testin
 		},
 	}
 
-	walls := probeWalls(t.Context(), cfg, time.Unix(0, 0), func(context.Context, string) map[string]any { return usage })
+	walls := probeWalls(t.Context(), cfg, beforeLater(), func(context.Context, string) map[string]any { return usage })
 
 	if !reflect.DeepEqual(walls, map[string]float64{config.CooldownKey("runner-a", "Gemini-Pro"): laterTS}) {
 		t.Errorf("walls %v", walls)
 	}
 }
+
+func TestAFarResetIsReportedAsALimitTheCoordinatorAccepts(t *testing.T) {
+	t.Parallel()
+
+	cfg := &config.Config{RunnerQuota: map[string]config.RunnerQuota{"cursor": {Provider: "u"}}}
+	walls := probeWalls(t.Context(), cfg, time.Unix(0, 0), func(context.Context, string) map[string]any {
+		return map[string]any{"primary": window(100)}
+	})
+
+	if want := maxQuotaRest.Seconds(); walls["cursor"] != want {
+		t.Errorf("walls %v, want %v", walls, want)
+	}
+}
+
+// beforeLater is an hour before the windows' reset.
+func beforeLater() time.Time { return time.Unix(int64(laterTS)-3600, 0) }
