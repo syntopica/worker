@@ -6,10 +6,12 @@ import (
 	"github.com/syntopica/worker/internal/config"
 )
 
-func shadowTargets(cfg *config.Config, privacy string, targets []string, executor map[string]any) []string {
+func shadowTargets(
+	cfg *config.Config, privacy string, targets, excluded []string, executor map[string]any,
+) []string {
 	var allowed []string
 	for _, target := range targets {
-		if targetAllowed(cfg, privacy, target) && !targetAnswered(cfg, target, executor) {
+		if targetAllowed(cfg, privacy, target, excluded) && !targetAnswered(cfg, target, executor) {
 			allowed = append(allowed, target)
 		}
 	}

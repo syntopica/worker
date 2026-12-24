@@ -1755,3 +1755,11 @@ last error: what decides whether a node may take them, apart from their age.
   Before, a node whose token had been revoked or replaced worked on until the end
   and its result was then refused.
 - At most 16 MiB of an OpenRouter answer are read. A longer one is `bad_response`.
+
+### Amendment 2026-12-24 - shadow copies keep the job's exclusions
+
+A job's `requirements.exclude_providers` also binds its shadow group. Targets of
+an excluded provider are skipped, no group opens when the judge's runner is
+excluded, and the copies and the judge store the exclusions, so neither a pin
+override nor a configuration change after the group opened can send the content
+to an excluded provider.

@@ -39,9 +39,9 @@ func RunnerCandidates(
 }
 
 // pinnedRunnerProfile is a runner pin's profile, or a judge's own, when
-// usable now: configured, automatic, rested, and the job's class allowed by
-// the profile and for runner executors, checked at lease time so a
-// configuration change after the group opened still applies.
+// usable now: configured, automatic, rested, its runner not excluded, and the
+// job's class allowed by the profile and for runner executors, checked at lease
+// time so a configuration change after the group opened still applies.
 func pinnedRunnerProfile(c *Candidate, cfg *config.Config, cooling map[string]bool, trust string) (string, bool) {
 	name := c.Model
 	if c.Pin != pinJudge {
@@ -52,8 +52,8 @@ func pinnedRunnerProfile(c *Candidate, cfg *config.Config, cooling map[string]bo
 		name = pinned
 	}
 	profile, known := cfg.Profiles[name]
-	if !known || profile.OnDemand || ProfileResting(&profile, cooling) || !slices.Contains(profile.Privacy, c.Privacy) {
+	if !known || profile.OnDemand || ProfileResting(&profile, cooling) || slices.Contains(c.ExcludeProviders, profile.Runner) {
 		return "", false
 	}
-	return name, PrivacyAllows(cfg, c.Privacy, kindRunner, trust)
+	return name, slices.Contains(profile.Privacy, c.Privacy) && PrivacyAllows(cfg, c.Privacy, kindRunner, trust)
 }
