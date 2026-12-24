@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-66ad2929-3bba-42da-ab95-16742471323c",
   "title": "Add an executor-side breaker for consecutive identical failures in the task, node and remote loops",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "N consecutive non-success completions with one code rest the loop with backoff; runner_auth rests the runner key"
+  ],
+  "closed": "2026-12-24",
+  "result": "Add an executor-side breaker for consecutive identical failures in the task, node and remote loops",
+  "evidence": [
+    "103d1d6: internal/breaker rests the node, remote and task loops from the third identical failure (5 to 30 minutes); runner_auth rests the whole runner; codeality-go gate passed"
   ]
 }
