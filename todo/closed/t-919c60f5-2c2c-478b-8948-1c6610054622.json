@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-919c60f5-2c2c-478b-8948-1c6610054622",
   "title": "Fail a local prompt that does not fit the model's context instead of letting Ollama cut it",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -24,5 +24,10 @@
   ],
   "done_when": [
     "A prompt longer than num_ctx ends failed with a code that names the cause, checked once on the supported Ollama build"
+  ],
+  "closed": "2026-12-24",
+  "result": "Fail a local prompt that does not fit the model's context instead of letting Ollama cut it",
+  "evidence": [
+    "Checked once on Ollama 0.34.4 built from source: a prompt of 2017 tokens for a 512-token window, answered from 258 tokens before, is refused with 400 and the attempt ends context_too_small; a short prompt still answers. The attempt is charged and the job moves to another executor. Tests: call_test.go, request_body_test.go, empty_answer_moves_on_test.go"
   ]
 }
