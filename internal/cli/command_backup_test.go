@@ -1,6 +1,7 @@
 package cli_test
 
 import (
+	"database/sql"
 	"os"
 	"path/filepath"
 	"testing"
@@ -24,6 +25,27 @@ func TestBackupCommandExitStatuses(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertBackupExit(t, filepath.Join(t.TempDir(), "another.sqlite3"), 1, "worker: backup failed\n")
+}
+
+func TestServeSaysTheStoreIsNewer(t *testing.T) {
+	state := filepath.Join(newInstance(t, "127.0.0.1:0"), "state")
+	if err := store.Migrate(t.Context(), state); err != nil {
+		t.Fatal(err)
+	}
+	database, err := sql.Open("sqlite", filepath.Join(state, "meta.sqlite3"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = database.ExecContext(t.Context(), "PRAGMA user_version=99"); err != nil {
+		t.Fatal(err)
+	}
+	if err = database.Close(); err != nil {
+		t.Fatal(err)
+	}
+	code, _, stderr := invoke(t, "", "serve")
+	if code != 2 || stderr != "worker: the store was migrated by a newer worker; run that version or later\n" {
+		t.Fatalf("serve = %d, %q", code, stderr)
+	}
 }
 
 func assertBackupExit(t *testing.T, dest string, wantCode int, wantDiagnostic string) {

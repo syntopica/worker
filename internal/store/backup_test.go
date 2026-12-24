@@ -118,6 +118,25 @@ func TestBackupRequiresExistingStore(t *testing.T) {
 	}
 }
 
+func TestBackupLeavesTheSourceAtItsVersion(t *testing.T) {
+	t.Parallel()
+	dir, dest := t.TempDir(), filepath.Join(t.TempDir(), "backup.sqlite3")
+	rawStore(t, dir, schemaSQL, "PRAGMA user_version=5")
+	if err := Backup(t.Context(), dir, dest); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{filepath.Join(dir, metaFile), dest} {
+		database, err := sql.Open("sqlite", backupURI(path, "mode=ro"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = database.Close() })
+		if got := scan[int](t, database, "PRAGMA user_version"); got != 5 {
+			t.Fatalf("%s is at version %d", filepath.Base(path), got)
+		}
+	}
+}
+
 func TestBackupPreservesAnExistingDestination(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()

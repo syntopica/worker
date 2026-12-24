@@ -31,7 +31,12 @@ var markDeletedPayloadsSQL string
 // first sweep after the upgrade does not revisit them. user_version is set
 // last, in the same transaction.
 func migrateSchema(ctx context.Context, tx Conn) error {
-	err := runStatements(ctx, tx, schemaSQL)
+	_, err := schemaVersion(ctx, tx)
+	if err != nil {
+		return err
+	}
+
+	err = runStatements(ctx, tx, schemaSQL)
 	if err != nil {
 		return err
 	}

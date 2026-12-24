@@ -3,6 +3,7 @@ package store
 import (
 	"bytes"
 	"database/sql"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -65,6 +66,31 @@ func TestTheLegacyStoreGainsTheColumnAndKeepsItsRows(t *testing.T) {
 		}
 
 		_ = opened.Close()
+	}
+}
+
+func TestANewerStoreIsRefusedAndKeepsItsVersion(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+	rawStore(t, dir, schemaSQL, "PRAGMA user_version=99")
+
+	_, opened := Open(t.Context(), dir)
+	for _, err := range []error{opened, Migrate(t.Context(), dir)} {
+		if !errors.Is(err, ErrNewerStore) {
+			t.Fatalf("a newer store: %v", err)
+		}
+	}
+
+	db, err := connect(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	defer func() { _ = db.Close() }()
+
+	if got := scan[int](t, db, "PRAGMA user_version"); got != 99 {
+		t.Fatalf("version = %d", got)
 	}
 }
 

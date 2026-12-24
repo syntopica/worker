@@ -10,7 +10,8 @@ import (
 )
 
 // Backup takes an online snapshot of the metadata database only. The
-// destination is a new 0600 file, published only after the copy succeeds.
+// destination is a new 0600 file, published only after the copy succeeds. The
+// source keeps its schema version: a coordinator may be running on it.
 func Backup(ctx context.Context, dir, dest string) error {
 	source, err := filepath.Abs(filepath.Join(dir, metaFile))
 	if err != nil {
@@ -28,9 +29,6 @@ func Backup(ctx context.Context, dir, dest string) error {
 		return fmt.Errorf("%w: %w", ErrBackupDestination, err)
 	}
 	if err := checkBackupDestination(filepath.Dir(source), dest); err != nil {
-		return err
-	}
-	if err := Migrate(ctx, dir); err != nil {
 		return err
 	}
 	return writeBackup(ctx, source, dest)

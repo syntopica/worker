@@ -1662,3 +1662,21 @@ The SQLite driver calls plain `fsync` on macOS, as SQLite does by default, and
 that leaves data in the drive's cache. The store sets `fullfsync`, which makes
 commits and checkpoints use `F_FULLFSYNC`. A commit then took about 14 ms instead
 of 0.1 ms on one laptop. The setting has no effect on Linux.
+
+### Amendment 2026-12-24 - a store belongs to its newest binary
+
+- A store migrated by a newer worker is refused, by `serve` with a message that
+  says so, instead of being opened and marked with the older version. Going back
+  to an older binary therefore needs a store from before the upgrade.
+- `worker backup` copies the metadata at the version it has. Only `serve`
+  migrates, so a backup taken by a newer binary changes nothing under a running
+  coordinator.
+
+### Amendment 2026-12-24 - what a job schema may cost
+
+- A `schema` or `output_schema` that does not compile, or that needs a resource
+  outside itself, is refused at submission with `bad_input`. Before, the job ran
+  and failed `schema_violation` after its last attempt.
+- Checking an answer may enter at most 1,000,000 schemas, about half a second.
+  References can double the work at every level, and the check runs while the
+  store is held. An answer cut short is a schema violation without a path.

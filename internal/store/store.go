@@ -20,16 +20,16 @@ type Store struct {
 }
 
 // Open never migrates and never begins a transaction; it only reads
-// user_version and refuses an older store with a NotMigratedError: the entry
-// points run Migrate first.
+// user_version, refusing an older store with a NotMigratedError and a newer one
+// with ErrNewerStore: the entry points run Migrate first.
 func Open(ctx context.Context, dir string) (*Store, error) {
 	db, err := connect(dir)
 	if err != nil {
 		return nil, err
 	}
-	var found int
-	if err := db.QueryRowContext(ctx, "PRAGMA user_version").Scan(&found); err != nil {
-		return nil, errors.Join(fmt.Errorf("read store version: %w", err), db.Close())
+	found, err := schemaVersion(ctx, db)
+	if err != nil {
+		return nil, errors.Join(err, db.Close())
 	}
 	if found < Version {
 		return nil, errors.Join(&NotMigratedError{Found: found, Wanted: Version}, db.Close())
