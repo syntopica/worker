@@ -36,6 +36,39 @@ func TestAnUnknownRunnerModelRestsItsProfileAndLeasesTheFallback(t *testing.T) {
 	}
 }
 
+func TestATaskReturnsToItsOwnProfileOnceItsRunnerHasRested(t *testing.T) {
+	t.Parallel()
+	data := jobTestStore{openJobs(t), jobConfig()}
+	data.cfg.Privacy["mail"] = []string{"ollama", "runner"}
+	data.cfg.RunnerCooldown = map[string]time.Duration{"short": time.Hour, "long": 14 * 24 * time.Hour}
+	data.cfg.Profiles = map[string]config.TaskProfile{
+		"first": {Runner: "short", Model: "a", Privacy: []string{"mail"}},
+		"next":  {Runner: "long", Model: "b", Privacy: []string{"mail"}},
+	}
+	queue := data.cfg.Queues["work"]
+	queue.Profiles = []string{"first", "next"}
+	queue.Fallbacks = map[string][]string{"first": {"next"}}
+	data.cfg.Queues["work"] = queue
+	submit(t, data.store, data.cfg, `{"contract":1,"kind":"task","privacy":"mail","queue":"work",`+
+		`"idempotency_key":"task","input":{"profile":"first","prompt":"test"}}`)
+	req := &policy.LeaseRequest{Node: "local", Kind: "task"}
+	wall := &jobs.CompletionReport{Outcome: "failed", ErrorCode: "quota_wall"}
+	for now, want := range []string{"first", "next"} {
+		lease := leaseAt(t, req, data, float64(now))
+		if lease.Model != want {
+			t.Fatalf("lease %d runs %q, want %q", now, lease.Model, want)
+		}
+		_, err := jobs.CompleteAttempt(t.Context(), data.store, data.cfg, lease.AttemptID, lease.Generation, "local", wall, float64(now))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	requireNoLease(t, data, req, 3599)
+	if lease := leaseAt(t, req, data, 3601); lease.Model != "first" {
+		t.Fatalf("lease after the rest runs %q, want the task's own profile", lease.Model)
+	}
+}
+
 func TestAnUnknownLocalModelStillFailsTheJob(t *testing.T) {
 	t.Parallel()
 	data := jobTestStore{openJobs(t), jobConfig()}

@@ -27,7 +27,7 @@ func mintLease(
 	}
 	values := params{
 		keyID: c.JobID, keyAttempt: lease.AttemptID, keyNode: req.node.Name, keyNow: req.now,
-		keyModel: c.Model, keyProfile: nullIfEmpty(req.request.Profile), keyExpires: req.now + leaseTTL,
+		keyExpires: req.now + leaseTTL,
 	}
 	if _, err := queryRow(ctx, tx, "mint_lease", values, &lease.Generation); err != nil {
 		return nil, err
