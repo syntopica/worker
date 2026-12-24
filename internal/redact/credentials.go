@@ -23,15 +23,25 @@ const (
 // smaller loss than a one-time code sent to a third party. A pattern's group
 // "secret" is replaced, or the whole match when it has none.
 var (
-	privateKey = regexp.MustCompile(`-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----`)
-	vendorKey  = regexp.MustCompile(wordStart + `(?P<secret>sk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}` +
-		`|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|xox[abprs]-[A-Za-z0-9-]{10,}` +
-		`|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|sk_live_[0-9A-Za-z]{16,}` +
+	// A block that was cut before its END line is secret up to the end.
+	privateKey = regexp.MustCompile(`-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?` +
+		`(?:-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----|\z)`)
+	vendorKey = regexp.MustCompile(wordStart + `(?P<secret>sk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}` +
+		`|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|(?:xox[abprs]|xapp)-[A-Za-z0-9-]{10,}` +
+		`|A[KS]IA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|[rs]k_(?:live|test)_[0-9A-Za-z]{16,}` +
+		`|ya29\.[A-Za-z0-9_-]{20,}|(?:npm|hf)_[A-Za-z0-9]{20,}|pypi-[A-Za-z0-9_-]{40,}` +
+		`|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|shp(?:at|ca|pa|ss)_[0-9A-Za-z]{20,}` +
 		`|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})`)
-	bearer      = regexp.MustCompile(`(?i)` + wordStart + `Bearer` + space + `+(?P<secret>[A-Za-zİı0-9._~+/=-]{16,})`)
+	bearer = regexp.MustCompile(`(?i)` + wordStart + `Bearer` + space + `+(?P<secret>[A-Za-zİı0-9._~+/=-]{16,})`)
+	// "Basic" and "Cookie" are ordinary words, so each needs its header around it.
+	basic = regexp.MustCompile(`(?i)` + wordStart + `Authorization["']?` + space + `*[:=]` + space + `*["']?Basic` + space +
+		`+(?P<secret>[A-Za-z0-9+/=_-]{4,})`)
+	cookie = regexp.MustCompile(`(?i)` + wordStart + `Cookie["']?` + space + `*:` + space +
+		`*["']?(?P<secret>[^` + spaceRunes + `"'<>=;]+=[^\r\n"'<>]+)`)
 	urlPassword = regexp.MustCompile(`://[^` + spaceRunes + `/:@]+:(?P<secret>[^` + spaceRunes + `/@]+)@`)
-	labelled    = regexp.MustCompile(`(?i)` + wordStart +
-		`(?:password|passwd|pwd|contrase[ñn]a|clave|passcode|p` + foldI + `n|token|secret|ap` + foldI +
+	// The label may end a longer name, as in DB_PASSWORD.
+	labelled = regexp.MustCompile(`(?i)` + wordStart + `(?:[` + wordRunes + `]*_)?` +
+		`(?:password|passwd|pwd|contrase[ñn]a|clave|passcode|p` + foldI + `n|token|secret(?:[ _-]?key)?|ap` + foldI +
 		`[ _-]?key|access[ _-]?key|cl` + foldI + `ent[ _-]?secret)` +
 		`(?:["']?` + space + `*[:=]|(?:["']` + space + `*|` + space + `+)(?:` + foldI + `s|es))` +
 		space + `*["']?(?P<secret>[^` + spaceRunes + `"',;<>&]{4,})`)
@@ -52,7 +62,7 @@ func Credentials(text string) string {
 	// Supply the leading delimiter for patterns that start at the first rune.
 	text = " " + text
 	for _, pattern := range []*regexp.Regexp{
-		privateKey, vendorKey, bearer, urlPassword, labelled, oneTimeCode, queryParam,
+		privateKey, vendorKey, bearer, basic, cookie, urlPassword, labelled, oneTimeCode, queryParam,
 	} {
 		text = mask(pattern, text)
 	}

@@ -30,6 +30,50 @@ func TestCredentialsMasksTheSecretAndKeepsItsLabel(t *testing.T) {
 	}
 }
 
+func TestCredentialsMasksEveryShapeOfAnEnvironmentFileOrARequest(t *testing.T) {
+	t.Parallel()
+
+	dashes, value := strings.Repeat("-", 5), "hunter"+"22"
+	cases := [][2]string{
+		{"DB_PASSWORD=" + value, "DB_PASSWORD=[REDACTED]"},
+		{"export GITHUB_TOKEN=" + value, "export GITHUB_TOKEN=[REDACTED]"},
+		{"AWS_SECRET_ACCESS_KEY=" + value, "AWS_SECRET_ACCESS_KEY=[REDACTED]"},
+		{"API_KEY=\"" + value + "\"", "API_KEY=\"[REDACTED]\""},
+		{"MY_API_KEY=" + value, "MY_API_KEY=[REDACTED]"},
+		{"SECRET_KEY=" + value + "\nsecret_key: " + value, "SECRET_KEY=[REDACTED]\nsecret_key: [REDACTED]"},
+		{
+			dashes + "BEGIN PGP PRIVATE KEY BLOCK" + dashes + "\nabc\n" + dashes + "END PGP PRIVATE KEY BLOCK" + dashes + " b",
+			"[REDACTED] b",
+		},
+		{"a " + dashes + "BEGIN PRIVATE KEY" + dashes + "\nabc\ndef", "a [REDACTED]"},
+		{"Authorization: Basic " + "dXNlcjpwdw==" + " end", "Authorization: Basic [REDACTED] end"},
+		{"-H 'Cookie: sid=" + value + "; b=c' -v", "-H 'Cookie: [REDACTED]' -v"},
+		{"Set-Cookie: sid=" + value + "; Path=/\nnext", "Set-Cookie: [REDACTED]\nnext"},
+		{"max_tokens: 4096, a basic responsibility, cookie: chocolate", "max_tokens: 4096, a basic responsibility, cookie: chocolate"},
+	}
+
+	for _, pair := range cases {
+		if got := redact.Credentials(pair[0]); got != pair[1] {
+			t.Errorf("Credentials(%q) = %q, want %q", pair[0], got, pair[1])
+		}
+	}
+}
+
+func TestCredentialsMasksEveryVendorsToken(t *testing.T) {
+	t.Parallel()
+
+	long := strings.Repeat("a1", 24)
+	for _, token := range []string{
+		"sk_" + "test_" + long, "sk_" + "live_" + long, "rk_" + "live_" + long, "xapp" + "-" + long, "ya29" + "." + long,
+		"npm" + "_" + long, "hf" + "_" + long, "pypi" + "-" + long, "shpat" + "_" + long, "SG" + "." + long + "." + long,
+		"AK" + "IA" + strings.Repeat("A", 16), "AS" + "IA" + strings.Repeat("A", 16),
+	} {
+		if got := redact.Credentials("see " + token + " end"); got != "see [REDACTED] end" {
+			t.Errorf("%.5s... became %q", token, got)
+		}
+	}
+}
+
 func TestCredentialsMatchesPythonUnicodeSemantics(t *testing.T) {
 	t.Parallel()
 
