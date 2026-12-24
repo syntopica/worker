@@ -147,6 +147,9 @@ func (a *attempt) judge(done *finished, answerFile string) *link.Completion {
 		done.answer, done.answered = text, true
 	}
 
+	// The coordinator refuses a report that is not UTF-8, answer and all.
+	done.answer = strings.ToValidUTF8(done.answer, "\uFFFD")
+
 	how, why, output := done.verdict()
 	if why == runnerFailed || why == unknownModel {
 		// Executor metadata only: runner text can repeat private task content.

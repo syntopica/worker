@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-50ed5307-a80a-45e9-b080-3cc727f7fdf5",
+  "title": "Keep an answer that holds a byte that is not UTF-8",
+  "state": "done",
+  "category": "execution",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
+  "notes": [
+    "Observed: a runner's JSON answer with one stray byte made the whole completion invalid UTF-8; the coordinator refused it with 400 and the attempt was charged as a lost lease (internal/tasks/attempt.go)."
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep an answer that holds a byte that is not UTF-8",
+  "evidence": [
+    "TestAnAnswerWithAStrayByteIsStillValidUTF8 failed before the fix and passes now."
+  ]
+}

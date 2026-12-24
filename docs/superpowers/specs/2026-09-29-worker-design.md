@@ -1805,3 +1805,9 @@ document (a surrounding code fence is allowed), else the last balanced object in
 it. When the task has an output schema and its answer is narrated, `text` is that
 object too. Before, an answer without a schema that mentioned an object was
 reduced to it, and an array of objects to its last element.
+
+### Amendment 2026-12-24 - a runner's answer is reported as UTF-8
+
+Bytes of a runner's answer that are not UTF-8 are replaced by U+FFFD before it
+is reported. The coordinator refuses a body that is not UTF-8, so one stray byte
+lost the answer and charged the attempt as a lost lease.
