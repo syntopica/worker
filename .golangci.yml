@@ -278,10 +278,10 @@ linters:
         text: '^G302:'
         source: 'os\.Chmod\(command, 0o700\)'
       # The runner's streams and answer file are inside the private scratch directory.
-      - path: ^internal/tasks/attempt\.go$
+      - path: ^internal/tasks/(attempt|read_tail)\.go$
         linters: [gosec]
         text: '^G304:'
-        source: 'os\.Create\(filepath\.Join\(scratch, "(stdout|stderr)"\)\)|os\.ReadFile\(path\)'
+        source: 'os\.Create\(filepath\.Join\(scratch, "(stdout|stderr)"\)\)|os\.Open\(path\)'
       # Admission checks the source against the configured root; the copy stays in scratch.
       - path: ^internal/tasks/build_workspace\.go$
         linters: [gosec]

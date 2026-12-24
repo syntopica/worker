@@ -15,6 +15,9 @@ import (
 	"github.com/syntopica/worker/internal/redact"
 )
 
+// maxStream bounds what is read of a runner's stdout, stderr and answer file.
+const maxStream = 64 << 20
+
 // attempt is one leased task on its way through its runner.
 type attempt struct {
 	loop     *Loop
@@ -85,8 +88,8 @@ func (a *attempt) collect(ctx context.Context, runner *process, stdout, stderr *
 	return a.judge(&finished{
 		cli:    runnerFor(a.profile.Runner),
 		exit:   runner.exit(),
-		stdout: read(stdout.Name()),
-		stderr: read(stderr.Name()),
+		stdout: readTail(stdout.Name(), maxStream),
+		stderr: readTail(stderr.Name(), maxStream),
 	}, answerFile)
 }
 
@@ -127,7 +130,7 @@ func (a *attempt) prepare(scratch string, task *taskInput) (*invocation, reason)
 func (a *attempt) judge(done *finished, answerFile string) *link.Completion {
 	if answerFile == "" {
 		done.answer, done.answered = done.cli.answer(done.stdout)
-	} else if text := read(answerFile); strings.TrimSpace(text) != "" {
+	} else if text := readTail(answerFile, maxStream); strings.TrimSpace(text) != "" {
 		done.answer, done.answered = text, true
 	}
 
@@ -180,11 +183,4 @@ func streams(scratch string) (stdout, stderr *os.File, err error) {
 	}
 
 	return stdout, stderr, nil
-}
-
-// read is a file's text; a file that cannot be read is empty.
-func read(path string) string {
-	text, _ := os.ReadFile(path)
-
-	return string(text)
 }
