@@ -9,7 +9,8 @@ type LeaseRequest struct {
 	ResidentModel *string `json:"resident_model"`
 	// UserActive says whether the user is below the idle threshold.
 	UserActive bool `json:"user_active"`
-	// FreeGB is the node budget minus the resident model's footprint.
+	// FreeGB is the node budget minus the footprint of every resident
+	// model it manages.
 	FreeGB float64 `json:"free_gb"`
 	// CurrentIdleS is the idle time in seconds.
 	CurrentIdleS float64 `json:"current_idle_s"`

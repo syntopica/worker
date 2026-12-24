@@ -15,9 +15,10 @@ const (
 // A pressure release starts a backoff of 15 minutes, doubling per consecutive
 // pressure release up to 2 hours; a success resets it. A model becomes the
 // node's own only when the attempt ran on it: a failed attempt may never
-// have loaded it, unless it failed by outlasting its limit. Consecutive transport failures hold the node back 30 s,
-// doubling up to 30 minutes, so a backend that lists models but cannot chat
-// does not charge an attempt every rest.
+// have loaded it, unless it failed by outlasting its limit. Consecutive
+// transport failures, whether or not the drain after them succeeded, hold the
+// node back 30 s, doubling up to 30 minutes, so a backend that lists models but
+// cannot chat does not charge an attempt every rest.
 func settleAttempt(m *memory, model string, wasResident bool, how outcome, why reason, now time.Time) bool {
 	if !wasResident && how.ran(why) {
 		m.owned[model] = true
@@ -32,7 +33,7 @@ func settleAttempt(m *memory, model string, wasResident bool, how outcome, why r
 		m.backoffUntil = time.Time{}
 	}
 
-	transport := how == failed && why == transportError
+	transport := why == transportError
 	if transport {
 		m.transportFailures++
 		shift := min(m.transportFailures-1, maxTransportBackoffShift)

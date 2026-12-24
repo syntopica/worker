@@ -6,7 +6,8 @@ type LeaseRequest struct {
 	// ResidentModel is the model loaded on the node; empty means none.
 	ResidentModel string
 	UserActive    bool
-	// FreeGB is the node budget minus the resident model's footprint.
+	// FreeGB is the node budget minus the footprint of every resident
+	// model it manages.
 	FreeGB float64
 	// CurrentIdle is the node's idle time in seconds.
 	CurrentIdle float64

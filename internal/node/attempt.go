@@ -40,7 +40,8 @@ type attempt struct {
 
 // run executes the job, releasing it the moment the host says so. The
 // completion is reported unless the attempt was fenced out; why is the
-// reported error code. Pressure releases only once sustained.
+// reported error code. Pressure releases only once sustained. A transport
+// failure drains the server like a release does.
 func (a *attempt) run(ctx context.Context) (how outcome, why reason, err error) {
 	body, err := ollama.RequestBody(a.pin, a.lease.Input)
 	if err != nil {
@@ -67,6 +68,10 @@ func (a *attempt) run(ctx context.Context) (how outcome, why reason, err error) 
 		a.complete(ctx, preempted, nodeShutdown, nil, a.wall())
 		return preempted, nodeShutdown, nil
 	}
+	if reason(code) == transportError {
+		return a.settle(ctx, call), transportError, nil
+	}
+
 	if answer == nil {
 		a.complete(ctx, failed, reason(code), nil, a.wall())
 
@@ -152,6 +157,21 @@ func (a *attempt) release(
 	a.complete(ctx, how, why, nil, a.wall())
 
 	return a.drained(quiet, how), why
+}
+
+// settle drains the server after a call it lost, since it may still be working
+// on it. A server that is down has nothing left to drain.
+func (a *attempt) settle(ctx context.Context, call *ollama.Call) outcome {
+	how, _ := a.release(ctx, call, host.State{}, failed, transportError)
+	if how != drainFailed {
+		return how
+	}
+
+	if _, answered := a.backend.Resident(ctx); !answered {
+		return failed
+	}
+
+	return how
 }
 
 func (a *attempt) stop(ctx context.Context, call *ollama.Call) (outcome, reason) {

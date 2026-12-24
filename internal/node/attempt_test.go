@@ -2,11 +2,15 @@ package node
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"net/http"
 	"regexp"
 	"testing"
 	"time"
 
 	"github.com/syntopica/worker/internal/host"
+	"github.com/syntopica/worker/internal/ollama"
 	"github.com/syntopica/worker/internal/ollamatest"
 )
 
@@ -200,3 +204,64 @@ func TestShutdownDuringSamplingDoesNotChargeAPreemption(t *testing.T) {
 	}, idleState)
 	equal(t, h.link.ended(), []string{"preempted/node_shutdown"})
 }
+
+// cutChat fails every streamed chat after it reached the server.
+type cutChat struct{ after func() }
+
+func (c cutChat) RoundTrip(r *http.Request) (*http.Response, error) {
+	response, err := http.DefaultTransport.RoundTrip(r)
+	if err != nil {
+		return nil, fmt.Errorf("chat: %w", err)
+	}
+
+	c.after()
+
+	return nil, errors.Join(errors.New("connection lost"), response.Body.Close())
+}
+
+func TestATransportFailureDrainsTheServerBeforeTheNextLease(t *testing.T) {
+	t.Parallel()
+
+	fake := ollamatest.New(t)
+	h, ctx := newHarness(t, fake.URL, 2, idleState)
+	h.node.remembered().normalSince = new(time.Unix(-1000, 0))
+	h.node.HTTP = &http.Client{Transport: cutChat{func() {}}}
+	h.link.leases = append(h.link.leases, testLease(runWhenIdle))
+	_ = h.node.Run(ctx)
+
+	equal(t, h.link.ended(), []string{"failed/transport_error"})
+
+	bodies := fake.Bodies()
+	if len(bodies) != 2 || bodies[1]["stream"] != false {
+		t.Fatalf("requests = %v; want the chat and one probe", bodies)
+	}
+
+	if h.node.remembered().transportFailures != 1 {
+		t.Fatal("the failure did not count for the transport backoff")
+	}
+}
+
+func TestATransportFailureOfADeadServerIsNoFailedDrain(t *testing.T) {
+	t.Parallel()
+
+	fake := ollamatest.New(t)
+	h, ctx := newHarness(t, fake.URL, 2, idleState)
+	h.node.remembered().normalSince = new(time.Unix(-1000, 0))
+	h.node.HTTP = &http.Client{Transport: cutChat{func() {
+		fake.Set(func(f *ollamatest.Fake) { f.PsRaw = "down" })
+	}}}
+	h.node.Backend = func(url string) ollama.Backend { return unpaused{&ollama.Server{URL: url, HTTP: http.DefaultClient}} }
+	h.link.leases = append(h.link.leases, testLease(runWhenIdle))
+	_ = h.node.Run(ctx)
+
+	equal(t, h.link.ended(), []string{"failed/transport_error"})
+
+	if m := h.node.remembered(); m.failedModel != "" || m.transportFailures != 1 {
+		t.Fatalf("failed model %q after %d transport failures", m.failedModel, m.transportFailures)
+	}
+}
+
+// unpaused is a server whose drain does not wait between its rounds.
+type unpaused struct{ *ollama.Server }
+
+func (unpaused) Pause(context.Context, time.Duration) {}

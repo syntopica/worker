@@ -231,6 +231,28 @@ func TestRunLeasesRunsAndReportsAJob(t *testing.T) {
 	}
 }
 
+func TestEveryManagedResidentModelTakesFromTheFreeMemory(t *testing.T) {
+	t.Parallel()
+
+	fake := ollamatest.New(t)
+	fake.Loaded = []string{"unmanaged", testModel, "model-b"}
+	h, ctx := newHarness(t, fake.URL, 2, idleState)
+	base := h.node.Config
+	h.node.Config = func() *config.Config {
+		cfg := base()
+		cfg.Models["model-b"] = config.ModelPin{Name: "model-b", ColdGB: 9, WarmGB: 1}
+
+		return cfg
+	}
+
+	_ = h.node.Run(ctx)
+
+	request := h.link.requests[0]
+	if request.ResidentModel == nil || *request.ResidentModel != testModel || request.FreeGB != 44-30-9 {
+		t.Fatalf("lease request: %+v", request)
+	}
+}
+
 func TestRunNeverLeasesOnBatteryOrWithTheBackendDown(t *testing.T) {
 	t.Parallel()
 

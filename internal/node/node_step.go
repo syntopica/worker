@@ -51,6 +51,19 @@ func (n *Node) step(ctx context.Context) (rest bool, err error) {
 		return true, nil
 	}
 
+	lease := n.Link.Lease(ctx, n.leaseRequest(cfg, &policy, resident, idle))
+	if lease == nil {
+		return true, nil
+	}
+
+	return n.runLeased(ctx, cfg, &policy, lease, slices.Contains(resident, lease.Model)), nil
+}
+
+// leaseRequest asks for work that fits beside the resident models. An
+// unmanaged model has no known footprint, so it is not subtracted.
+func (n *Node) leaseRequest(
+	cfg *config.Config, policy *config.NodePolicy, resident []string, idle time.Duration,
+) link.LeaseRequest {
 	request := link.LeaseRequest{
 		Node:         n.Name,
 		UserActive:   idle < policy.IdleThreshold,
@@ -60,15 +73,13 @@ func (n *Node) step(ctx context.Context) (rest bool, err error) {
 
 	if at := slices.IndexFunc(resident, func(model string) bool { return managed(cfg, model) }); at >= 0 {
 		request.ResidentModel = &resident[at]
-		request.FreeGB -= cfg.Models[resident[at]].ColdGB
 	}
 
-	lease := n.Link.Lease(ctx, request)
-	if lease == nil {
-		return true, nil
+	for _, model := range resident {
+		request.FreeGB -= cfg.Models[model].ColdGB
 	}
 
-	return n.runLeased(ctx, cfg, &policy, lease, slices.Contains(resident, lease.Model)), nil
+	return request
 }
 
 // hostReport is the node's report of this iteration. Residency is tracked
