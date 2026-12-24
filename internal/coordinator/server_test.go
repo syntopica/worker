@@ -230,6 +230,7 @@ func TestCoordinatorReturnsARefusalAfterOversizeWrite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	request.Header.Set("Authorization", "Bearer "+f.producer)
 	response, err := http.DefaultClient.Do(request)
 	if err != nil {
 		t.Fatal(err)

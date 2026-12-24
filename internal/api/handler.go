@@ -63,10 +63,7 @@ func (h *Handler) dispatch(ctx context.Context, w http.ResponseWriter, r *http.R
 	}()
 
 	cfg := h.current()
-	raw, err := readBody(w, r, cfg.MaxPayloadBytes)
-	if err != nil {
-		return 0, nil, err
-	}
+	// Only a principal the route admits gets its body read.
 	principal, err := auth.Authenticate(h.dir, r.Header.Get("Authorization"))
 	if err != nil {
 		return 0, nil, err
@@ -77,6 +74,10 @@ func (h *Handler) dispatch(ctx context.Context, w http.ResponseWriter, r *http.R
 	}
 	if principal.Kind != match.role {
 		return 0, nil, forbidden()
+	}
+	raw, err := readBody(w, r, cfg.MaxPayloadBytes)
+	if err != nil {
+		return 0, nil, err
 	}
 	return match.handle(ctx, &request{
 		store: h.store, principal: principal, cfg: cfg, id: id,

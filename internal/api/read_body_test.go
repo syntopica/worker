@@ -46,11 +46,34 @@ func TestBodyLimitAppliesToDeclaredAndStreamedBodies(t *testing.T) {
 	f := openAPI(t)
 	chunked := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/v1/jobs", strings.NewReader(strings.Repeat("x", f.cfg.MaxPayloadBytes+1)))
 	chunked.ContentLength = -1
+	chunked.Header.Set("Authorization", "Bearer "+f.tokens["producer"])
 	wantJSON(t, f.send(t, chunked, http.StatusRequestEntityTooLarge), "payload_too_large")
 	declared := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/v1/status", nil)
 	declared.ContentLength = int64(f.cfg.MaxPayloadBytes + 1)
+	declared.Header.Set("Authorization", "Bearer "+f.tokens["admin"])
 	wantJSON(t, f.send(t, declared, http.StatusRequestEntityTooLarge), "payload_too_large")
 	f.request(t, http.MethodPost, "/v1/jobs", "producer", strings.Repeat("x", f.cfg.MaxPayloadBytes), http.StatusBadRequest)
+}
+
+func TestARefusedPrincipalsBodyIsNeverRead(t *testing.T) {
+	t.Parallel()
+	f := openAPI(t)
+	for _, tc := range []struct {
+		path, principal string
+		status          int
+	}{
+		{"/v1/jobs", "unknown", http.StatusUnauthorized},
+		{"/v1/jobs", "local", http.StatusForbidden},
+		{"/v1/no-route", "producer", http.StatusNotFound},
+	} {
+		body := strings.NewReader(strings.Repeat("x", f.cfg.MaxPayloadBytes+1))
+		request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, tc.path, body)
+		request.Header.Set("Authorization", "Bearer "+f.tokens[tc.principal])
+		f.send(t, request, tc.status)
+		if int64(body.Len()) != body.Size() {
+			t.Errorf("%s as %s read %d bytes of the body", tc.path, tc.principal, body.Size()-int64(body.Len()))
+		}
+	}
 }
 
 func TestNodeReportsAndCooldowns(t *testing.T) {
