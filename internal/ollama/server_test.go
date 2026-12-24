@@ -42,6 +42,27 @@ func TestServerResidentAndUnload(t *testing.T) {
 	}
 }
 
+type transport func(*http.Request) (*http.Response, error)
+
+func (f transport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestServerUnloadLeavesTimeForAHeartbeat(t *testing.T) {
+	t.Parallel()
+
+	const leaseTTL, slowestHeartbeat = time.Minute, 30 * time.Second
+
+	backend := &ollama.Server{URL: "http://node.invalid", HTTP: &http.Client{Transport: transport(func(r *http.Request) (*http.Response, error) {
+		if deadline, bounded := r.Context().Deadline(); !bounded || time.Until(deadline) >= leaseTTL-slowestHeartbeat {
+			t.Errorf("unload deadline = %v, %v; want it inside one lease", deadline, bounded)
+		}
+
+		return nil, http.ErrServerClosed
+	})}}
+	if backend.Unload(t.Context(), "model-a") {
+		t.Error("a refused unload succeeded")
+	}
+}
+
 func TestServerResidentRefusesAnOddListing(t *testing.T) {
 	t.Parallel()
 

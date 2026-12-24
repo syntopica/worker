@@ -112,6 +112,32 @@ func TestAPreemptionDrainsLogsAndBacksOff(t *testing.T) {
 	}
 }
 
+func TestASampleBetweenHeartbeatsIsBounded(t *testing.T) {
+	t.Parallel()
+
+	samples := 0
+	h := attemptOn(t, 200*time.Millisecond, runWhenIdle, func(h *harness) {
+		sample := h.node.Sample
+		h.node.Sample = func(ctx context.Context) host.State {
+			if deadline, bounded := ctx.Deadline(); len(h.link.beats) > 0 && len(h.link.ended()) == 0 {
+				samples++
+
+				if !bounded || time.Until(deadline) > sampleWait {
+					t.Errorf("sample deadline = %v, %v; want at most %v ahead", deadline, bounded, sampleWait)
+				}
+			}
+
+			return sample(ctx)
+		}
+	}, idleState)
+
+	equal(t, h.link.ended(), []string{"succeeded/"})
+
+	if samples == 0 {
+		t.Fatal("the running attempt was never sampled")
+	}
+}
+
 func TestAHTTPErrorFailsTheAttempt(t *testing.T) {
 	t.Parallel()
 

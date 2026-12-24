@@ -12,6 +12,9 @@ import (
 	"time"
 )
 
+// pipeWait bounds the wait for output a killed command's children still hold.
+const pipeWait = time.Second
+
 // Command returns a runner of read-only system commands: stdout on exit 0,
 // else false (spec 7: failure = busy).
 //
@@ -23,7 +26,10 @@ func Command(timeout time.Duration, log io.Writer) func(ctx context.Context, nam
 		ctx, cancel := context.WithTimeout(ctx, timeout)
 		defer cancel()
 
-		out, err := exec.CommandContext(ctx, name, args...).Output()
+		cmd := exec.CommandContext(ctx, name, args...)
+		cmd.WaitDelay = pipeWait
+
+		out, err := cmd.Output()
 		if err == nil {
 			return string(out), true
 		}

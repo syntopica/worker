@@ -58,3 +58,17 @@ func TestCommandLogsOnlyTheKindOfFailure(t *testing.T) {
 		}
 	}
 }
+
+func TestCommandDoesNotWaitForAChildHoldingItsOutput(t *testing.T) {
+	t.Parallel()
+
+	began := time.Now()
+
+	if _, ok := host.Command(100*time.Millisecond, &bytes.Buffer{})(t.Context(), "/bin/sh", "-c", "sleep 10 & exec sleep 10"); ok {
+		t.Error("a timed out command succeeded")
+	}
+
+	if took := time.Since(began); took > 5*time.Second {
+		t.Errorf("the command returned after %v", took)
+	}
+}

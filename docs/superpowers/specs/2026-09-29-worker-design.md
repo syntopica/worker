@@ -1590,3 +1590,10 @@ way, and a comparison with an unreadable input or answer gets no judge.
 
 Each sweeper pass runs lease expiry, shadow groups, retention and file
 protection independently: a failing step is logged and does not stop the rest.
+
+### Amendment 2026-12-24 - no step of an attempt outlasts its lease
+
+A lease lasts 60 seconds and one heartbeat may take 30. Between two heartbeats
+the inference node therefore gives an unload 20 seconds and a host sample 15, and
+a command that ended gets one second to close its output. A reader cut short
+counts as unreadable.

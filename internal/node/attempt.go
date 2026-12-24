@@ -16,6 +16,9 @@ import (
 const (
 	// sampleEvery is how often a running attempt heartbeats and samples.
 	sampleEvery = 2 * time.Second
+	// sampleWait bounds one sample between two heartbeats, whose readers can
+	// take 30 s together; a reader cut short is unreadable.
+	sampleWait = 15 * time.Second
 	// callSilence is the longest silence tolerated from the model server.
 	callSilence = 30 * time.Minute
 )
@@ -97,7 +100,7 @@ func (a *attempt) watch(ctx context.Context, call *ollama.Call) (how outcome, wh
 		return "", ""
 	}
 
-	state := a.node.Sample(ctx)
+	state := a.sample(ctx)
 	if ctx.Err() != nil {
 		return a.stop(ctx, call)
 	}
@@ -118,6 +121,13 @@ func (a *attempt) watch(ctx context.Context, call *ollama.Call) (how outcome, wh
 	}
 
 	return a.release(ctx, call, state, why)
+}
+
+func (a *attempt) sample(ctx context.Context) host.State {
+	ctx, cancel := context.WithTimeout(ctx, sampleWait)
+	defer cancel()
+
+	return a.node.Sample(ctx)
 }
 
 // release cancels the call, drains the backend and reports the preemption.

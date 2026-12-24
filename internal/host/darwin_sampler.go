@@ -16,7 +16,7 @@ const (
 )
 
 // DarwinSampler reads idle time, power source and memory pressure on macOS
-// with five short commands at most; each failure degrades to an unreadable
+// with six short commands at most; each failure degrades to an unreadable
 // field.
 //
 // A failed reader is logged by its fixed name only, to tell which one makes

@@ -15,8 +15,9 @@ import (
 
 const (
 	residentTimeout = 5 * time.Second
-	unloadTimeout   = time.Minute
-	launchctlPath   = "/bin/launchctl"
+	// unloadTimeout and a slow heartbeat after it fit in one lease.
+	unloadTimeout = 20 * time.Second
+	launchctlPath = "/bin/launchctl"
 )
 
 // Server is a node's model server.

@@ -7,8 +7,12 @@ import (
 	"time"
 )
 
-// codexBarWait bounds one usage read.
-const codexBarWait = 90 * time.Second
+const (
+	// codexBarWait bounds one usage read.
+	codexBarWait = 90 * time.Second
+	// codexBarPipeWait bounds the wait for output its children still hold.
+	codexBarPipeWait = time.Second
+)
 
 // CodexBar reads providers' usage reports from the CodexBar CLI.
 type CodexBar struct {
@@ -27,7 +31,9 @@ func (c CodexBar) Usage(ctx context.Context, provider string) map[string]any {
 	ctx, cancel := context.WithTimeout(ctx, codexBarWait)
 	defer cancel()
 
-	out, _ := exec.CommandContext(ctx, command, "usage", "--provider", provider, "--format", jsonFormat).Output()
+	cmd := exec.CommandContext(ctx, command, "usage", "--provider", provider, "--format", jsonFormat)
+	cmd.WaitDelay = codexBarPipeWait
+	out, _ := cmd.Output()
 
 	var reports []struct {
 		Usage map[string]any `json:"usage"`
