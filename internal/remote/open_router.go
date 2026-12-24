@@ -13,6 +13,9 @@ import (
 const (
 	callTimeout     = 600 * time.Second
 	headroomTimeout = 10 * time.Second
+	// maxAnswerBytes is more than any chat completion; a longer body is cut,
+	// which leaves invalid JSON and so a bad_response.
+	maxAnswerBytes = 16 << 20
 )
 
 // OpenRouter is the OpenRouter API under one key.
@@ -98,7 +101,7 @@ func (o *OpenRouter) send(ctx context.Context, method, path string, data []byte)
 
 	defer func() { _ = response.Body.Close() }()
 
-	body, err = io.ReadAll(response.Body)
+	body, err = io.ReadAll(io.LimitReader(response.Body, maxAnswerBytes))
 	if err != nil {
 		return 0, nil
 	}

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 )
@@ -169,5 +170,16 @@ func TestOutputParsesFencedJSONAndReportsCost(t *testing.T) {
 	want := map[string]any{"tokens_in": 5, "tokens_out": 2, "cost_usd": 0.25}
 	if !reflect.DeepEqual(answer.Usage(), want) {
 		t.Errorf("usage %v", answer.Usage())
+	}
+}
+
+func TestAnOversizedAnswerIsABadResponse(t *testing.T) {
+	t.Parallel()
+
+	fake, router := newFakeOpenRouter(t)
+	fake.set(http.StatusOK, `{"choices": [{"message": {"content": "`+strings.Repeat("x", maxAnswerBytes)+`"}}]}`)
+
+	if answer, code := router.Post(t.Context(), map[string]any{}); answer != nil || code != string(badResponse) {
+		t.Fatalf("Post() = %v, %q; want bad_response", answer != nil, code)
 	}
 }

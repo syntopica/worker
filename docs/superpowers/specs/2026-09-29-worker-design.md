@@ -1747,3 +1747,11 @@ last error: what decides whether a node may take them, apart from their age.
   reported, as a release does, because the server may still be working on it. A
   drain that fails while the server still answers blocks the node with
   `drain_failed`; the transport backoff applies either way.
+
+### Amendment 2026-12-24 - a revoked node stops, and remote answers are bounded
+
+- A heartbeat answered with 401 or 403 ends the attempt like a 409: the node, task
+  and remote loops cancel the work and report nothing, and the lease expires.
+  Before, a node whose token had been revoked or replaced worked on until the end
+  and its result was then refused.
+- At most 16 MiB of an OpenRouter answer are read. A longer one is `bad_response`.
