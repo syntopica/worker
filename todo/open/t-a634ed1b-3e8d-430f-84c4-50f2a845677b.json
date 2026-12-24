@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-a634ed1b-3e8d-430f-84c4-50f2a845677b",
   "title": "Offer a job to another executor after a schema violation",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "notes": [
     "Observed: when a runner answers a routed inference job with output that does not match the job's schema, the retry goes to the same runner. All attempts are spent there and the job fails, although the local model could take it. The spec, section 10, says the job is retried on another compatible executor if one exists.",
     "Evidence: internal/jobs/accept_output.go rejectOutput calls failAttempt (internal/jobs/fail_attempt.go), which only charges the attempt and requeues; internal/policy/runner_route_profile.go:20 skips the runner only when the last error is no_output, and HeldForRemote then keeps the local model away until local_after_s. One-file test: queue with a runner route, local_after_s 3600, a job with max_attempts 3 and schema {\"type\":\"object\",\"required\":[\"a\"]}, runner answering {}: at 1 s, 701 s and 1401 s the local model was refused and the runner was given the job, which ended failed.",
