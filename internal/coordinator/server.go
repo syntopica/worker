@@ -114,5 +114,8 @@ func prepareStore(ctx context.Context, stateDir string) (*store.Store, error) {
 	if _, err := jobs.ReconcileLostPayloads(ctx, s, epochSeconds()); err != nil {
 		return nil, errors.Join(err, s.Close())
 	}
+	if err := jobs.ExtendLiveLeases(ctx, s, epochSeconds()); err != nil {
+		return nil, errors.Join(err, s.Close())
+	}
 	return s, nil
 }

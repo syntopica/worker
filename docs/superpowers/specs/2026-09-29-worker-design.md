@@ -1530,3 +1530,12 @@ charges the attempt, and the first one rests only its `runner:model` key for the
 runner's cooldown. When the runner's previous attempt, of another job, ended the
 same way, the whole runner rests: every model it serves would fail until a
 person signs it in again. After signing in, `worker clear-cooldown RUNNER` ends the rest early.
+
+### Amendment 2026-12-24 - a restart gives live attempts one more lease
+
+Executors keep working while the coordinator is down. An outage longer than the
+lease TTL used to charge every attempt in flight at the first sweep after the
+start, and to discard its finished work. The coordinator now extends every live
+lease to at least one TTL from its start, before it serves or sweeps. An
+executor that is still there heartbeats within that time; one that is gone loses
+its lease one TTL later than before.

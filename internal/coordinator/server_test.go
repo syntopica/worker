@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -22,6 +23,7 @@ import (
 	"github.com/syntopica/worker/internal/node"
 	"github.com/syntopica/worker/internal/ollama"
 	"github.com/syntopica/worker/internal/ollamatest"
+	"github.com/syntopica/worker/internal/store"
 )
 
 const fixtureConfig = `{
@@ -66,10 +68,12 @@ func TestServerRefusesNonLoopback(t *testing.T) {
 }
 
 type testServer struct {
-	config, url, producer, node string
+	config, state, url, producer, node string
+	// stop ends the server and waits for it.
+	stop func()
 }
 
-func startServer(t *testing.T) testServer {
+func startServer(t *testing.T) *testServer {
 	t.Helper()
 	dir := t.TempDir()
 	path, state := filepath.Join(dir, "config.json"), filepath.Join(dir, "state")
@@ -84,18 +88,63 @@ func startServer(t *testing.T) testServer {
 	if err != nil {
 		t.Fatal(err)
 	}
-	server, err := coordinator.Listen(t.Context(), path, state, t.Output())
+	f := &testServer{config: path, state: state, producer: producer, node: nodeToken}
+	f.start(t)
+	return f
+}
+
+// start serves the fixture's state, again after a stop.
+func (f *testServer) start(t *testing.T) {
+	t.Helper()
+	server, err := coordinator.Listen(t.Context(), f.config, f.state, t.Output())
 	if err != nil {
 		t.Fatal(err)
 	}
+	ctx, cancel := context.WithCancel(t.Context())
 	done := make(chan error, 1)
-	go func() { done <- server.Run(t.Context()) }()
-	t.Cleanup(func() {
+	go func() { done <- server.Run(ctx) }()
+	f.url = "http://" + server.Addr().String()
+	f.stop = sync.OnceFunc(func() {
+		cancel()
 		if err := <-done; err != nil {
 			t.Error(err)
 		}
 	})
-	return testServer{config: path, url: "http://" + server.Addr().String(), producer: producer, node: nodeToken}
+	t.Cleanup(f.stop)
+}
+
+func TestAnAttemptOutlivesALongCoordinatorOutage(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	f := startServer(t)
+	submitInference(t, client.New(f.url, f.producer, nil), "outage")
+	lease := link.New(f.url, f.node, "local", http.DefaultClient).Lease(ctx, link.LeaseRequest{FreeGB: 10, CurrentIdleS: 900})
+	if lease == nil {
+		t.Fatal("no lease")
+	}
+	f.stop()
+
+	// The outage outlasts the lease.
+	state, err := store.Open(ctx, f.state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := state.ExecContext(ctx, "UPDATE jobs SET lease_expires = 1"); err != nil {
+		t.Fatal(err)
+	}
+	f.start(t)
+	defer func() { _ = state.Close() }()
+
+	var expires float64
+	if err := state.QueryRowContext(ctx, "SELECT lease_expires FROM jobs").Scan(&expires); err != nil {
+		t.Fatal(err)
+	}
+	if left := expires - float64(time.Now().Unix()); left < 30 {
+		t.Fatalf("the restart left the attempt %.0f s to heartbeat", left)
+	}
+	if !link.New(f.url, f.node, "local", http.DefaultClient).Heartbeat(ctx, lease.AttemptID, lease.Generation, false) {
+		t.Fatal("the restart fenced a live attempt")
+	}
 }
 
 func TestCoordinatorProducerAndNodeRoundTrip(t *testing.T) {
@@ -217,7 +266,7 @@ func inferenceResult(t *testing.T, producer *client.Client) *contract.Result {
 	return &rows[0]
 }
 
-func runInferenceLoop(t *testing.T, f testServer, cfg *config.Config) {
+func runInferenceLoop(t *testing.T, f *testServer, cfg *config.Config) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
