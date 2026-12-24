@@ -108,13 +108,13 @@ func (l *Loop) step(ctx context.Context) (time.Duration, error) {
 		l.logf("worker: remote %s: %s job=%s\n", how, why, lease.JobID)
 	}
 
-	return l.restAfter(how, why), nil
+	return l.restAfter(lease.JobID, how, why), nil
 }
 
 // restAfter is the pause an attempt's end calls for. Only an end that says
 // something about the endpoint counts towards the breaker: not a fenced or
 // stopped attempt, nor a node_error, which is an input that cannot be sent.
-func (l *Loop) restAfter(how outcome, why reason) time.Duration {
+func (l *Loop) restAfter(job string, how outcome, why reason) time.Duration {
 	if why == rateLimited {
 		return rateLimitedRest
 	}
@@ -123,7 +123,7 @@ func (l *Loop) restAfter(how outcome, why reason) time.Duration {
 		return minGap
 	}
 
-	return max(minGap, l.failures.Record(string(why)))
+	return max(minGap, l.failures.Record(job, string(why)))
 }
 
 // logf writes one log line; a failed write is not worth stopping for.

@@ -1513,18 +1513,20 @@ runner again.
 
 Retry backoff is per job, so one missing binary, unpulled model or failing
 endpoint failed a whole queue within minutes. Each node, remote and task loop
-now counts its consecutive failures with one error code. The third rests that
-loop for 5 minutes, and each further one doubles the rest up to 30 minutes. A
-success or another code restarts the count. Meanwhile the node reports
+now counts the different jobs that failed in a row with one error code. The
+third rests that loop for 5 minutes, and each further one doubles the rest up to
+30 minutes. A success or another code restarts the count. Meanwhile the node reports
 `failure_backoff`, and an on-demand drain ends.
 
 Not counted: a preempted or fenced attempt; codes with a rest of their own
 (`transport_error` on the node, `rate_limited`, `quota_wall`, `unknown_model`
-from a runner); and faults of the job itself (the `input_*` codes,
+from a runner); and faults of the job itself (`http_400`, `http_413`,
+`http_422`, the `input_*` codes,
 `inputs_not_allowed`, and `node_error` on the node and remote loops, which is an
 input that cannot be sent).
 
-`runner_auth` rests the whole runner at the coordinator for its cooldown, since
-every model it serves would fail until a person signs it in again. The attempt
-is still charged, because the code is read from the runner's messages and may be
-wrong. After signing in, `worker clear-cooldown RUNNER` ends the rest early.
+`runner_auth` is read from the runner's messages and may be wrong, so it still
+charges the attempt, and the first one rests only its `runner:model` key for the
+runner's cooldown. When the runner's previous attempt, of another job, ended the
+same way, the whole runner rests: every model it serves would fail until a
+person signs it in again. After signing in, `worker clear-cooldown RUNNER` ends the rest early.

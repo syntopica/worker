@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -316,6 +317,7 @@ func TestASlotThatKeepsFailingWithOneCodeRests(t *testing.T) {
 	leases := make([]*contract.Lease, 5)
 	for i := range leases {
 		leases[i] = testLease(testProfile)
+		leases[i].JobID = strconv.Itoa(i)
 	}
 
 	coordinator := &fakeLink{leases: leases}
@@ -345,9 +347,9 @@ func TestAJobsOwnFaultNeverRestsTheSlot(t *testing.T) {
 
 	loop, _ := testLoop(&fakeLink{}, testConfig(fake(t, "codex", codexAnswers)))
 
-	for range 5 {
+	for i := range 5 {
 		for _, code := range []reason{inputMissing, quotaWall, runnerAuth} {
-			if loop.mustRest(&link.Completion{ErrorCode: new(string(code))}) {
+			if loop.mustRest(strconv.Itoa(i), &link.Completion{ErrorCode: new(string(code))}) {
 				t.Fatalf("%s rested the slot", code)
 			}
 		}

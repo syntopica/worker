@@ -1,7 +1,10 @@
 // Package breaker rests an executor loop whose attempts keep failing the same way.
 package breaker
 
-import "time"
+import (
+	"slices"
+	"time"
+)
 
 const (
 	tripsAt   = 3
@@ -10,28 +13,35 @@ const (
 	maxShift  = 3 // Three doublings of five minutes pass the 30-minute cap.
 )
 
-// Breaker counts a loop's consecutive failures with one error code. The zero
+// Breaker counts the jobs that failed in a row with one error code. The zero
 // value is ready to use.
 type Breaker struct {
-	code     string
-	failures int
+	code string
+	jobs map[string]bool
 }
 
-// Record folds one attempt's error code, "" for a success, into the count and
-// returns how long the loop must rest: nothing before the third consecutive
-// failure with the same code, then 5 minutes, doubling up to 30.
-func (b *Breaker) Record(code string) time.Duration {
-	if code == "" || code != b.code {
-		b.code, b.failures = code, 0
+// Record folds the end of one attempt of job, with code "" for a success, into
+// the count and returns how long the loop must rest: nothing before a third job
+// failed in a row with the same code, then 5 minutes, doubling up to 30.
+//
+// The retries of one job count once, and a request the endpoint refuses for its
+// content does not count, so no single job can rest a loop others share.
+func (b *Breaker) Record(job, code string) time.Duration {
+	if slices.Contains([]string{"http_400", "http_413", "http_422"}, code) {
+		return 0
+	}
+
+	if code != b.code || b.jobs == nil {
+		b.code, b.jobs = code, map[string]bool{}
 	}
 	if code == "" {
 		return 0
 	}
 
-	b.failures++
-	if b.failures < tripsAt {
+	b.jobs[job] = true
+	if len(b.jobs) < tripsAt {
 		return 0
 	}
 
-	return min(firstRest<<min(b.failures-tripsAt, maxShift), maxRest)
+	return min(firstRest<<min(len(b.jobs)-tripsAt, maxShift), maxRest)
 }

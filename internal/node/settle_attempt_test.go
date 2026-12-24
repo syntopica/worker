@@ -1,6 +1,7 @@
 package node
 
 import (
+	"strconv"
 	"testing"
 	"time"
 )
@@ -61,19 +62,19 @@ func TestANodeThatKeepsFailingWithOneCodeRests(t *testing.T) {
 	m := newMemory()
 	m.normalSince = new(at(0))
 
-	for _, why := range []reason{nodeError, nodeError, nodeError, transportError, transportError, transportError} {
-		if keepsFailing(m, failed, why, at(1000)) {
+	for i, why := range []reason{nodeError, nodeError, nodeError, transportError, transportError, transportError} {
+		if keepsFailing(m, strconv.Itoa(i), failed, why, at(1000)) {
 			t.Fatalf("%s tripped the breaker", why)
 		}
 	}
 
 	for i, want := range []bool{false, false, true} {
-		if got := keepsFailing(m, failed, "http_404", at(1000)); got != want {
+		if got := keepsFailing(m, strconv.Itoa(i), failed, "http_404", at(1000)); got != want {
 			t.Fatalf("failure %d: rest %v, want %v", i+1, got, want)
 		}
 	}
 
-	if keepsFailing(m, preempted, userActive, at(1001)) {
+	if keepsFailing(m, "j", preempted, userActive, at(1001)) {
 		t.Fatal("a preemption counted as a failure")
 	}
 
@@ -81,7 +82,7 @@ func TestANodeThatKeepsFailingWithOneCodeRests(t *testing.T) {
 		t.Fatal("the failure backoff does not end at its time")
 	}
 
-	if keepsFailing(m, succeeded, "", at(1300)) || keepsFailing(m, failed, "http_404", at(1301)) {
+	if keepsFailing(m, "j", succeeded, "", at(1300)) || keepsFailing(m, "k", failed, "http_404", at(1301)) {
 		t.Fatal("a success did not reset the count")
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -208,12 +209,13 @@ func TestARemoteThatKeepsFailingWithOneCodeRestsLonger(t *testing.T) {
 
 	for i, want := range []time.Duration{minGap, minGap, 5 * time.Minute, 10 * time.Minute} {
 		coordinator.lease = testLease("public")
+		coordinator.lease.JobID = strconv.Itoa(i)
 		if rest, err := loop.step(t.Context()); rest != want || err != nil {
 			t.Fatalf("step %d: rest %v err %v, want %v", i, rest, err, want)
 		}
 	}
 
-	if rest := loop.restAfter(failed, nodeError); rest != minGap {
+	if rest := loop.restAfter("j", failed, nodeError); rest != minGap {
 		t.Errorf("an input that cannot be sent rested the loop %v", rest)
 	}
 

@@ -164,14 +164,14 @@ func (l *Loop) runLeased(ctx context.Context, cfg *config.Config, lease *contrac
 
 	l.Link.Complete(ctx, lease.AttemptID, lease.Generation, report)
 
-	return l.mustRest(report)
+	return l.mustRest(lease.JobID, report)
 }
 
 // mustRest counts the attempt's end towards the slot's breaker and reports
 // whether the slot must rest. The coordinator rests the runner for a wall,
 // a failed sign-in or an unknown model, and an input code is the job's own
 // fault, so none of them says that this slot is broken.
-func (l *Loop) mustRest(report *link.Completion) bool {
+func (l *Loop) mustRest(job string, report *link.Completion) bool {
 	code := ""
 	if report.ErrorCode != nil {
 		code = *report.ErrorCode
@@ -186,7 +186,7 @@ func (l *Loop) mustRest(report *link.Completion) bool {
 		return false
 	}
 
-	pause := l.failures.Record(code)
+	pause := l.failures.Record(job, code)
 	l.restUntil = l.Now().Add(pause)
 
 	return pause > 0

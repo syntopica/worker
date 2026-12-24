@@ -39,7 +39,7 @@ func (n *Node) runLeased(
 	if refusal != "" {
 		run.complete(ctx, failed, refusal, nil, 0)
 
-		return keepsFailing(n.remembered(), failed, refusal, n.Now())
+		return keepsFailing(n.remembered(), lease.JobID, failed, refusal, n.Now())
 	}
 
 	run.pin = &pin
@@ -62,7 +62,7 @@ func (n *Node) runLeased(
 	}
 
 	now := n.Now()
-	tripped := keepsFailing(n.remembered(), how, why, now)
+	tripped := keepsFailing(n.remembered(), lease.JobID, how, why, now)
 
 	return settleAttempt(n.remembered(), lease.Model, wasResident, how, why, now) || tripped
 }
