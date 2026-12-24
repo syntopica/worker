@@ -111,15 +111,14 @@ func (l *Loop) step(ctx context.Context, cfg *config.Config) (resting bool, err 
 		return true, nil
 	}
 
-	l.runLeased(ctx, cfg, lease)
-
-	return false, nil
+	return l.runLeased(ctx, cfg, lease), nil
 }
 
 // runLeased runs one leased task under its profile and completes it, fenced
 // by its attempt. A running task is never preempted: it costs quota, and its
 // lease is heartbeated to the end; a stopped loop hands it back.
-func (l *Loop) runLeased(ctx context.Context, cfg *config.Config, lease *contract.Lease) {
+// It reports whether the provider refused the call for its rate.
+func (l *Loop) runLeased(ctx context.Context, cfg *config.Config, lease *contract.Lease) (limited bool) {
 	run := &attempt{
 		loop:     l,
 		lease:    lease,
@@ -145,7 +144,7 @@ func (l *Loop) runLeased(ctx context.Context, cfg *config.Config, lease *contrac
 	if report == nil {
 		l.logf("worker: task fenced job=%s\n", lease.JobID)
 
-		return
+		return false
 	}
 
 	if report.Outcome != string(succeeded) {
@@ -154,6 +153,8 @@ func (l *Loop) runLeased(ctx context.Context, cfg *config.Config, lease *contrac
 	}
 
 	l.Link.Complete(ctx, lease.AttemptID, lease.Generation, report)
+
+	return report.ErrorCode != nil && *report.ErrorCode == string(rateLimited)
 }
 
 // logf writes one log line; a failed write is not worth stopping for.

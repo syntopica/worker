@@ -7,8 +7,11 @@ import (
 	"github.com/syntopica/worker/internal/store"
 )
 
-// requeueAfterWall rests the runner model that hit a quota wall, or that its
-// runner no longer serves, and requeues the job uncharged for its fallback.
+// rateLimitRest is how long a rate-limited runner model rests, in seconds.
+const rateLimitRest = 300
+
+// requeueAfterWall rests the runner model that hit a quota wall or a rate
+// limit, or that its runner no longer serves, and requeues the job uncharged for its fallback.
 func requeueAfterWall(
 	ctx context.Context, tx store.Conn, cfg *config.Config, job *jobRow, report *CompletionReport, now float64,
 ) error {
@@ -25,11 +28,7 @@ func requeueAfterWall(
 	if job.Kind == kindInference {
 		runner, model = text(report.Executor[keyProvider]), text(report.Executor[keyModel])
 	}
-	seconds := hourSeconds
-	if cooldown, ok := cfg.RunnerCooldown[runner]; ok {
-		seconds = cooldown.Seconds()
-	}
-	until := now + max(seconds, trustedWallReset(report.Usage[keyWallReset]))
+	until := now + max(runnerRest(cfg, runner, report.ErrorCode), trustedWallReset(report.Usage[keyWallReset]))
 	if runner != "" {
 		if err := run(ctx, tx, "rest_runner", params{keyRunner: config.CooldownKey(runner, model), "until": until}); err != nil {
 			return err
@@ -40,4 +39,17 @@ func requeueAfterWall(
 		due = now
 	}
 	return requeueJob(ctx, tx, job.ID, report.ErrorCode, now, due)
+}
+
+// runnerRest is how long a runner model rests for an error code, in seconds.
+func runnerRest(cfg *config.Config, runner, code string) float64 {
+	cooldown, set := cfg.RunnerCooldown[runner]
+	switch {
+	case code == codeRateLimited:
+		return rateLimitRest
+	case set:
+		return cooldown.Seconds()
+	default:
+		return hourSeconds
+	}
 }

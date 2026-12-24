@@ -1482,3 +1482,15 @@ its next fallback. With no fallback the job waits and the model is tried again
 once per cooldown, so correcting the profile releases it. An `unknown_model`
 from a local or remote endpoint still charges the attempt. The node logs the
 code with the runner and model names, as for `runner_failed`.
+
+### Amendment 2026-12-24 - a runner's rate limit rests its model for five minutes
+
+A runner that ended `rate_limited` was requeued uncharged and due at once, and
+the task loop asked for work again without resting, so the same job was leased
+to the same runner in a tight loop while the provider was refusing it. The
+coordinator now settles a runner's `rate_limited` as it settles `quota_wall`,
+with a fixed rest of five minutes in place of the runner's cooldown: the
+`runner:model` key rests, the attempt is not charged, and the job goes to its
+next fallback or waits. The slot that met the limit rests before its next lease,
+and an on-demand drain stops on it. `rate_limited` from OpenRouter is unchanged:
+the job is due at once and the remote loop rests.

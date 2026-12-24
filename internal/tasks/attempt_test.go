@@ -309,3 +309,24 @@ func TestOnDemandDrainsItsProfileThenFlushes(t *testing.T) {
 		t.Errorf("request %+v", request)
 	}
 }
+
+func TestARateLimitRestsTheSlotAndEndsTheOnDemandDrain(t *testing.T) {
+	t.Parallel()
+
+	const limited = `echo '{"type": "turn.failed", "error": {"message": "429 Too Many Requests"}}'; exit 1`
+
+	coordinator := &fakeLink{leases: []*contract.Lease{testLease(testProfile), testLease(testProfile), testLease(testProfile)}}
+	loop, _ := testLoop(coordinator, testConfig(fake(t, "codex", limited)))
+
+	if resting, err := loop.step(t.Context(), loop.Config()); !resting || err != nil {
+		t.Errorf("resting %v, err %v; want a rest", resting, err)
+	}
+
+	if ran := (&OnDemand{Loop: loop, Profile: testProfile}).Run(t.Context()); ran != 1 || coordinator.flushed != 1 {
+		t.Errorf("ran %d, flushed %d; want the drain to stop after one", ran, coordinator.flushed)
+	}
+
+	if got := coordinator.ended(); got != strings.Repeat(" failed/rate_limited", 2)[1:] {
+		t.Errorf("ended %q", got)
+	}
+}

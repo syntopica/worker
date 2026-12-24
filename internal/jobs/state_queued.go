@@ -29,6 +29,7 @@ const (
 	codeExecutorError   = "executor_error"
 	codeSchemaViolation = "schema_violation"
 	codeQuotaWall       = "quota_wall"
+	codeRateLimited     = "rate_limited"
 	codeUnknownModel    = "unknown_model"
 	codeNotFound        = "not_found"
 	codeBadInput        = "bad_input"
