@@ -1821,7 +1821,7 @@ local model (`context_too_small`). For six hours after one, that executor kind (
 OpenRouter or runners) leaves the unpinned inference job to a kind of its
 queue's ladder that has not failed it this way and can take it now on some
 configured node: not excluded by the job, allowed for its class, no runner
-cooldown, no OpenRouter cap reached. A runner that is only busy still counts.
+cooldown, no OpenRouter cap reached, and an OpenRouter key on the node. A runner that is only busy still counts.
 When none is left, every kind may try again, so a job with one possible executor
 keeps retrying there.
 

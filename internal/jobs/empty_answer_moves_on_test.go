@@ -21,6 +21,9 @@ func laddered(t *testing.T, executors ...string) jobTestStore {
 	t.Helper()
 	data := jobTestStore{openJobs(t), jobConfig()}
 	data.cfg.Privacy["mail"] = executors
+	node := data.cfg.Nodes["local"]
+	node.OpenRouterKeyFile = "key"
+	data.cfg.Nodes["local"] = node
 	data.cfg.Profiles = map[string]config.TaskProfile{"auto": {Name: "auto", Runner: "auto-cli", Privacy: []string{"mail"}}}
 	queue := data.cfg.Queues["work"]
 	queue.LocalAfter = 3600e9
@@ -128,6 +131,11 @@ func TestASpentExecutorDoesNotWaitForOneThatCannotTakeTheJob(t *testing.T) {
 			queue, none := data.cfg.Queues["work"], 0
 			queue.Runner, queue.OpenRouter.DailyCap = nil, &none
 			data.cfg.Queues["work"] = queue
+		},
+		"no node has an OpenRouter key": func(_ *testing.T, data jobTestStore) {
+			queue, node := data.cfg.Queues["work"], data.cfg.Nodes["local"]
+			queue.Runner, queue.LocalAfter, node.OpenRouterKeyFile = nil, 0, ""
+			data.cfg.Queues["work"], data.cfg.Nodes["local"] = queue, node
 		},
 		"runner resting": func(t *testing.T, data jobTestStore) {
 			t.Helper()

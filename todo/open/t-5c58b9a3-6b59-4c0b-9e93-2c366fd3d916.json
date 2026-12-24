@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-5c58b9a3-6b59-4c0b-9e93-2c366fd3d916",
+  "title": "Test that the OpenRouter loop calls the node's coordinator_url",
+  "state": "pending",
+  "category": "quality-gate",
+  "type": "chore",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud",
+  "notes": [
+    "internal/cli/executor_remote.go could use the listen address and no test would notice. The loop asks OpenRouter for headroom first and OpenRouterAPI is a constant, so the test needs a way to give the loop another API address."
+  ],
+  "done_when": [
+    "A test fails when the loop uses the listen address, without a request to OpenRouter"
+  ]
+}
