@@ -48,6 +48,10 @@ func TestCredentialsMasksEveryShapeOfAnEnvironmentFileOrARequest(t *testing.T) {
 		{"a " + dashes + "BEGIN PRIVATE KEY" + dashes + "\nabc\ndef", "a [REDACTED]"},
 		{"Authorization: Basic " + "dXNlcjpwdw==" + " end", "Authorization: Basic [REDACTED] end"},
 		{"-H 'Cookie: sid=" + value + "; b=c' -v", "-H 'Cookie: [REDACTED]' -v"},
+		{`Cookie: pref="a b"; sid=` + value + "\nnext", "Cookie: [REDACTED]\nnext"},
+		{`Cookie: a=1; pref="a b"; sid=` + value, "Cookie: [REDACTED]"},
+		{`{"Cookie": "a=\"b\"; sid=` + value + `", "x": "y=z"}`, `{"Cookie": "[REDACTED]", "x": "y=z"}`},
+		{"Cookie: a=it's; sid=" + value, "Cookie: [REDACTED]"},
 		{"Set-Cookie: sid=" + value + "; Path=/\nnext", "Set-Cookie: [REDACTED]\nnext"},
 		{"max_tokens: 4096, a basic responsibility, cookie: chocolate", "max_tokens: 4096, a basic responsibility, cookie: chocolate"},
 	}
@@ -64,7 +68,7 @@ func TestCredentialsMasksEveryVendorsToken(t *testing.T) {
 
 	long := strings.Repeat("a1", 24)
 	for _, token := range []string{
-		"sk_" + "test_" + long, "sk_" + "live_" + long, "rk_" + "live_" + long, "xapp" + "-" + long, "ya29" + "." + long,
+		"sk_" + "test_" + long, "sk_" + "live_" + long, "rk_" + "live_" + long, "xapp" + "-" + long, "ya29" + "." + long, "ya29" + ".c." + long,
 		"npm" + "_" + long, "hf" + "_" + long, "pypi" + "-" + long, "shpat" + "_" + long, "SG" + "." + long + "." + long,
 		"AK" + "IA" + strings.Repeat("A", 16), "AS" + "IA" + strings.Repeat("A", 16),
 	} {

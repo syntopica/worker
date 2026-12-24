@@ -29,15 +29,18 @@ var (
 	vendorKey = regexp.MustCompile(wordStart + `(?P<secret>sk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}` +
 		`|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|(?:xox[abprs]|xapp)-[A-Za-z0-9-]{10,}` +
 		`|A[KS]IA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|[rs]k_(?:live|test)_[0-9A-Za-z]{16,}` +
-		`|ya29\.[A-Za-z0-9_-]{20,}|(?:npm|hf)_[A-Za-z0-9]{20,}|pypi-[A-Za-z0-9_-]{40,}` +
+		`|ya29\.[A-Za-z0-9._-]{20,}|(?:npm|hf)_[A-Za-z0-9]{20,}|pypi-[A-Za-z0-9_-]{40,}` +
 		`|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|shp(?:at|ca|pa|ss)_[0-9A-Za-z]{20,}` +
 		`|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})`)
 	bearer = regexp.MustCompile(`(?i)` + wordStart + `Bearer` + space + `+(?P<secret>[A-Za-zİı0-9._~+/=-]{16,})`)
 	// "Basic" and "Cookie" are ordinary words, so each needs its header around it.
 	basic = regexp.MustCompile(`(?i)` + wordStart + `Authorization["']?` + space + `*[:=]` + space + `*["']?Basic` + space +
 		`+(?P<secret>[A-Za-z0-9+/=_-]{4,})`)
+	// A quoted cookie value, an escaped quote and an apostrophe inside a value do
+	// not end the list; the quote around the whole header does.
 	cookie = regexp.MustCompile(`(?i)` + wordStart + `Cookie["']?` + space + `*:` + space +
-		`*["']?(?P<secret>[^` + spaceRunes + `"'<>=;]+=[^\r\n"'<>]+)`)
+		`*["']?(?P<secret>[^` + spaceRunes + `"'=;]+(?:="[^"\r\n]*"|=)` +
+		`(?:="[^"\r\n]*"|\\"|'[^` + spaceRunes + `"',;)}\]]|[^\r\n"'])*)`)
 	urlPassword = regexp.MustCompile(`://[^` + spaceRunes + `/:@]+:(?P<secret>[^` + spaceRunes + `/@]+)@`)
 	// The label may end a longer name, as in DB_PASSWORD.
 	labelled = regexp.MustCompile(`(?i)` + wordStart + `(?:[` + wordRunes + `]*_)?` +
