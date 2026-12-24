@@ -23,11 +23,15 @@ type Handler struct {
 	current     func() *config.Config
 	routes      []route
 	diagnostics io.Writer
+	stopping    <-chan struct{}
 }
 
 // NewHandler creates a handler that takes one live configuration snapshot per request.
-func NewHandler(s *store.Store, dir string, current func() *config.Config, diagnostics io.Writer) *Handler {
-	return &Handler{store: s, dir: dir, current: current, routes: routes(), diagnostics: diagnostics}
+// Closing stopping ends the long polls, which would otherwise outlast a shutdown.
+func NewHandler(
+	s *store.Store, dir string, current func() *config.Config, diagnostics io.Writer, stopping <-chan struct{},
+) *Handler {
+	return &Handler{store: s, dir: dir, current: current, routes: routes(), diagnostics: diagnostics, stopping: stopping}
 }
 
 // ServeHTTP authenticates the request and returns only allowlisted error codes.
@@ -82,5 +86,6 @@ func (h *Handler) dispatch(ctx context.Context, w http.ResponseWriter, r *http.R
 	return match.handle(ctx, &request{
 		store: h.store, principal: principal, cfg: cfg, id: id,
 		raw: raw, query: parseQuery(r.URL.RawQuery), reveal: r.Header.Get("X-Worker-Reveal"), now: epochSeconds(),
+		stopping: h.stopping,
 	})
 }

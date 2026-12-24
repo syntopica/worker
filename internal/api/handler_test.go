@@ -57,7 +57,7 @@ func openAPI(t *testing.T) fixture {
 		Privacy: map[string][]string{"mail": {"ollama"}},
 		Trust:   map[string][]string{"mail": {"owner"}},
 	}
-	return fixture{handler: api.NewHandler(s, dir, func() *config.Config { return cfg }, t.Output()), tokens: tokens, cfg: cfg}
+	return fixture{handler: api.NewHandler(s, dir, func() *config.Config { return cfg }, t.Output(), nil), tokens: tokens, cfg: cfg}
 }
 
 func (f fixture) request(t *testing.T, method, path, user, body string, status int) *httptest.ResponseRecorder {
@@ -98,7 +98,7 @@ func TestInternalRefusalDoesNotExposePanicContent(t *testing.T) {
 	var log bytes.Buffer
 	handler := api.NewHandler(nil, t.TempDir(), func() *config.Config {
 		panic("fixture content must stay private")
-	}, &log)
+	}, &log, nil)
 	reply := httptest.NewRecorder()
 	handler.ServeHTTP(reply, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/v1/status", nil))
 	if reply.Code != http.StatusInternalServerError || reply.Body.String() != `{"error": "internal"}` {

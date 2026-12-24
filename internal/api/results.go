@@ -51,6 +51,9 @@ func pollResults(ctx context.Context, r *request, queue string, after int64, lim
 		}
 		timer := time.NewTimer(min(left, pollInterval))
 		select {
+		case <-r.stopping:
+			timer.Stop()
+			return rows, nil
 		case <-ctx.Done():
 			timer.Stop()
 			return nil, fmt.Errorf("poll results: %w", ctx.Err())

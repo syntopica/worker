@@ -1,11 +1,14 @@
 package cli_test
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync/atomic"
 	"testing"
+
+	"github.com/syntopica/worker/internal/cli"
 )
 
 func TestRunReturnsTheJobOutcome(t *testing.T) {
@@ -45,6 +48,25 @@ func TestRunReturnsTheJobOutcome(t *testing.T) {
 				t.Errorf("unexpected ACK count %d", got)
 			}
 		})
+	}
+}
+
+type closedPipe struct{}
+
+func (closedPipe) Write([]byte) (int, error) { return 0, io.ErrClosedPipe }
+
+func TestAResultThatCannotBePrintedStaysUnacknowledged(t *testing.T) {
+	const answer = `{"state":"succeeded","result":{"result_id":"answer","output":{"json":null,"text":"kept"},"executor":{"provider":"codex","model":"example"}}}`
+	var acks atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		serveRunOutcome(t, w, r, answer, "", &acks)
+	}))
+	defer server.Close()
+	newInstance(t, server.Listener.Addr().String())
+
+	args := []string{"run", "-", "--producer", "producer", "--wait", "0"}
+	if code := cli.Run(t.Context(), args, strings.NewReader(`{"kind":"task"}`), closedPipe{}, io.Discard); code != 1 || acks.Load() != 0 {
+		t.Fatalf("run = %d with %d acknowledgements; want 1 and none", code, acks.Load())
 	}
 }
 

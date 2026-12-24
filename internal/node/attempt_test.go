@@ -84,6 +84,24 @@ func TestAttemptOutcomes(t *testing.T) {
 	}
 }
 
+func TestAModelThatKeepsGeneratingIsStoppedAtTheLimit(t *testing.T) {
+	t.Parallel()
+
+	fake := ollamatest.New(t)
+	fake.GenerationDelay = time.Minute
+
+	h, ctx := newHarness(t, fake.URL, 2, idleState)
+	h.node.remembered().normalSince = new(time.Unix(-1000, 0))
+	h.link.leases = append(h.link.leases, testLease(runWhenIdle))
+	_ = h.node.Run(ctx)
+
+	equal(t, h.link.ended(), []string{"failed/timeout"})
+
+	if got := h.link.completed[0].WallS; got < callLimit.Seconds() || got > callLimit.Seconds()+1000 {
+		t.Fatalf("stopped after %v s; want about %v", got, callLimit.Seconds())
+	}
+}
+
 func TestAPreemptionDrainsLogsAndBacksOff(t *testing.T) {
 	t.Parallel()
 

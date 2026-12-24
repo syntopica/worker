@@ -13,5 +13,8 @@ func cancelOwnedJob(ctx context.Context, tx store.Conn, job *jobRow, now float64
 	if err := run(ctx, tx, "cancel_job", params{keyID: job.ID, keyNow: now}); err != nil {
 		return "", err
 	}
+	if err := run(ctx, tx, "ack_open_splits", params{keyID: job.ID, keyNow: now}); err != nil {
+		return "", err
+	}
 	return stateCancelled, deleteSensitivePayloads(ctx, tx, job)
 }

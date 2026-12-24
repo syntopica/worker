@@ -15,4 +15,5 @@ type request struct {
 	query     query
 	reveal    string
 	now       float64
+	stopping  <-chan struct{}
 }

@@ -46,12 +46,14 @@ func (c *command) collect(ctx context.Context, cl *client.Client, id string, res
 		return 0, false, nil
 	}
 	split := result.Control != nil && *result.Control == "split_requested"
+	if !split {
+		// An acknowledged result cannot be read again, so it is shown first.
+		if code, err = c.printResult(id, result); err != nil {
+			return code, true, err
+		}
+	}
 	if ackErr := cl.Ack(ctx, id, contract.Ack{ResultID: result.ResultID, Decline: split}); ackErr != nil {
 		return failedExit, true, ackErr
 	}
-	if split {
-		return 0, false, nil
-	}
-	code, err = c.printResult(id, result)
-	return code, true, err
+	return code, !split, nil
 }

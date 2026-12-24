@@ -12,6 +12,7 @@ const (
 )
 
 // ran reports whether the attempt ran on the model, and so loaded it.
-func (o outcome) ran() bool {
-	return o == succeeded || o == preempted || o == fenced || o == drainFailed
+// Of the failures only a timeout proves it.
+func (o outcome) ran(why reason) bool {
+	return o == succeeded || o == preempted || o == fenced || o == drainFailed || why == timedOut
 }

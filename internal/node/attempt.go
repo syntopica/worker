@@ -104,23 +104,13 @@ func (a *attempt) watch(ctx context.Context, call *ollama.Call) (how outcome, wh
 	if ctx.Err() != nil {
 		return a.stop(ctx, call)
 	}
-	if state.Pressure.Pressed() {
-		a.pressed++
-	} else {
-		a.pressed = 0
-	}
 
-	runWhen := a.lease.RunWhen
-	if a.policy.LocalIdleOnly {
-		runWhen = runWhenIdle
-	}
-
-	why = sustainedReleaseReason(state, runWhen, a.pressed)
-	if why == "" || call.Done() {
+	how, why = a.verdict(state)
+	if how == "" || call.Done() {
 		return "", ""
 	}
 
-	return a.release(ctx, call, state, why)
+	return a.release(ctx, call, state, how, why)
 }
 
 func (a *attempt) sample(ctx context.Context) host.State {
@@ -130,8 +120,10 @@ func (a *attempt) sample(ctx context.Context) host.State {
 	return a.node.Sample(ctx)
 }
 
-// release cancels the call, drains the backend and reports the preemption.
-func (a *attempt) release(ctx context.Context, call *ollama.Call, state host.State, why reason) (outcome, reason) {
+// release cancels the call, drains the backend and reports why it ended.
+func (a *attempt) release(
+	ctx context.Context, call *ollama.Call, state host.State, how outcome, why reason,
+) (outcome, reason) {
 	phase := call.Phase()
 	call.Cancel()
 
@@ -157,9 +149,9 @@ func (a *attempt) release(ctx context.Context, call *ollama.Call, state host.Sta
 	now := a.node.Now()
 	a.node.logf("worker: drain %s in %.1fs phase=%s reason=%s at=%s%s\n",
 		result, now.Sub(cancelled).Seconds(), phase, why, now.UTC().Format(stampLayout), load)
-	a.complete(ctx, preempted, why, nil, a.wall())
+	a.complete(ctx, how, why, nil, a.wall())
 
-	return a.drained(quiet, preempted), why
+	return a.drained(quiet, how), why
 }
 
 func (a *attempt) stop(ctx context.Context, call *ollama.Call) (outcome, reason) {

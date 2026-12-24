@@ -53,13 +53,15 @@ func Listen(ctx context.Context, configPath, stateDir string, diagnostics io.Wri
 	if err != nil {
 		return nil, errors.Join(err, listener.Close())
 	}
+	stopping := make(chan struct{})
 	httpServer := &http.Server{
-		Handler:           api.NewHandler(s, stateDir, source.Current, output),
+		Handler:           api.NewHandler(s, stateDir, source.Current, output, stopping),
 		ReadHeaderTimeout: socketTimeout,
 		ReadTimeout:       socketTimeout,
 		IdleTimeout:       socketTimeout,
 		ErrorLog:          log.New(io.Discard, "", 0),
 	}
+	httpServer.RegisterOnShutdown(func() { close(stopping) })
 	return &Server{listener: listener, http: httpServer, store: s, source: source, log: output}, nil
 }
 

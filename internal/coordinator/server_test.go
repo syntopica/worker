@@ -113,6 +113,29 @@ func (f *testServer) start(t *testing.T) {
 	t.Cleanup(f.stop)
 }
 
+func TestAStopEndsALongPoll(t *testing.T) {
+	t.Parallel()
+	f := startServer(t)
+	producer := client.New(f.url, f.producer, nil)
+	polled := make(chan error, 1)
+	go func() {
+		rows, err := producer.Results(t.Context(), client.ResultsQuery{Queue: "work", Wait: 30 * time.Second})
+		if len(rows) != 0 {
+			err = errors.Join(err, errors.New("unexpected results"))
+		}
+		polled <- err
+	}()
+	time.Sleep(300 * time.Millisecond) // Long enough for the poll to be waiting.
+	started := time.Now()
+	f.stop()
+	if took := time.Since(started); took > 3*time.Second {
+		t.Fatalf("the stop took %v", took)
+	}
+	if err := <-polled; err != nil {
+		t.Fatalf("the poll ended with %v; want an empty answer", err)
+	}
+}
+
 func TestAnAttemptOutlivesALongCoordinatorOutage(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()

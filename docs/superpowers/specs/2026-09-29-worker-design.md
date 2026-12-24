@@ -1701,3 +1701,15 @@ The limit of 200 jobs applied to each queue, so 200 jobs that no node could take
 hid every job behind them. It now applies to each group of jobs in a queue that
 have the same kind, model, privacy class, pin, excluded providers, parking and
 last error: what decides whether a node may take them, apart from their age.
+
+### Amendment 2026-12-24 - calls, polls and split requests that could stay open
+
+- A local model call may take two hours in all, besides the 30 minutes of
+  silence. A model stuck in a loop is never silent. The node then drains the
+  server and reports `failed` with `timeout`, which charges the attempt.
+- Stopping the coordinator ends its long polls with an empty answer instead of
+  waiting for the grace period and cutting every connection.
+- Cancelling a job acknowledges its open split request, so the producer is no
+  longer asked to split work it has withdrawn.
+- `worker run` acknowledges a result after printing it. When it cannot be
+  printed, it stays available to the producer.

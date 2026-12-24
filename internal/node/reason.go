@@ -16,6 +16,7 @@ const (
 	transportBackoff    reason = "transport_backoff"
 	failureBackoff      reason = "failure_backoff"
 	transportError      reason = "transport_error"
+	timedOut            reason = "timeout"
 	nodeShutdown        reason = "node_shutdown"
 	nodeError           reason = "node_error"
 	privacyRefused      reason = "privacy_refused"
