@@ -77,15 +77,11 @@ func pickLease(
 		if !found {
 			break
 		}
-		input, err := loadJobInput(ctx, tx, c.JobID)
-		if err != nil {
+		raw, err := leaseInput(ctx, tx, req.request.Kind, &c)
+		if err != nil && !unreadablePayload(err) {
 			return nil, err
 		}
-		if input != nil {
-			raw, err := leaseInput(req.request.Kind, c.Kind, input)
-			if err != nil {
-				return nil, err
-			}
+		if raw != nil {
 			return mintLease(ctx, tx, cfg, req, &c, raw)
 		}
 		if err := failPayloadLost(ctx, tx, c.JobID, req.now); err != nil {
@@ -96,13 +92,16 @@ func pickLease(
 	return empty, nil
 }
 
-func leaseInput(requestKind, jobKind string, input map[string]any) (json.RawMessage, error) {
-	if requestKind == kindTask && jobKind == kindInference {
-		task, err := inferenceTaskInput(input)
-		if err != nil {
+// leaseInput is the input as the executor receives it, or nil when it is lost.
+func leaseInput(ctx context.Context, tx store.Conn, requestKind string, c *policy.Candidate) (json.RawMessage, error) {
+	input, err := loadJobInput(ctx, tx, c.JobID)
+	if err != nil || input == nil {
+		return nil, err
+	}
+	if requestKind == kindTask && c.Kind == kindInference {
+		if input, err = inferenceTaskInput(input); err != nil {
 			return nil, err
 		}
-		input = task
 	}
 	raw, err := json.Marshal(input)
 	if err != nil {

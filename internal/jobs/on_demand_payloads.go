@@ -16,7 +16,7 @@ func onDemandPayloads(
 	for index := range candidates {
 		candidate := &candidates[index]
 		if candidate.Kind == kindTask {
-			input, err := loadJobInput(ctx, tx, candidate.JobID)
+			input, err := loadReadableInput(ctx, tx, candidate.JobID)
 			if err != nil {
 				return nil, err
 			}

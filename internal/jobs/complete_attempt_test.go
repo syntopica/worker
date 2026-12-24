@@ -111,3 +111,17 @@ func TestCompletionOnlyStoresExecutorMetadata(t *testing.T) {
 		t.Fatalf("executor = %q; want the fenced node and known provider", executor)
 	}
 }
+
+func TestAnUnreadableInputSettlesTheCompletion(t *testing.T) {
+	t.Parallel()
+	data := jobTestStore{openJobs(t), jobConfig()}
+	id := submit(t, data.store, data.cfg, document)
+	lease := leaseAt(t, localLeaseRequest(), data, 1)
+	corrupt(t, data, "UPDATE p.inputs SET body = '{'")
+	report := &jobs.CompletionReport{Outcome: "succeeded", Output: map[string]any{"text": "answer"}}
+	state, err := jobs.CompleteAttempt(t.Context(), data.store, data.cfg, lease.AttemptID, lease.Generation, "local", report, 2)
+	if err != nil || state != "failed" {
+		t.Fatalf("CompleteAttempt() = %q, %v; want failed", state, err)
+	}
+	requireState(t, data, id, "failed")
+}

@@ -10,7 +10,7 @@ import (
 func acceptOutput(
 	ctx context.Context, tx store.Conn, cfg *config.Config, job *jobRow, report *CompletionReport, now float64,
 ) (string, error) {
-	input, err := loadJobInput(ctx, tx, job.ID)
+	input, err := loadReadableInput(ctx, tx, job.ID)
 	if err != nil {
 		return "", err
 	}

@@ -1777,3 +1777,9 @@ A queued task runs only under a profile that accepts its privacy class as
 configured when it is leased. After the owner narrows a profile's `privacy`,
 tasks already queued under it wait for a fallback that still accepts their
 class, or expire.
+
+### Amendment 2026-12-24 - an unreadable input ends its own job only
+
+A stored input that cannot be read is treated like a lost one wherever a job is
+leased or completed: that job fails with `payload_lost`. Before, every lease
+request that reached it was refused with an error.

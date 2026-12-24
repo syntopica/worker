@@ -254,3 +254,30 @@ func TestOpenRouterDailyCapReleasesTheLocalRung(t *testing.T) {
 	headroom, err := jobs.OpenRouterHeadroom(ctx, data.store, data.cfg, 4)
 	assertReport(t, headroom, err, `"capped":["work"]`)
 }
+
+func TestAnUnreadablePayloadDoesNotBlockTheLeases(t *testing.T) {
+	t.Parallel()
+	for name, body := range map[string]string{"not JSON": "{", "no input": "{}"} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			data := jobTestStore{openJobs(t), jobConfig()}
+			broken := submit(t, data.store, data.cfg, document)
+			next := submit(t, data.store, data.cfg, strings.Replace(document, `"x"`, `"next"`, 1))
+			if _, err := data.store.ExecContext(t.Context(), "UPDATE p.inputs SET body = ? WHERE job_id = ?", body, broken); err != nil {
+				t.Fatal(err)
+			}
+			if lease := leaseAt(t, localLeaseRequest(), data, 1); lease.JobID != next {
+				t.Fatalf("LeaseJob().JobID = %q; want %q", lease.JobID, next)
+			}
+			requireState(t, data, broken, "failed")
+		})
+	}
+}
+
+func requireState(t *testing.T, data jobTestStore, id, want string) {
+	t.Helper()
+	var state string
+	if err := data.store.QueryRowContext(t.Context(), "SELECT state FROM jobs WHERE id = ?", id).Scan(&state); err != nil || state != want {
+		t.Fatalf("job state = %q, %v; want %q", state, err, want)
+	}
+}
