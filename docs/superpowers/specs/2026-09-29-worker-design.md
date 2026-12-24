@@ -1564,7 +1564,9 @@ that answered is never one.
 The credential patterns also match a label that ends a longer name
 (`DB_PASSWORD=`, `SECRET_KEY=`), a PGP private key block, a private key block cut
 before its end line (redacted to the end of the text), `Authorization: Basic`,
-`Cookie:` and `Set-Cookie:` values, and the token prefixes of more vendors.
+`Cookie:` and `Set-Cookie:` values, and the token prefixes of more vendors. A
+cookie that is a cleanly quoted JSON or Python value ends at its quote; any other
+cookie header is masked to the end of its line.
 
 ### Amendment 2026-12-24 - bounds on configuration, requests, leases and runner output
 
