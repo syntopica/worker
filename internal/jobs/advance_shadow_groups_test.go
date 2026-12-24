@@ -32,6 +32,56 @@ func TestAdvanceShadowGroupsRecordsTheBlindedVerdictOnce(t *testing.T) {
 	}
 }
 
+func TestAdvanceShadowGroupsSettlesAnUnreadableVerdict(t *testing.T) {
+	t.Parallel()
+	data := jobTestStore{openJobs(t), jobConfig()}
+	configureShadow(t, data)
+	finishAnswer(t, data, "model", 1)
+	finishAnswer(t, data, "comparison", 3)
+	assertAdvanced(t, data, 5, 1)
+	finishJudge(t, data)
+	corrupt(t, data, "UPDATE p.outputs SET body = '{' WHERE result_id IN"+
+		" (SELECT result_id FROM results JOIN jobs ON id = job_id WHERE pin = 'judge')")
+	assertAdvanced(t, data, 8, 1)
+	assertAdvanced(t, data, 9, 0)
+	assertJudgeState(t, data, "failed")
+}
+
+func TestAdvanceShadowGroupsCancelsAJudgeWithAnUnreadableAnswer(t *testing.T) {
+	t.Parallel()
+	data := jobTestStore{openJobs(t), jobConfig()}
+	configureShadow(t, data)
+	finishAnswer(t, data, "model", 1)
+	finishAnswer(t, data, "comparison", 3)
+	corrupt(t, data, "UPDATE p.outputs SET body = '{'")
+	assertAdvanced(t, data, 5, 1)
+	assertAdvanced(t, data, 6, 0)
+	assertJudgeState(t, data, "cancelled")
+}
+
+func corrupt(t *testing.T, data jobTestStore, statement string) {
+	t.Helper()
+	if _, err := data.store.ExecContext(t.Context(), statement); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func assertAdvanced(t *testing.T, data jobTestStore, now float64, want int) {
+	t.Helper()
+	if count, err := jobs.AdvanceShadowGroups(t.Context(), data.store, data.cfg, now); err != nil || count != want {
+		t.Fatalf("AdvanceShadowGroups(%v) = %d, %v; want %d", now, count, err, want)
+	}
+}
+
+func assertJudgeState(t *testing.T, data jobTestStore, want string) {
+	t.Helper()
+	var state string
+	err := data.store.QueryRowContext(t.Context(), "SELECT state FROM jobs WHERE pin = 'judge'").Scan(&state)
+	if err != nil || state != want {
+		t.Fatalf("judge state = %q, %v; want %q", state, err, want)
+	}
+}
+
 func configureShadow(t *testing.T, data jobTestStore) {
 	t.Helper()
 	queue := data.cfg.Queues["work"]

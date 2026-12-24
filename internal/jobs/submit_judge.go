@@ -31,20 +31,30 @@ func submitJudge(ctx context.Context, tx store.Conn, cfg *config.Config, group s
 	if len(rows) < minJudgeAnswers || shadow == nil {
 		return cancelJudgeMarker(ctx, tx, first, member, now)
 	}
-	input, err := loadJobInput(ctx, tx, text(rows[0][keyID]))
+	task, err := judgeTask(ctx, tx, group, rows)
 	if err != nil {
 		return err
 	}
-	if input == nil {
+	if task == nil {
 		return cancelJudgeMarker(ctx, tx, first, member, now)
-	}
-	task, err := judgeTaskInput(group, input, rows)
-	if err != nil {
-		return err
 	}
 	member.model, member.maxAttempts = shadow.Judge, judgeAttempts
 	_, err = insertShadowJob(ctx, tx, first, task, member, now)
 	return err
+}
+
+// judgeTask is the judge's input, or nil when a payload it needs is lost or
+// unreadable.
+func judgeTask(ctx context.Context, tx store.Conn, group string, rows []map[string]any) (map[string]any, error) {
+	input, err := loadJobInput(ctx, tx, text(rows[0][keyID]))
+	var task map[string]any
+	if err == nil && input != nil {
+		task, err = judgeTaskInput(group, input, rows)
+	}
+	if unreadablePayload(err) {
+		task, err = nil, nil
+	}
+	return task, err
 }
 
 func cancelJudgeMarker(ctx context.Context, tx store.Conn, job *jobRow, member *shadowMember, now float64) error {

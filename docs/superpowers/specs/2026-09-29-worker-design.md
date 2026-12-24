@@ -1579,3 +1579,14 @@ cookie header is masked to the end of its line.
   wait for the lock no longer shortens a lease. A heartbeat never moves it back.
 - A task executor reads at most the last 64 MiB of a runner's stdout, stderr and
   answer file.
+
+### Amendment 2026-12-24 - lost and unreadable payloads settle one job, not a sweep
+
+The two database files commit separately, so a crash can leave a `succeeded` job
+without its output. At start the coordinator turns such an unacknowledged job
+into `failed` with `payload_lost`, as it already does for a non-terminal job
+without its input. A judge whose stored verdict cannot be read settles the same
+way, and a comparison with an unreadable input or answer gets no judge.
+
+Each sweeper pass runs lease expiry, shadow groups, retention and file
+protection independently: a failing step is logged and does not stop the rest.

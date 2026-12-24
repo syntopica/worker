@@ -6,7 +6,9 @@ import (
 	"github.com/syntopica/worker/internal/store"
 )
 
-// ReconcileLostPayloads fails non-terminal jobs whose inputs are missing after restore.
+// ReconcileLostPayloads fails non-terminal jobs whose input is missing, and
+// succeeded jobs whose unacknowledged output is, after a restore or a crash
+// between the commits of the two database files.
 func ReconcileLostPayloads(ctx context.Context, s *store.Store, now float64) (int, error) {
 	count, err := write(ctx, s, func(tx store.Conn) (int, error) {
 		ids, err := queryStrings(ctx, tx, "lost_payloads", nil)

@@ -12,7 +12,11 @@ func recordJudgementsBatch(ctx context.Context, tx store.Conn, now float64, limi
 		return 0, err
 	}
 	for _, row := range rows {
-		if err := recordJudgements(ctx, tx, row, now); err != nil {
+		err := recordJudgements(ctx, tx, row, now)
+		if unreadablePayload(err) {
+			err = failPayloadLost(ctx, tx, text(row[keyID]), now)
+		}
+		if err != nil {
 			return 0, err
 		}
 	}
