@@ -96,6 +96,7 @@ func TestAPollTheCoordinatorDoesNotAnswerIsTriedAgain(t *testing.T) {
 		failures                 int32
 	}{
 		"dropped":         {"30", "kept\n", "", 0, 0, 3},
+		"cut short":       {"30", "kept\n", "", http.StatusOK, 0, 1},
 		"failed":          {"30", "kept\n", "", http.StatusBadGateway, 0, 1},
 		"redirected":      {"30", "", "coordinator unreachable", http.StatusTemporaryRedirect, 1, 1},
 		"refused":         {"30", "", "404", http.StatusNotFound, 1, 1},
@@ -108,12 +109,7 @@ func TestAPollTheCoordinatorDoesNotAnswerIsTriedAgain(t *testing.T) {
 					serveRunOutcome(t, w, r, answer, `{"result_id":"answer","decline":false}`, &acks)
 					return
 				}
-				if tc.status != 0 {
-					w.Header().Set("Location", "/v1/jobs/other")
-					w.WriteHeader(tc.status)
-					return
-				}
-				panic(http.ErrAbortHandler)
+				failPoll(w, tc.status)
 			}))
 			defer server.Close()
 			newInstance(t, server.Listener.Addr().String())
@@ -125,4 +121,18 @@ func TestAPollTheCoordinatorDoesNotAnswerIsTriedAgain(t *testing.T) {
 			}
 		})
 	}
+}
+
+// failPoll drops the connection, or answers with status: a redirect leads
+// elsewhere and a 200 stops short of the length it announced.
+func failPoll(w http.ResponseWriter, status int) {
+	switch status {
+	case 0:
+		panic(http.ErrAbortHandler)
+	case http.StatusOK:
+		w.Header().Set("Content-Length", "99")
+	default:
+		w.Header().Set("Location", "/v1/jobs/other")
+	}
+	w.WriteHeader(status)
 }

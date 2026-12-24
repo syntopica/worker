@@ -20,25 +20,28 @@ func DailyBackup(ctx context.Context, dir, dest string, day time.Time, keep int)
 	if err := os.MkdirAll(dest, privateDir); err != nil {
 		return fmt.Errorf("%w: %w", ErrBackupDestination, err)
 	}
-	err := Backup(ctx, dir, filepath.Join(dest, "worker-meta-"+day.Format(time.DateOnly)+".sqlite3"))
+	today := "worker-meta-" + day.Format(time.DateOnly) + ".sqlite3"
+	err := Backup(ctx, dir, filepath.Join(dest, today))
 	if err != nil && (!errors.Is(err, ErrBackupDestination) || !errors.Is(err, fs.ErrExist)) {
 		return err
 	}
-	return removeOldDays(dest, keep)
+	return removeOldDays(dest, today, keep)
 }
 
-func removeOldDays(dest string, keep int) error {
+// removeOldDays keeps today's file whatever its place, since a clock that was
+// once wrong can leave later dates.
+func removeOldDays(dest, today string, keep int) error {
 	entries, err := os.ReadDir(dest) // Sorted by name, and so by day.
 	if err != nil {
 		return fmt.Errorf("list daily backups: %w", err)
 	}
 	var days []string
 	for _, entry := range entries {
-		if entry.Type().IsRegular() && dailyName.MatchString(entry.Name()) {
+		if entry.Name() != today && entry.Type().IsRegular() && dailyName.MatchString(entry.Name()) {
 			days = append(days, entry.Name())
 		}
 	}
-	for _, name := range days[:max(0, len(days)-keep)] {
+	for _, name := range days[:max(0, len(days)-(keep-1))] {
 		if err := os.Remove(filepath.Join(dest, name)); err != nil {
 			return fmt.Errorf("remove an old daily backup: %w", err)
 		}

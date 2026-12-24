@@ -37,7 +37,41 @@ func TestDailyBackupKeepsABoundedNumberOfDays(t *testing.T) {
 		}
 	}
 
-	entries, err := os.ReadDir(dest)
+	want := []string{
+		"notes.sqlite3", "worker-meta-2020-01-01.sqlite3.old",
+		"worker-meta-2026-01-31.sqlite3", "worker-meta-2026-02-01.sqlite3",
+	}
+	if names := namesIn(t, dest); !slices.Equal(names, want) {
+		t.Errorf("kept %v, want %v", names, want)
+	}
+}
+
+func TestDailyBackupKeepsTheFileItWrote(t *testing.T) {
+	t.Parallel()
+
+	state, dest := t.TempDir(), t.TempDir()
+	if err := store.Migrate(t.Context(), state); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := os.WriteFile(filepath.Join(dest, "worker-meta-2030-01-01.sqlite3"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	day := time.Date(2026, 1, 30, 4, 0, 0, 0, time.UTC)
+	if err := store.DailyBackup(t.Context(), state, dest, day, 1); err != nil {
+		t.Fatal(err)
+	}
+
+	if names := namesIn(t, dest); !slices.Equal(names, []string{"worker-meta-2026-01-30.sqlite3"}) {
+		t.Errorf("kept %v, want the day's file", names)
+	}
+}
+
+func namesIn(t *testing.T, dir string) []string {
+	t.Helper()
+
+	entries, err := os.ReadDir(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,11 +81,5 @@ func TestDailyBackupKeepsABoundedNumberOfDays(t *testing.T) {
 		names = append(names, entry.Name())
 	}
 
-	want := []string{
-		"notes.sqlite3", "worker-meta-2020-01-01.sqlite3.old",
-		"worker-meta-2026-01-31.sqlite3", "worker-meta-2026-02-01.sqlite3",
-	}
-	if !slices.Equal(names, want) {
-		t.Errorf("kept %v, want %v", names, want)
-	}
+	return names
 }

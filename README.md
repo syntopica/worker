@@ -127,10 +127,10 @@ for agent in "${worker_agents[@]}"; do
 done
 ```
 
-The `backup` agent runs `worker backup --daily "$SYNTOPICA_DATA/worker/backups"` at
+The `backup` agent runs `worker backup --daily "$SYNTOPICA_DATA/worker/state/backups"` at
 04:17, or when the machine next wakes. It writes `worker-meta-<date>.sqlite3` and
-keeps the newest 14 (`--keep N` changes that); it holds no job content, but
-git-ignore the directory in the instance too. Copy it to another disk. To
+keeps the newest 14 (`--keep N` changes that). They hold no job content, and
+under `state` no runner can be given one. Copy them to another disk. To
 restore, stop `serve`, move `worker/state/meta.sqlite3` and its `-wal` and `-shm`
 files away, copy a backup to `meta.sqlite3` with mode 600 and start `serve`: a live
 job whose input is gone ends `payload_lost`.

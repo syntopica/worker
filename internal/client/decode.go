@@ -16,7 +16,7 @@ const unknown = "unknown"
 func decode(response *http.Response, out any) error {
 	raw, err := io.ReadAll(response.Body)
 	if err != nil {
-		return fmt.Errorf("read answer: %w", err)
+		return fmt.Errorf("%w: %w", ErrCutAnswer, err)
 	}
 
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {

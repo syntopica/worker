@@ -4,7 +4,7 @@
 <dict>
   <key>Label</key><string>com.syntopica.worker.backup</string>
   <key>ProgramArguments</key>
-  <array><string>@WORKER_GO_BIN@</string><string>backup</string><string>--daily</string><string>@SYNTOPICA_DATA@/worker/backups</string></array>
+  <array><string>@WORKER_GO_BIN@</string><string>backup</string><string>--daily</string><string>@SYNTOPICA_DATA@/worker/state/backups</string></array>
   <key>EnvironmentVariables</key>
   <dict><key>SYNTOPICA_DATA</key><string>@SYNTOPICA_DATA@</string></dict>
   <key>StartCalendarInterval</key>

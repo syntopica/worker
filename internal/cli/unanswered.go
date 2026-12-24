@@ -17,5 +17,5 @@ func unanswered(err error) bool {
 
 	_, transport := errors.AsType[*url.Error](err)
 
-	return transport && !errors.Is(err, errRedirect)
+	return errors.Is(err, client.ErrCutAnswer) || transport && !errors.Is(err, errRedirect)
 }
