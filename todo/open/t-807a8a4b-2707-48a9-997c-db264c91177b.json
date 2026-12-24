@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-807a8a4b-2707-48a9-997c-db264c91177b",
   "title": "Count in-flight and lost OpenRouter attempts against the daily caps",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-08",
   "created_by": "agent:claude",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Review 2026-12-08, finding 13 in docs/audits/review-2026-12-08.md. internal/jobs/sql/openrouter_spent_today.sql, insert_attempt.sql, internal/policy/capped_queues.go:18-22."
   ],

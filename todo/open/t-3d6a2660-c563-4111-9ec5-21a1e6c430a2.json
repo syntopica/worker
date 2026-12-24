@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-3d6a2660-c563-4111-9ec5-21a1e6c430a2",
   "title": "Guard the OpenRouter call at run time: free-model assert, cost tripwire, max_tokens, shared pacer",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "chore",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-08",
   "created_by": "agent:claude",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Review 2026-12-08, finding 14 and 15 in docs/audits/review-2026-12-08.md. internal/remote/request_body.go:47-51, internal/remote/attempt.go:39-47, internal/remote/open_router.go:136-140, internal/remote/loop.go:20. Precondition for docs/designs/paid-rung-budget-reservations.md."
   ],

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-5adf922f-e668-4473-a21d-cb16c46234ff",
   "title": "Cap uncharged requeues per job",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "chore",
   "priority": "low",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "A job requeued uncharged more than a configured number of times is charged an attempt"
+  ],
+  "closed": "2026-12-24",
+  "result": "Cap uncharged requeues per job",
+  "evidence": [
+    "8390c38: max_uncharged_requeues (default 100); past it a hand-back is charged with backoff; test covers rate_limited, node_shutdown and no_output; full gate passed"
   ]
 }
