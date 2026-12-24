@@ -54,7 +54,7 @@ func (e *executor) drainTasks(ctx context.Context, args executorArgs, count int,
 func (e *executor) taskSlot(current func() *config.Config) *tasks.Loop {
 	const beat = 20 * time.Second
 	return &tasks.Loop{
-		Name: e.name, Config: current, Link: e.link(baseURL(e.cfg)),
+		Name: e.name, Config: current, Link: e.link(),
 		Now: time.Now, Sleep: pause, Beat: beat, Log: e.diagnostics,
 	}
 }

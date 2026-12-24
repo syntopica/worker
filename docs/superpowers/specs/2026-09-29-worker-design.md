@@ -1763,3 +1763,10 @@ an excluded provider are skipped, no group opens when the judge's runner is
 excluded, and the copies and the judge store the exclusions, so neither a pin
 override nor a configuration change after the group opened can send the content
 to an excluded provider.
+
+### Amendment 2026-12-24 - every loop uses the node's `coordinator_url`
+
+The task and remote loops reach the coordinator through the node's own
+`coordinator_url`, as the node loop does. Before, they used the listen address,
+which on a node behind a forward is a port of that node, and sent the node's
+token there.

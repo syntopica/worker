@@ -21,7 +21,7 @@ func (e *executor) remote(ctx context.Context) error {
 	slots := make([]*remote.Loop, e.policy.RemoteSlots)
 	for i := range slots {
 		slots[i] = &remote.Loop{
-			Name: e.name, Config: e.current, Link: e.link(baseURL(e.cfg)), Remote: provider, Pace: pace,
+			Name: e.name, Config: e.current, Link: e.link(), Remote: provider, Pace: pace,
 			Now: time.Now, Sleep: pause, Beat: beat, Log: e.diagnostics,
 		}
 	}

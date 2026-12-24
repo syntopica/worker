@@ -39,6 +39,6 @@ func loadExecutor(name string, diagnostics io.Writer) (*executor, error) {
 	return &executor{name: name, token: token, cfg: cfg, policy: policy, current: source.Current, diagnostics: log, http: newHTTPClient()}, nil
 }
 
-func (e *executor) link(url string) *link.Coordinator {
-	return link.New(url, e.token, e.name, e.http)
+func (e *executor) link() *link.Coordinator {
+	return link.New(e.coordinatorURL(), e.token, e.name, e.http)
 }

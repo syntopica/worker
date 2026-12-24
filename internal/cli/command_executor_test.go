@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -29,6 +31,34 @@ func TestOnDemandSlotsShareSnapshotAndRespectFlags(t *testing.T) {
 	code, stdout, stderr := invoke(t, "", "tasks", "--name", "local", "--profile", "fixture", "--snapshot", "--override-pins", "--slots", "3")
 	if code != 0 || stdout != "worker: on-demand fixture ran 0 jobs\n" || stderr != "" || leases.Load() != 3 {
 		t.Fatalf("tasks = %d, %q, %q, %d leases", code, stdout, stderr, leases.Load())
+	}
+}
+
+func TestATaskSlotUsesTheNodesOwnCoordinatorURL(t *testing.T) {
+	var leases atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		leases.Add(1)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer server.Close()
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		t.Error("the node token went to the listen address")
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer other.Close()
+	path := filepath.Join(newInstance(t, other.Listener.Addr().String()), "config.json")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := strings.Replace(string(raw), `"task_slots":2`, `"task_slots":1,"coordinator_url":"`+server.URL+`"`, 1)
+	if err := os.WriteFile(path, []byte(cfg), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	code, _, stderr := invoke(t, "", "tasks", "--name", "local", "--profile", "fixture")
+	if code != 0 || stderr != "" || leases.Load() != 1 {
+		t.Fatalf("tasks = %d, %q, %d leases", code, stderr, leases.Load())
 	}
 }
 
