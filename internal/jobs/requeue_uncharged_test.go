@@ -37,12 +37,12 @@ func TestAJobHandedBackTooOftenIsCharged(t *testing.T) {
 	}
 }
 
-func TestAnEmptyOnDemandAnswerRestsTheJobWithoutACharge(t *testing.T) {
+func TestAnEmptyOnDemandAnswerRestsTheJobForThatProfileOnly(t *testing.T) {
 	t.Parallel()
 	data := jobTestStore{openJobs(t), jobConfig()}
 	data.cfg.Privacy["mail"] = []string{"ollama", "runner"}
 	data.cfg.Profiles = map[string]config.TaskProfile{
-		"manual": {Runner: "manual-cli", Privacy: []string{"mail"}, OnDemand: true},
+		"manual": {Name: "manual", Runner: "manual-cli", Privacy: []string{"mail"}, OnDemand: true},
 	}
 	id := submit(t, data.store, data.cfg, document)
 	drain := &policy.LeaseRequest{Node: "local", Kind: "task", Profile: "manual"}
@@ -59,5 +59,10 @@ func TestAnEmptyOnDemandAnswerRestsTheJobWithoutACharge(t *testing.T) {
 	if err := data.store.QueryRowContext(t.Context(), "SELECT attempts FROM jobs WHERE id = ?", id).Scan(&charged); err != nil || charged != 0 {
 		t.Fatalf("charged %d attempts, %v; want none", charged, err)
 	}
-	leaseAt(t, drain, data, 902)
+	other := leaseAt(t, localLeaseRequest(), data, 4)
+	report = &jobs.CompletionReport{Outcome: "failed", ErrorCode: "rate_limited"}
+	if _, err := jobs.CompleteAttempt(t.Context(), data.store, data.cfg, other.AttemptID, other.Generation, "local", report, 5); err != nil {
+		t.Fatal(err)
+	}
+	leaseAt(t, drain, data, 903)
 }

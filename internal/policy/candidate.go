@@ -18,8 +18,9 @@ type Candidate struct {
 	// Pin names the only executor a shadow member may run on; empty means
 	// none.
 	Pin string
-	// Error is the code the job was last handed back with.
-	Error string
+	// Unusable are the executor kinds whose recent answer to the job was empty
+	// or broke its schema.
+	Unusable []string
 	// ExcludeProviders are the executor providers that must never run it.
 	ExcludeProviders []string
 }

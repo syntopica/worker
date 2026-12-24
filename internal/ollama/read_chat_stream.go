@@ -10,11 +10,13 @@ import (
 
 const (
 	codeBadResponse = "bad_response"
+	codeNoOutput    = "no_output"
 	maxChunkBytes   = 16 << 20
 )
 
 // readChatStream reads a streamed /api/chat response into one answer, or the
-// error code bad_response when no done chunk arrives.
+// error code: bad_response when no done chunk arrives, no_output when the
+// chunks hold no text.
 //
 // The answer carries the counts of the final chunk and the content of every
 // chunk joined. onChunk runs as each chunk arrives: with the first, prefill
@@ -53,6 +55,10 @@ func readChatStream(body io.Reader, onChunk func()) (answer *Answer, code string
 		}
 
 		if string(chunk["done"]) == "true" {
+			if strings.TrimSpace(content.String()) == "" {
+				return nil, codeNoOutput
+			}
+
 			return &Answer{
 				Content:   content.String(),
 				TokensIn:  count(chunk["prompt_eval_count"]),

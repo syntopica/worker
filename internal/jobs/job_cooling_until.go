@@ -8,8 +8,8 @@ import (
 	"github.com/syntopica/worker/internal/store"
 )
 
-// jobCoolingUntil returns the first of the available profiles' cooldown ends
-// when all of them are resting.
+// jobCoolingUntil returns the first of the cooldown ends of the profiles that
+// accept the job's class, when all of them are resting.
 func jobCoolingUntil(ctx context.Context, tx store.Conn, cfg *config.Config, job *jobRow, now float64) (*float64, error) {
 	var until *float64
 	if job.Kind != kindTask || job.State != stateQueued {
@@ -18,7 +18,7 @@ func jobCoolingUntil(ctx context.Context, tx store.Conn, cfg *config.Config, job
 	names := slices.Concat([]string{job.Model}, cfg.Queues[job.Queue].Fallbacks[job.Model])
 	for _, name := range names {
 		profile, found := cfg.Profiles[name]
-		if !found {
+		if !found || !slices.Contains(profile.Privacy, job.Privacy) {
 			continue
 		}
 		var end *float64

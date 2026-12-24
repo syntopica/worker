@@ -13,11 +13,11 @@ import (
 // Usable means configured, automatic, allowed on the node, not resting after
 // a quota wall, and the job's class allowed by the profile; the class must
 // also be allowed for runner executors. A profile whose runner the job
-// excludes is skipped. A job a runner answered with nothing skips the rung:
-// the next executor takes it.
+// excludes is skipped. A job a runner answered with nothing, or against its
+// schema, skips the rung while another executor is left.
 func RunnerRouteProfile(c *Candidate, cfg *config.Config, cooling map[string]bool, node Node) (string, bool) {
 	route := cfg.Queues[c.Queue].Runner
-	if c.Error == "no_output" || route == nil || !PrivacyAllows(cfg, c.Privacy, kindRunner, node.Trust) {
+	if route == nil || RungSpent(c, cfg, kindRunner) || !PrivacyAllows(cfg, c.Privacy, kindRunner, node.Trust) {
 		return "", false
 	}
 	for _, name := range append([]string{route.Profile}, route.Fallbacks...) {

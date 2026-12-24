@@ -56,7 +56,7 @@ func (o *OpenRouter) Headroom(ctx context.Context) (left int, known bool) {
 
 // Post sends one chat completion. The codes are allowlisted: rate_limited
 // for a 429, http_<status> for another refusal, transport_error when
-// unreachable, bad_response for a body that is not a completion.
+// unreachable; decodeAnswer names the rest.
 func (o *OpenRouter) Post(ctx context.Context, body map[string]any) (answer *Answer, code string) {
 	data, err := json.Marshal(body)
 	if err != nil {
@@ -107,48 +107,4 @@ func (o *OpenRouter) send(ctx context.Context, method, path string, data []byte)
 	}
 
 	return response.StatusCode, body
-}
-
-// decodeAnswer reads a chat-completions answer; one that carries an error or
-// no choice is not a completion.
-func decodeAnswer(raw []byte) (answer *Answer, code string) {
-	var fields map[string]json.RawMessage
-	if json.Unmarshal(raw, &fields) != nil {
-		return nil, string(badResponse)
-	}
-
-	var completion struct {
-		Model   *string `json:"model"`
-		Choices []struct {
-			Message struct {
-				Content *string `json:"content"`
-			} `json:"message"`
-		} `json:"choices"`
-		Usage struct {
-			PromptTokens     float64 `json:"prompt_tokens"`
-			CompletionTokens float64 `json:"completion_tokens"`
-			Cost             float64 `json:"cost"`
-		} `json:"usage"`
-	}
-
-	_, refused := fields["error"]
-	if refused || json.Unmarshal(raw, &completion) != nil || len(completion.Choices) == 0 {
-		return nil, string(badResponse)
-	}
-
-	answer = &Answer{
-		TokensIn:  int(completion.Usage.PromptTokens),
-		TokensOut: int(completion.Usage.CompletionTokens),
-		CostUSD:   completion.Usage.Cost,
-	}
-
-	if completion.Model != nil {
-		answer.Model = *completion.Model
-	}
-
-	if content := completion.Choices[0].Message.Content; content != nil {
-		answer.Content = *content
-	}
-
-	return answer, ""
 }

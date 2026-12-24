@@ -102,6 +102,7 @@ func TestCallErrorCodesAreAllowlisted(t *testing.T) {
 		{200, "not json", "bad_response"},
 		{200, "[1]", "bad_response"},
 		{200, "null", "bad_response"},
+		{200, `{"message": {"content": " "}, "done": true}`, "no_output"},
 		{200, `{"message": {"content": "a"}, "done": false}` + "\n\n", "bad_response"},
 	}
 

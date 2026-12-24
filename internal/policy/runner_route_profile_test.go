@@ -29,7 +29,10 @@ func TestTheRunnerRouteFallsBackWhileItsProfileRests(t *testing.T) {
 		{"fallback pinned to another node", job, map[string]bool{"agy": true}, guest, ""},
 		{"excluded runner", cand("a", public, func(c *policy.Candidate) { c.ExcludeProviders = []string{"agy"} }), nil, owner(), "bulk.codex"},
 		{"class not allowed for runners", cand("a"), nil, owner(), ""},
-		{"a runner answered nothing", cand("a", public, func(c *policy.Candidate) { c.Error = "no_output" }), nil, owner(), ""},
+		{"a runner answered nothing", cand("a", public, func(c *policy.Candidate) { c.Unusable = []string{"runner"} }), nil, owner(), ""},
+		{"every executor answered badly", cand("a", public, func(c *policy.Candidate) {
+			c.Unusable = []string{"runner", "openrouter", "ollama"}
+		}), nil, owner(), "bulk.agy"},
 		{"no route", cand("a", public, func(c *policy.Candidate) { c.Queue = live }), nil, owner(), ""},
 	}
 
@@ -59,6 +62,7 @@ func TestTheLocalModelLeavesAYoungJobToARemoteRoute(t *testing.T) {
 		{"only OpenRouter left", cand("a", public), resting, nil, 1, true},
 		{"OpenRouter capped today", cand("a", public), resting, capped, 1, false},
 		{"OpenRouter excluded", cand("a", public, func(c *policy.Candidate) { c.ExcludeProviders = []string{"openrouter"} }), resting, nil, 1, false},
+		{"OpenRouter answered badly", cand("a", public, func(c *policy.Candidate) { c.Unusable = []string{"openrouter"} }), resting, nil, 1, false},
 		{"no remote may take the class", cand("a"), nil, nil, 1, false},
 		{"pinned to the local model", cand("a", pinned("ollama:model-a")), nil, nil, 1, false},
 		{"pinned elsewhere", cand("a", pinned("runner:bulk.agy")), nil, nil, 9999, true},

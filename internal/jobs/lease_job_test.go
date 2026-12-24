@@ -281,3 +281,22 @@ func requireState(t *testing.T, data jobTestStore, id, want string) {
 		t.Fatalf("job state = %q, %v; want %q", state, err, want)
 	}
 }
+
+func TestAReadableInputNoRunnerCanUseStaysForTheLocalModel(t *testing.T) {
+	t.Parallel()
+	data := jobTestStore{openJobs(t), jobConfig()}
+	data.cfg.Privacy["mail"] = []string{"ollama", "runner"}
+	data.cfg.Profiles = map[string]config.TaskProfile{
+		"manual": {Name: "manual", Runner: "manual-cli", Privacy: []string{"mail"}, OnDemand: true},
+	}
+	odd := submit(t, data.store, data.cfg, document)
+	next := submit(t, data.store, data.cfg, strings.Replace(document, `"x"`, `"next"`, 1))
+	execute(t, data, `UPDATE p.inputs SET body = '{"input":{"messages":[{"role":"user","content":"hi"}],"options":null}}' WHERE job_id = '`+odd+`'`)
+	drain := &policy.LeaseRequest{Node: "local", Kind: "task", Profile: "manual"}
+	if lease := leaseAt(t, drain, data, 1); lease.JobID != next {
+		t.Fatalf("LeaseJob().JobID = %q; want %q", lease.JobID, next)
+	}
+	if lease := leaseAt(t, localLeaseRequest(), data, 2); lease.JobID != odd {
+		t.Fatalf("LeaseJob().JobID = %q; want %q with its input kept", lease.JobID, odd)
+	}
+}

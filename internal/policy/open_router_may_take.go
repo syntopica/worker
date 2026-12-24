@@ -8,10 +8,11 @@ import (
 
 // OpenRouterMayTake reports whether a queue's OpenRouter route could take an
 // inference job: the route maps the job's model, its class may go to
-// OpenRouter, and the job does not exclude it.
+// OpenRouter, the job does not exclude it, and OpenRouter has not just given it an
+// unusable answer.
 func OpenRouterMayTake(c *Candidate, cfg *config.Config, trust string) bool {
 	route := cfg.Queues[c.Queue].OpenRouter
-	if route == nil || slices.Contains(c.ExcludeProviders, kindOpenRouter) {
+	if route == nil || slices.Contains(c.ExcludeProviders, kindOpenRouter) || RungSpent(c, cfg, kindOpenRouter) {
 		return false
 	}
 	_, mapped := route.Models[c.Model]

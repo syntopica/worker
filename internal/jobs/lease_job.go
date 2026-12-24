@@ -3,6 +3,7 @@ package jobs
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"slices"
 
@@ -56,7 +57,7 @@ func selectLease(ctx context.Context, tx store.Conn, cfg *config.Config, req *le
 	req.capped = policy.CappedQueues(cfg, spent)
 	candidates = leaseCandidates(candidates, cfg, req)
 	if profile, found := cfg.Profiles[req.request.Profile]; found && req.request.Profile != "" {
-		candidates, err = onDemandPayloads(ctx, tx, candidates, &profile)
+		candidates, err = onDemandPayloads(ctx, tx, candidates, &profile, req.now)
 		if err != nil {
 			return nil, err
 		}
@@ -78,14 +79,17 @@ func pickLease(
 			break
 		}
 		raw, err := leaseInput(ctx, tx, req.request.Kind, &c)
-		if err != nil && !unreadablePayload(err) {
-			return nil, err
-		}
-		if raw != nil {
+		switch {
+		case raw != nil:
 			return mintLease(ctx, tx, cfg, req, &c, raw)
-		}
-		if err := failPayloadLost(ctx, tx, c.JobID, req.now); err != nil {
+		case errors.Is(err, errNotForRunners):
+			// The input is intact: another executor may still take the job.
+		case err != nil && !unreadablePayload(err):
 			return nil, err
+		default:
+			if err := failPayloadLost(ctx, tx, c.JobID, req.now); err != nil {
+				return nil, err
+			}
 		}
 		candidates = slices.DeleteFunc(candidates, func(next policy.Candidate) bool { return next.JobID == c.JobID })
 	}

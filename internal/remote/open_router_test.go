@@ -97,6 +97,13 @@ func TestPostMapsAnswersAndRefusalsToAllowlistedCodes(t *testing.T) {
 		{http.StatusOK, `{"error": {"message": "provider text"}}`, "bad_response"},
 		{http.StatusOK, `{"choices": []}`, "bad_response"},
 		{http.StatusOK, `not json`, "bad_response"},
+		{http.StatusOK, `{"error": "text"}`, "bad_response"},
+		{http.StatusOK, `{"error": {"code": 429}}`, "rate_limited"},
+		{http.StatusOK, `{"choices": [{"finish_reason": "stop", "message": {"content": null}}]}`, "no_output"},
+		{http.StatusOK, `{"choices": [{"finish_reason": "length", "message": {"content": " ", "reasoning": "r"}}]}`, "no_output"},
+		{http.StatusOK, `{"choices": [{"finish_reason": "error", "message": {"content": "half"}}]}`, "bad_response"},
+		{http.StatusOK, `{"choices": [{"error": {"code": 502}, "message": {"content": "half"}}]}`, "bad_response"},
+		{http.StatusOK, `{"choices": [{"error": {"code": 429}, "message": {"content": "half"}}]}`, "rate_limited"},
 		{http.StatusOK, `{"choices": [{"message": {"content": 3}}]}`, "bad_response"},
 	}
 
