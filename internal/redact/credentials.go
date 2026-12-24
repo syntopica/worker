@@ -16,6 +16,8 @@ const (
 	space      = `[` + spaceRunes + `]`
 
 	cookieName = `[^` + spaceRunes + `"'=;]+`
+	// cookiePairs reaches the value of the last name=value pair on the line.
+	cookiePairs = cookieName + `=(?:[^\r\n]*;` + space + `*` + cookieName + `=)?`
 
 	// Python's case-insensitive i also matches dotted and dotless I.
 	foldI = `[iİı]`
@@ -38,13 +40,14 @@ var (
 	// "Basic" and "Cookie" are ordinary words, so each needs its header around it.
 	basic = regexp.MustCompile(`(?i)` + wordStart + `Authorization["']?` + space + `*[:=]` + space + `*["']?Basic` + space +
 		`+(?P<secret>[A-Za-z0-9+/=_-]{4,})`)
-	// A header that a quote opens ends at the next such quote with a space, a
-	// closing bracket, a comma or nothing after it; any other quote belongs to a
-	// value. A header no quote opens runs to the end of its line.
+	// A header that a quote opens ends after the last pair on its line, at the
+	// next such quote with a space, a closing bracket, a comma or nothing after
+	// it. That may mask what follows the header, never less than the header. One
+	// no quote opens runs to the end of its line.
 	doubleQuotedCookie = regexp.MustCompile(`(?i)"(?:Set-)?Cookie(?:"` + space + `*:` + space + `*"|` + space + `*:` + space + `*)` +
-		`(?P<secret>` + cookieName + `=(?:"[^"\r\n]*";)?(?:="[^"\r\n]*";|[^"\\\r\n]|\\.|"+[^"` + spaceRunes + `,})\]])*)`)
+		`(?P<secret>` + cookiePairs + `(?:[^"\\\r\n]|\\.|"+[^"` + spaceRunes + `,})\]])*)`)
 	singleQuotedCookie = regexp.MustCompile(`(?i)'(?:Set-)?Cookie(?:'` + space + `*:` + space + `*'|` + space + `*:` + space + `*)` +
-		`(?P<secret>` + cookieName + `=(?:"[^"\r\n]*";)?(?:="[^"\r\n]*";|[^'\\\r\n]|\\.|'+[^'` + spaceRunes + `,})\]])*)`)
+		`(?P<secret>` + cookiePairs + `(?:[^'\\\r\n]|\\.|'+[^'` + spaceRunes + `,})\]])*)`)
 	cookie = regexp.MustCompile(`(?i)` + wordStart + `Cookie\\?["']?` + space + `*:` + space +
 		`*\\?["']?(?P<secret>` + cookieName + `=[^\r\n]*)`)
 	urlPassword = regexp.MustCompile(`://[^` + spaceRunes + `/:@]+:(?P<secret>[^` + spaceRunes + `/@]+)@`)
