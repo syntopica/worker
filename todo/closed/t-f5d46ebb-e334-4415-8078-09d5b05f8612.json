@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f5d46ebb-e334-4415-8078-09d5b05f8612",
   "title": "Add an audited admin operation that clears one runner cooldown",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "feature",
   "priority": "normal",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "An admin route and CLI command remove one cooldown key and write an audit row"
+  ],
+  "closed": "2026-12-24",
+  "result": "Add an audited admin operation that clears one runner cooldown",
+  "evidence": [
+    "00946be: POST /v1/admin/cooldowns/{key}/clear and worker clear-cooldown remove one key, release its parked jobs and write an audit row; codeality-go gate passed"
   ]
 }
