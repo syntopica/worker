@@ -38,12 +38,13 @@ var (
 	// "Basic" and "Cookie" are ordinary words, so each needs its header around it.
 	basic = regexp.MustCompile(`(?i)` + wordStart + `Authorization["']?` + space + `*[:=]` + space + `*["']?Basic` + space +
 		`+(?P<secret>[A-Za-z0-9+/=_-]{4,})`)
-	// A header that a quote opens ends at that quote; any other runs to the end
-	// of its line, whatever quotes its values hold.
+	// A header that a quote opens ends at the next such quote with a space, a
+	// closing bracket, a comma or nothing after it; any other quote belongs to a
+	// value. A header no quote opens runs to the end of its line.
 	doubleQuotedCookie = regexp.MustCompile(`(?i)"(?:Set-)?Cookie(?:"` + space + `*:` + space + `*"|` + space + `*:` + space + `*)` +
-		`(?P<secret>` + cookieName + `=(?:[^"\\\r\n]|\\.)*)`)
+		`(?P<secret>` + cookieName + `=(?:"[^"\r\n]*";)?(?:="[^"\r\n]*";|[^"\\\r\n]|\\.|"+[^"` + spaceRunes + `,})\]])*)`)
 	singleQuotedCookie = regexp.MustCompile(`(?i)'(?:Set-)?Cookie(?:'` + space + `*:` + space + `*'|` + space + `*:` + space + `*)` +
-		`(?P<secret>` + cookieName + `=(?:[^'\\\r\n]|\\.)*)`)
+		`(?P<secret>` + cookieName + `=(?:"[^"\r\n]*";)?(?:="[^"\r\n]*";|[^'\\\r\n]|\\.|'+[^'` + spaceRunes + `,})\]])*)`)
 	cookie = regexp.MustCompile(`(?i)` + wordStart + `Cookie\\?["']?` + space + `*:` + space +
 		`*\\?["']?(?P<secret>` + cookieName + `=[^\r\n]*)`)
 	urlPassword = regexp.MustCompile(`://[^` + spaceRunes + `/:@]+:(?P<secret>[^` + spaceRunes + `/@]+)@`)
