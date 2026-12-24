@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-aeb783dc-162e-463f-9127-c24f77af4e8a",
+  "title": "Cover splitting, parking, task grants, acks and retries with tests",
+  "state": "done",
+  "category": "quality-gate",
+  "type": "chore",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
+  "notes": [
+    "Found on the way: retrying a job with an unreadable input answered 500 instead of content_gone."
+  ],
+  "closed": "2026-12-24",
+  "result": "Cover splitting, parking, task grants, acks and retries with tests",
+  "evidence": [
+    "lifecycle_test.go, task_grant_test.go and TestARetryKeepsTheExclusionsAndRefusesLostContent pass; the retry case failed before the fix."
+  ]
+}

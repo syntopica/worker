@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-f5d71c43-07d7-4295-8e9e-bda6024edc28",
+  "title": "Choose how a node alternates between two models that both have overdue jobs",
+  "state": "pending",
+  "category": "execution",
+  "type": "feature",
+  "priority": "low",
+  "kind": "decision",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud",
+  "notes": [
+    "Observed: when the resident model and another both have jobs past max_model_age_s, PickJob takes the other model's job every time, so the node reloads a model for each job. This is what spec section 7 says. Options: finish a minimum run of jobs or minutes per loaded model (recommended), or keep it."
+  ]
+}

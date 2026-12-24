@@ -36,3 +36,34 @@ func TestRetryAcknowledgesTheOriginalWithinItsOutstandingLimit(t *testing.T) {
 		t.Fatalf("LeaseJob().JobID = %q, want retry %q", got.JobID, retry.ID)
 	}
 }
+
+func TestARetryKeepsTheExclusionsAndRefusesLostContent(t *testing.T) {
+	t.Parallel()
+	data := jobTestStore{openJobs(t), jobConfig()}
+	data.cfg.Privacy["mail"] = []string{"ollama", "openrouter"}
+	id := submit(t, data.store, data.cfg, strings.Replace(document, `"models"`, `"exclude_providers":["openrouter"],"models"`, 1))
+	producer := "producer"
+	if _, err := jobs.CancelJob(t.Context(), data.store, &producer, id, 1); err != nil {
+		t.Fatal(err)
+	}
+	_, err := jobs.RetryJob(t.Context(), data.store, data.cfg, id, "admin", 2)
+	requireRefusal(t, err, http.StatusGone, "content_gone")
+
+	failed := submit(t, data.store, data.cfg, strings.Replace(document, `"x","requirements":{`,
+		`"next","max_attempts":1,"requirements":{"exclude_providers":["openrouter"],`, 1))
+	corrupt(t, data, "UPDATE jobs SET state = 'failed' WHERE id = '"+failed+"'")
+	copied, err := jobs.RetryJob(t.Context(), data.store, data.cfg, failed, "admin", 3)
+	if err != nil || !copied.Created {
+		t.Fatalf("RetryJob() = %v, %v; want a copy", copied, err)
+	}
+	var excluded string
+	err = data.store.QueryRowContext(t.Context(), "SELECT exclude_providers FROM jobs WHERE id = ?", copied.ID).Scan(&excluded)
+	if err != nil || excluded != `["openrouter"]` {
+		t.Fatalf("copy excludes %q, %v; want openrouter", excluded, err)
+	}
+
+	corrupt(t, data, "UPDATE jobs SET state = 'failed'")
+	corrupt(t, data, "UPDATE p.inputs SET body = '{'")
+	_, err = jobs.RetryJob(t.Context(), data.store, data.cfg, copied.ID, "admin", 4)
+	requireRefusal(t, err, http.StatusGone, "content_gone")
+}

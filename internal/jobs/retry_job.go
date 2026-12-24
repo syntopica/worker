@@ -33,7 +33,7 @@ func RetryJob(
 func prepareRetry(
 	ctx context.Context, tx store.Conn, cfg *config.Config, job *jobRow, principal string, now float64,
 ) (contract.Submitted, error) {
-	input, err := loadJobInput(ctx, tx, job.ID)
+	input, err := loadReadableInput(ctx, tx, job.ID)
 	if err != nil {
 		return contract.Submitted{}, err
 	}

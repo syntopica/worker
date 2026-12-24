@@ -1781,7 +1781,8 @@ class, or expire.
 ### Amendment 2026-12-24 - an unreadable input ends its own job only
 
 A stored input that cannot be read is treated like a lost one wherever a job is
-leased or completed: that job fails with `payload_lost`. Before, every lease
+leased or completed: that job fails with `payload_lost`. Retrying one answers
+`content_gone`. Before, every lease
 request that reached it was refused with an error.
 
 ### Amendment 2026-12-24 - an empty answer ends an on-demand profile's turn
