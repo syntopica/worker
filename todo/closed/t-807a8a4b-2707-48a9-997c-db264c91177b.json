@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-807a8a4b-2707-48a9-997c-db264c91177b",
   "title": "Count in-flight and lost OpenRouter attempts against the daily caps",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "low",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "The provider is written at lease time for a remote lease; a test leases past the cap with running attempts"
+  ],
+  "closed": "2026-12-24",
+  "result": "Count in-flight and lost OpenRouter attempts against the daily caps",
+  "evidence": [
+    "7051319: the provider is stored when a remote lease is minted and kept when the attempt ends without one. TestOpenRouterDailyCapReleasesTheLocalRung leases past the cap with a running attempt and fails without the change. Full gate passed."
   ]
 }

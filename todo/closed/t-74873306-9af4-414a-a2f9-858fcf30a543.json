@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-74873306-9af4-414a-a2f9-858fcf30a543",
   "title": "Forward only role and content to the remote model, and validate a node's coordinator_url",
-  "state": "in_progress",
+  "state": "done",
   "category": "security",
   "type": "chore",
   "priority": "low",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "Other message keys are dropped; a non-loopback http URL is refused; redirects are not followed"
+  ],
+  "closed": "2026-12-24",
+  "result": "Forward only role and content to the remote model, and validate a node's coordinator_url",
+  "evidence": [
+    "d528aab: only role and redacted content are sent; a coordinator_url that is http on a non-loopback host is refused at load; the executor client refuses redirects. Tests cover each. Full gate passed."
   ]
 }

@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-4608cbd7-c18d-47dd-8d2b-5bac9a3dc2d1",
   "title": "Strip provider API key variables from the runner environment by default",
-  "state": "pending",
+  "state": "in_progress",
   "category": "security",
   "type": "chore",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-08",
   "created_by": "agent:claude",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Review 2026-12-08, finding 27 in docs/audits/review-2026-12-08.md. internal/tasks/process.go:36-43. Only manual runs from a shell are affected; the launchd templates pass SYNTOPICA_DATA and PATH only."
   ],

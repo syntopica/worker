@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-3d6a2660-c563-4111-9ec5-21a1e6c430a2",
   "title": "Guard the OpenRouter call at run time: free-model assert, cost tripwire, max_tokens, shared pacer",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "chore",
   "priority": "low",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "A non-free id is refused before Post; a cost above zero rests the loop with a fixed code; slots share one pacer; remote_slots is bounded"
+  ],
+  "closed": "2026-12-24",
+  "result": "Guard the OpenRouter call at run time: free-model assert, cost tripwire, max_tokens, shared pacer",
+  "evidence": [
+    "d528aab: a lease or fallback model that is not free ends model_not_free before Post; a cost above zero logs cost_reported and rests every slot an hour; slots share one Pacer; remote_slots is at most 16; optional max_tokens per route. Tests cover each. Full gate passed."
   ]
 }

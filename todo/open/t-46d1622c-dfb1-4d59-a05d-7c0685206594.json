@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-46d1622c-dfb1-4d59-a05d-7c0685206594",
   "title": "Stop keeping a guessable content hash in the backed-up metadata, and checkpoint the payload file after sensitive deletions",
-  "state": "pending",
+  "state": "in_progress",
   "category": "security",
   "type": "chore",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-08",
   "created_by": "agent:claude",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Review 2026-12-08, finding 21 and 22 in docs/audits/review-2026-12-08.md. internal/jobs/submit_job.go:38, internal/jobs/payload_hash.go, internal/jobs/delete_sensitive_payloads.go, internal/jobs/sweep_retention.go:30-31."
   ],
