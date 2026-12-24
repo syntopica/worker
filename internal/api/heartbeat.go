@@ -16,6 +16,6 @@ func heartbeat(ctx context.Context, r *request) (httpStatus int, payload any, fa
 	if err != nil {
 		return 0, nil, err
 	}
-	err = jobs.HeartbeatAttempt(ctx, r.store, r.id, generation, r.principal.Name, truthy(b["draining"]), r.now)
+	err = jobs.HeartbeatAttempt(ctx, r.store, r.id, generation, r.principal.Name, truthy(b["draining"]), epochSeconds)
 	return http.StatusOK, map[string]bool{"ok": true}, err
 }

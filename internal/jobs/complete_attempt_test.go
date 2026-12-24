@@ -13,7 +13,7 @@ import (
 
 func leaseAt(t *testing.T, req *policy.LeaseRequest, s jobTestStore, now float64) *contract.Lease {
 	t.Helper()
-	lease, err := jobs.LeaseJob(t.Context(), s.store, s.cfg, req, now)
+	lease, err := jobs.LeaseJob(t.Context(), s.store, s.cfg, req, at(now))
 	if err != nil || lease == nil {
 		t.Fatalf("LeaseJob() = %v, %v; want a lease", lease, err)
 	}

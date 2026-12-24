@@ -23,7 +23,7 @@ func TestALeaseSurvivesAnOutageOnlyWithAHeartbeatInOneTTL(t *testing.T) {
 		if beats {
 			want = 0
 			if err := jobs.HeartbeatAttempt(
-				t.Context(), data.store, lease.AttemptID, lease.Generation, "local", false, start+59,
+				t.Context(), data.store, lease.AttemptID, lease.Generation, "local", false, at(start+59),
 			); err != nil {
 				t.Fatal(err)
 			}

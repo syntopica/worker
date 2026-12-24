@@ -22,7 +22,7 @@ func lease(ctx context.Context, r *request) (httpStatus int, payload any, failur
 	if err != nil {
 		return 0, nil, err
 	}
-	granted, err := jobs.LeaseJob(ctx, r.store, r.cfg, offer, r.now)
+	granted, err := jobs.LeaseJob(ctx, r.store, r.cfg, offer, epochSeconds)
 	if err != nil {
 		return 0, nil, err
 	}

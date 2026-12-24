@@ -15,9 +15,11 @@ import (
 
 const maxLostPerLease = 16
 
-// LeaseJob returns one eligible job, or nil when the node has no work.
+// LeaseJob returns one eligible job, or nil when the node has no work. The
+// clock is read once the write lock is held, so the wait for it costs the lease
+// nothing.
 func LeaseJob(
-	ctx context.Context, s *store.Store, cfg *config.Config, request *policy.LeaseRequest, now float64,
+	ctx context.Context, s *store.Store, cfg *config.Config, request *policy.LeaseRequest, clock func() float64,
 ) (*contract.Lease, error) {
 	node, known := cfg.Nodes[request.Node]
 	if !known {
@@ -27,8 +29,9 @@ func LeaseJob(
 	if normalized.Kind == "" {
 		normalized.Kind = kindInference
 	}
-	req := &leaseSelection{request: normalized, node: policy.Node{Name: request.Node, Trust: node.Trust}, now: now}
+	req := &leaseSelection{request: normalized, node: policy.Node{Name: request.Node, Trust: node.Trust}}
 	lease, err := write(ctx, s, func(tx store.Conn) (*contract.Lease, error) {
+		req.now = clock()
 		return selectLease(ctx, tx, cfg, req)
 	})
 	if err != nil {

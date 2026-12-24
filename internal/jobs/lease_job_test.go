@@ -1,6 +1,7 @@
 package jobs_test
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -82,7 +83,7 @@ func TestLeaseAndFence(t *testing.T) {
 		t.Fatalf("LeaseJob() = %v; want generation 1 for %s", first, id)
 	}
 	requireNoLease(t, data, req, 2)
-	requireRefusal(t, jobs.HeartbeatAttempt(ctx, data.store, first.AttemptID, first.Generation, "other", false, 2),
+	requireRefusal(t, jobs.HeartbeatAttempt(ctx, data.store, first.AttemptID, first.Generation, "other", false, at(2)),
 		http.StatusConflict, "stale_attempt")
 	if count, err := jobs.ExpireLeases(ctx, data.store, 62); err != nil || count != 1 {
 		t.Fatalf("ExpireLeases() = %d, %v; want 1", count, err)
@@ -91,7 +92,7 @@ func TestLeaseAndFence(t *testing.T) {
 	if second.Generation != 2 || second.AttemptID == first.AttemptID {
 		t.Fatalf("LeaseJob() after expiry = %v; want a new attempt with generation 2", second)
 	}
-	requireRefusal(t, jobs.HeartbeatAttempt(ctx, data.store, first.AttemptID, first.Generation, "local", false, 71),
+	requireRefusal(t, jobs.HeartbeatAttempt(ctx, data.store, first.AttemptID, first.Generation, "local", false, at(71)),
 		http.StatusConflict, "stale_attempt")
 	assertHeartbeat(t, data, second, 71)
 }
@@ -99,7 +100,7 @@ func TestLeaseAndFence(t *testing.T) {
 func assertHeartbeat(t *testing.T, data jobTestStore, lease *contract.Lease, now float64) {
 	t.Helper()
 	ctx := t.Context()
-	if err := jobs.HeartbeatAttempt(ctx, data.store, lease.AttemptID, lease.Generation, "local", true, now); err != nil {
+	if err := jobs.HeartbeatAttempt(ctx, data.store, lease.AttemptID, lease.Generation, "local", true, at(now)); err != nil {
 		t.Fatal(err)
 	}
 	var state string
@@ -112,9 +113,40 @@ func assertHeartbeat(t *testing.T, data jobTestStore, lease *contract.Lease, now
 	}
 }
 
+// at is a clock stopped at now.
+func at(now float64) func() float64 { return func() float64 { return now } }
+
+func TestTheLeaseClockIsReadUnderTheWriteLock(t *testing.T) {
+	t.Parallel()
+	data := jobTestStore{openJobs(t), jobConfig()}
+	submit(t, data.store, data.cfg, document)
+	clock := func() float64 {
+		ctx, cancel := context.WithTimeout(t.Context(), 20*time.Millisecond)
+		defer cancel()
+		if data.store.Write(ctx, func(store.Conn) error { return nil }) == nil {
+			t.Error("the clock was read before the write lock was held")
+		}
+		return 100
+	}
+	lease, err := jobs.LeaseJob(t.Context(), data.store, data.cfg, localLeaseRequest(), clock)
+	if err != nil || lease == nil {
+		t.Fatalf("LeaseJob() = %v, %v; want a lease", lease, err)
+	}
+	if err := jobs.HeartbeatAttempt(t.Context(), data.store, lease.AttemptID, lease.Generation, "local", false, clock); err != nil {
+		t.Fatal(err)
+	}
+	// A clock set back never shortens the lease, which ends at 160.
+	if err := jobs.HeartbeatAttempt(t.Context(), data.store, lease.AttemptID, lease.Generation, "local", false, at(50)); err != nil {
+		t.Fatal(err)
+	}
+	if lost, err := jobs.ExpireLeases(t.Context(), data.store, 159); err != nil || lost != 0 {
+		t.Fatalf("ExpireLeases() = %d, %v; want the lease kept", lost, err)
+	}
+}
+
 func requireNoLease(t *testing.T, data jobTestStore, request *policy.LeaseRequest, now float64) {
 	t.Helper()
-	if lease, err := jobs.LeaseJob(t.Context(), data.store, data.cfg, request, now); err != nil || lease != nil {
+	if lease, err := jobs.LeaseJob(t.Context(), data.store, data.cfg, request, at(now)); err != nil || lease != nil {
 		t.Fatalf("LeaseJob() = %v, %v; want no lease", lease, err)
 	}
 }
@@ -187,7 +219,7 @@ func assertOverrideAudit(t *testing.T, data jobTestStore, id string) {
 func TestLeaseRefusesUnknownNode(t *testing.T) {
 	t.Parallel()
 	req := &policy.LeaseRequest{Node: "unknown"}
-	_, err := jobs.LeaseJob(t.Context(), openJobs(t), jobConfig(), req, 1)
+	_, err := jobs.LeaseJob(t.Context(), openJobs(t), jobConfig(), req, at(1))
 	requireRefusal(t, err, http.StatusForbidden, "unknown_node")
 }
 
