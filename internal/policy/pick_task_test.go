@@ -110,3 +110,43 @@ func TestAnOnDemandProfileTakesWhatItsGrantAllows(t *testing.T) {
 		t.Error("picked from nothing")
 	}
 }
+
+func TestATaskFallsBackToAProfileThatStillAcceptsItsClass(t *testing.T) {
+	t.Parallel()
+
+	cfg := routed()
+	fallback := cfg.Profiles["bulk.codex"]
+	fallback.Privacy = []string{"public", "internal"}
+	cfg.Profiles["bulk.codex"] = fallback
+
+	got, found := policy.PickTask(list(cand("a", task("bulk.agy"), internal)), request(), cfg, nil, nil)
+	if !found || got.Model != "bulk.codex" {
+		t.Errorf("picked %+v; want the fallback that accepts the class", got)
+	}
+}
+
+func TestAPinnedRunnerNeedsTheClassFromItsProfileAndItsExecutorKind(t *testing.T) {
+	t.Parallel()
+
+	member, judge := cand("member", internal, pinned("runner:bulk.agy")), cand("judge", task("bulk.agy"), internal, pinned("judge"))
+	cases := map[string]struct {
+		profile, executors []string
+		want               string
+	}{
+		"both accept it":       {[]string{"internal"}, []string{"runner"}, "member=bulk.agy judge=bulk.agy "},
+		"the profile does not": {[]string{"public"}, []string{"runner"}, ""},
+		"runners may not":      {[]string{"internal"}, []string{"ollama"}, ""},
+	}
+
+	for name, c := range cases {
+		cfg := routed()
+		profile := cfg.Profiles["bulk.agy"]
+		profile.Privacy = c.profile
+		cfg.Profiles["bulk.agy"] = profile
+		cfg.Privacy["internal"], cfg.Trust["internal"] = c.executors, []string{"owner"}
+
+		if got := ids(policy.RunnerCandidates(list(member, judge), cfg, nil, owner(), 0)); got != c.want {
+			t.Errorf("%s: kept %q, want %q", name, got, c.want)
+		}
+	}
+}

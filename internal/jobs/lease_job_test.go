@@ -300,3 +300,52 @@ func TestAReadableInputNoRunnerCanUseStaysForTheLocalModel(t *testing.T) {
 		t.Fatalf("LeaseJob().JobID = %q; want %q with its input kept", lease.JobID, odd)
 	}
 }
+
+func TestAStoreFailureIsNotALostPayload(t *testing.T) {
+	t.Parallel()
+	data := jobTestStore{openJobs(t), jobConfig()}
+	id := submit(t, data.store, data.cfg, document)
+	corrupt(t, data, "ALTER TABLE p.inputs RENAME COLUMN body TO moved")
+	if lease, err := jobs.LeaseJob(t.Context(), data.store, data.cfg, localLeaseRequest(), at(1)); err == nil {
+		t.Fatalf("LeaseJob() = %v, nil; want the store's error", lease)
+	}
+	requireState(t, data, id, "queued")
+
+	corrupt(t, data, "ALTER TABLE p.inputs RENAME COLUMN moved TO body")
+	lease := leaseAt(t, localLeaseRequest(), data, 2)
+	corrupt(t, data, "ALTER TABLE p.inputs RENAME COLUMN body TO moved")
+	report := &jobs.CompletionReport{Outcome: "succeeded", Output: map[string]any{"text": "answer"}}
+	state, err := jobs.CompleteAttempt(t.Context(), data.store, data.cfg, lease.AttemptID, lease.Generation, "local", report, 3)
+	if err == nil {
+		t.Fatalf("CompleteAttempt() = %q, nil; want the store's error", state)
+	}
+	requireState(t, data, id, "leased")
+}
+
+func TestAnUnreadableTaskDoesNotBlockAnOnDemandDrain(t *testing.T) {
+	t.Parallel()
+	data := taskStore(t)
+	task := taskDocument("mail", `{"profile":"prompt","prompt":"p"}`)
+	broken := submit(t, data.store, data.cfg, task)
+	corrupt(t, data, "UPDATE p.inputs SET body = '{'")
+	next := submit(t, data.store, data.cfg, strings.Replace(task, `"task","input"`, `"next","input"`, 1))
+	drain := &policy.LeaseRequest{Node: "local", Kind: "task", Profile: "manual"}
+	if lease := leaseAt(t, drain, data, 1); lease.JobID != next {
+		t.Fatalf("LeaseJob().JobID = %q; want %q", lease.JobID, next)
+	}
+	requireState(t, data, broken, "failed")
+}
+
+func TestOnlyARunnerReceivesAChatAsAPrompt(t *testing.T) {
+	t.Parallel()
+	for want, request := range map[string]*policy.LeaseRequest{
+		`{"messages":[{"content":"test","role":"user"}]}`: localLeaseRequest(),
+		`{"prompt":"[user]\ntest"}`:                       {Node: "local", Kind: "task", Profile: "manual"},
+	} {
+		data := taskStore(t)
+		submit(t, data.store, data.cfg, document)
+		if lease := leaseAt(t, request, data, 1); string(lease.Input) != want {
+			t.Errorf("lease input = %s; want %s", lease.Input, want)
+		}
+	}
+}

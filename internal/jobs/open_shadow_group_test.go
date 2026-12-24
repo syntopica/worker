@@ -39,14 +39,55 @@ func TestAnOverrideKeepsAShadowCopyFromAnExcludedRunner(t *testing.T) {
 	finishAnswer(t, data, "model", 1)
 	override := &policy.LeaseRequest{Node: "local", Kind: "task", Profile: "manual", OverridePins: true}
 	requireNoLease(t, data, override, 3)
+}
 
-	if _, err := data.store.ExecContext(t.Context(), "UPDATE jobs SET state = 'succeeded' WHERE producer = '_shadow'"); err != nil {
-		t.Fatal(err)
+func TestAnOverrideKeepsAJudgeFromAnExcludedRunner(t *testing.T) {
+	t.Parallel()
+	for excluded, leased := range map[string]bool{`"manual-cli"`: false, ``: true} {
+		data := shadowExcluding(t, excluded)
+		data.cfg.Queues["work"].Shadow.Targets = []string{"ollama:comparison"}
+		data.cfg.Profiles["manual"] = config.TaskProfile{Runner: "manual-cli", Privacy: []string{"mail"}, OnDemand: true}
+		finishAnswer(t, data, "model", 1)
+		finishAnswer(t, data, "comparison", 3)
+		assertAdvanced(t, data, 5, 1)
+		assertJudgeState(t, data, "queued")
+		override := &policy.LeaseRequest{Node: "local", Kind: "task", Profile: "manual", OverridePins: true}
+		lease, err := jobs.LeaseJob(t.Context(), data.store, data.cfg, override, at(6))
+		if err != nil || (lease != nil) != leased {
+			t.Errorf("excluding [%s]: judge lease %v, %v; want leased %v", excluded, lease, err, leased)
+		}
 	}
-	if _, err := jobs.AdvanceShadowGroups(t.Context(), data.store, data.cfg, 4); err != nil {
-		t.Fatal(err)
+}
+
+func TestShadowCopiesStayWithinTheJobsPrivacyClass(t *testing.T) {
+	t.Parallel()
+	cases := map[string]struct {
+		change func(*config.Config)
+		pins   string
+	}{
+		"executor not allowed": {
+			func(cfg *config.Config) { cfg.Privacy["mail"] = []string{"ollama", "runner"} },
+			"ollama:comparison original runner:lane",
+		},
+		"profile does not accept the class": {
+			func(cfg *config.Config) { cfg.Profiles["lane"] = config.TaskProfile{Runner: "lane-cli"} },
+			"ollama:comparison openrouter:vendor/m:free original",
+		},
+		"judge does not accept the class": {
+			func(cfg *config.Config) { cfg.Profiles["judge"] = config.TaskProfile{Runner: "judge-cli"} }, "",
+		},
 	}
-	requireNoLease(t, data, override, 5)
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			data := shadowExcluding(t, ``)
+			c.change(data.cfg)
+			finishAnswer(t, data, "model", 1)
+			if got := shadowPins(t, data); got != c.pins {
+				t.Fatalf("shadow members = %q; want %q", got, c.pins)
+			}
+		})
+	}
 }
 
 // shadowExcluding queues one job that excludes the quoted providers on a queue

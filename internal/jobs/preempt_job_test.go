@@ -99,7 +99,12 @@ func TestAnUnansweredSplitRequestIsParked(t *testing.T) {
 	queue := data.cfg.Queues["work"]
 	queue.RetentionDays, queue.UnackedTTLHours = 1, 1
 	data.cfg.Queues["work"] = queue
-	if _, err := jobs.SweepRetention(t.Context(), data.store, data.cfg, 3700); err != nil {
+	// The split was requested at 4, so its hour ends at 3604.
+	if _, err := jobs.SweepRetention(t.Context(), data.store, data.cfg, 3603); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, data, id, "split_requested")
+	if _, err := jobs.SweepRetention(t.Context(), data.store, data.cfg, 3604); err != nil {
 		t.Fatal(err)
 	}
 	requireState(t, data, id, "queued")
@@ -119,6 +124,11 @@ func TestAnAdministratorAcknowledgesOnlyControls(t *testing.T) {
 		t.Fatalf("AdminAcknowledge() = %q, %v; want expired", state, err)
 	}
 	requireOpenResults(t, data, 0)
+	var principal string
+	if err := data.store.QueryRowContext(t.Context(), "SELECT principal FROM audit WHERE action = 'ack' AND job_id = ?", expired).
+		Scan(&principal); err != nil || principal != "admin" {
+		t.Fatalf("audited acknowledgement by %q, %v; want admin", principal, err)
+	}
 	_, err := jobs.AdminAcknowledge(t.Context(), data.store, data.cfg, expired, "admin", 7)
 	requireRefusal(t, err, http.StatusConflict, "not_ackable")
 
@@ -127,4 +137,64 @@ func TestAnAdministratorAcknowledgesOnlyControls(t *testing.T) {
 	_, err = jobs.AdminAcknowledge(t.Context(), data.store, data.cfg, answered, "admin", 10)
 	requireRefusal(t, err, http.StatusConflict, "not_ackable")
 	requireOpenResults(t, data, 1)
+}
+
+func TestASplitChildNeedsItsOwnSplittingParent(t *testing.T) {
+	t.Parallel()
+	data, parent := splitting(t)
+	data.cfg.Producers = map[string][]string{"producer": {"work", "rest"}, "stranger": {"work"}}
+	data.cfg.Queues["rest"] = data.cfg.Queues["work"]
+	unsplit := submit(t, data.store, data.cfg, strings.Replace(document, `"x"`, `"whole"`, 1))
+	child := func(key, id string) string {
+		return strings.Replace(document, `"x"`, `"`+key+`","parent_id":"`+id+`"`, 1)
+	}
+	refusals := map[string]struct {
+		producer, body string
+		status         int
+		code           string
+	}{
+		"another producer": {"stranger", child("x/0/2", parent), http.StatusBadRequest, "bad_split_child"},
+		"another queue": {
+			"producer", strings.Replace(child("x/0/2", parent), `"queue":"work"`, `"queue":"rest"`, 1),
+			http.StatusBadRequest, "bad_split_child",
+		},
+		"a parent not asked to split": {"producer", child("whole/0/2", unsplit), http.StatusConflict, "parent_not_splitting"},
+	}
+	for name, c := range refusals {
+		t.Log(name)
+		_, _, err := jobs.SubmitJob(t.Context(), data.store, data.cfg, c.producer, []byte(c.body), 6)
+		requireRefusal(t, err, c.status, c.code)
+	}
+	requireState(t, data, parent, "split_requested")
+	requireState(t, data, unsplit, "queued")
+	submit(t, data.store, data.cfg, child("x/3/4", parent)) // exactly max_split
+	requireState(t, data, parent, "superseded")
+}
+
+func TestOnlyADeclineOfAnOpenSplitParksTheJob(t *testing.T) {
+	t.Parallel()
+	for name, c := range map[string]struct {
+		decline, split bool
+		state          string
+	}{
+		"acknowledged only":        {false, false, "split_requested"},
+		"declined after its split": {true, true, "superseded"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			data, id := splitting(t)
+			open, err := jobs.ListResults(t.Context(), data.store, "producer", "work", 0, 10)
+			if err != nil || len(open) != 1 {
+				t.Fatalf("ListResults() = %v, %v; want the split request", open, err)
+			}
+			if c.split {
+				submit(t, data.store, data.cfg, strings.Replace(document, `"x"`, `"x/0/2","parent_id":"`+id+`"`, 1))
+			}
+			ack := contract.Ack{ResultID: open[0].ResultID, Decline: c.decline}
+			if err := jobs.AckResult(t.Context(), data.store, data.cfg, "producer", id, ack, 6); err != nil {
+				t.Fatal(err)
+			}
+			requireState(t, data, id, c.state)
+		})
+	}
 }

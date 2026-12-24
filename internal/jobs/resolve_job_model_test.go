@@ -70,14 +70,18 @@ func TestAnOnDemandProfileTakesNeitherFilesNorItsOwnAnswers(t *testing.T) {
 	submit(t, files.store, files.cfg, taskDocument("mail", `{"profile":"files","prompt":"p","inputs":["a.md"]}`))
 	requireNoLease(t, files, drain, 1)
 
-	for model, leased := range map[string]bool{"large": false, "small": true} {
+	for label, leased := range map[string]bool{
+		`"provider":"lane","model":"large"`: false,
+		`"provider":"lane","model":"small"`: true,
+		`"provider":"cli","model":"large"`:  true,
+	} {
 		data := taskStore(t)
 		submit(t, data.store, data.cfg, taskDocument("mail", `{"profile":"prompt","prompt":"p"}`))
 		corrupt(t, data, "UPDATE jobs SET pin = 'judge'")
-		corrupt(t, data, `UPDATE p.inputs SET body = '{"input":{"prompt":"p","labels":{"A":{"provider":"lane","model":"`+model+`"}}}}'`)
+		corrupt(t, data, `UPDATE p.inputs SET body = '{"input":{"prompt":"p","labels":{"A":{`+label+`}}}}'`)
 		lease, err := jobs.LeaseJob(t.Context(), data.store, data.cfg, drain, at(1))
 		if err != nil || (lease != nil) != leased {
-			t.Errorf("judging an answer of model %s: lease %v, %v; want leased %v", model, lease, err, leased)
+			t.Errorf("judging an answer of %s: lease %v, %v; want leased %v", label, lease, err, leased)
 		}
 	}
 }

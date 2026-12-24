@@ -57,12 +57,22 @@ func TestModelWindowsRestOnlyTheProfilesWhoseModelTheSpentWindowMeters(t *testin
 func TestAFarResetIsReportedAsALimitTheCoordinatorAccepts(t *testing.T) {
 	t.Parallel()
 
-	cfg := &config.Config{RunnerQuota: map[string]config.RunnerQuota{"cursor": {Provider: "u"}}}
-	walls := probeWalls(t.Context(), cfg, time.Unix(0, 0), func(context.Context, string) map[string]any {
-		return map[string]any{"primary": window(100)}
+	const days35 = 35 * 24 * 3600
+
+	cfg := &config.Config{
+		Profiles:           map[string]config.TaskProfile{"p": {Runner: "agy", Model: "gemini"}},
+		RunnerQuota:        map[string]config.RunnerQuota{"cursor": {Provider: "u"}, "agy": {Provider: "u"}},
+		RunnerModelWindows: map[string]map[string][]string{"agy": {"gemini": {"gemini"}}},
+	}
+	walls := probeWalls(t.Context(), cfg, time.Unix(1000, 0), func(context.Context, string) map[string]any {
+		return map[string]any{
+			"primary":          window(100),
+			"extraRateWindows": []any{map[string]any{"id": "quota-gemini-weekly", "window": window(100)}},
+		}
 	})
 
-	if want := maxQuotaRest.Seconds(); walls["cursor"] != want {
+	want := map[string]float64{"cursor": 1000 + days35, config.CooldownKey("agy", "gemini"): 1000 + days35}
+	if !reflect.DeepEqual(walls, want) {
 		t.Errorf("walls %v, want %v", walls, want)
 	}
 }

@@ -1,6 +1,8 @@
 package cli_test
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -9,7 +11,9 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
+	"github.com/syntopica/worker/internal/cli"
 	"github.com/syntopica/worker/internal/link"
 )
 
@@ -83,5 +87,38 @@ func TestEmptyProfileDoesNotStartTheBackgroundLoop(t *testing.T) {
 	code, stdout, stderr := invoke(t, "", "tasks", "--name", "local", "--profile=")
 	if code != 2 || stdout != "" || !strings.Contains(stderr, "usage: worker tasks") {
 		t.Fatalf("empty profile = %d, %q, %q", code, stdout, stderr)
+	}
+}
+
+func TestTheNodeLoopUsesTheNodesOwnCoordinatorURL(t *testing.T) {
+	ctx, stop := context.WithTimeout(t.Context(), 20*time.Second)
+	defer stop()
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		requests.Add(1)
+		w.WriteHeader(http.StatusNoContent)
+		stop()
+	}))
+	defer server.Close()
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		t.Error("the node token went to the listen address")
+		w.WriteHeader(http.StatusNoContent)
+		stop()
+	}))
+	defer other.Close()
+	path := filepath.Join(newInstance(t, other.Listener.Addr().String()), "config.json")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := strings.Replace(string(raw), `"task_slots":2`, `"task_slots":2,"coordinator_url":"`+server.URL+`"`, 1)
+	if err := os.WriteFile(path, []byte(cfg), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	var stdout, stderr bytes.Buffer
+	cli.Run(ctx, []string{"node", "--name", "local"}, strings.NewReader(""), &stdout, &stderr)
+	if requests.Load() == 0 {
+		t.Fatalf("no request reached coordinator_url: %q", stderr.String())
 	}
 }
