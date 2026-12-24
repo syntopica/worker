@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-4608cbd7-c18d-47dd-8d2b-5bac9a3dc2d1",
   "title": "Strip provider API key variables from the runner environment by default",
-  "state": "in_progress",
+  "state": "done",
   "category": "security",
   "type": "chore",
   "priority": "low",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "Known provider key variables are removed unless a profile opts in"
+  ],
+  "closed": "2026-12-24",
+  "result": "Strip provider API key variables from the runner environment by default",
+  "evidence": [
+    "3cc4d82: runnerEnvironment withholds the Anthropic, OpenAI, Codex, Gemini, Google and OpenRouter key variables and SYNTOPICA_DATA unless a profile lists them in env_keep. Test covers default, keep, unset and set. Full gate passed."
   ]
 }

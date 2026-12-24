@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-46d1622c-dfb1-4d59-a05d-7c0685206594",
   "title": "Stop keeping a guessable content hash in the backed-up metadata, and checkpoint the payload file after sensitive deletions",
-  "state": "in_progress",
+  "state": "done",
   "category": "security",
   "type": "chore",
   "priority": "low",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "The stored hash is keyed or cleared with the payload; a sweep checkpoints after an ack or cancel deletion"
+  ],
+  "closed": "2026-12-24",
+  "result": "Stop keeping a guessable content hash in the backed-up metadata, and checkpoint the payload file after sensitive deletions",
+  "evidence": [
+    "0fcda9d: payload_hash is an HMAC under a key in the payload file (schema version 11, plain hashes migrated); every sweep checkpoints the payload file. Tests: migration leaves no plain hash in a backup, a repeat after a restore returns its job, a cancel leaves an empty log after the sweep. Full gate passed."
   ]
 }

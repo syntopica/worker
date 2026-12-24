@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-31acba9f-dcf6-4b56-83d2-d6f18e08e4d7",
   "title": "Check the SQLite driver's fsync on macOS and set fullfsync if it does not flush",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "chore",
   "priority": "low",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "The driver behaviour is recorded in the spec; pragmas added if needed"
+  ],
+  "closed": "2026-12-24",
+  "result": "Check the SQLite driver's fsync on macOS and set fullfsync if it does not flush",
+  "evidence": [
+    "0fcda9d: the driver calls plain fsync on macOS by default (read in modernc.org/sqlite v1.63.0; a commit takes 0.1 ms without fullfsync and about 14 ms with it). PRAGMA fullfsync=ON is set and recorded in the spec. Full gate passed."
   ]
 }

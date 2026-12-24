@@ -10,7 +10,8 @@
   "created": "2026-12-08",
   "created_by": "agent:claude",
   "notes": [
-    "Review 2026-12-08, finding 6 in docs/audits/review-2026-12-08.md. internal/tasks/codex.go:22-29, internal/tasks/process.go:36-43. First step: verify the read scope of the read-only sandbox on the pinned codex version."
+    "Review 2026-12-08, finding 6 in docs/audits/review-2026-12-08.md. internal/tasks/codex.go:22-29, internal/tasks/process.go:36-43. First step: verify the read scope of the read-only sandbox on the pinned codex version.",
+    "2026-12-24: the SYNTOPICA_DATA half is done in 3cc4d82 (a runner no longer inherits it or provider keys unless the profile lists them in env_keep). What remains is the codex read scope: verify what the read-only sandbox of the pinned version can read, record it, then confine reads for profiles with an input_root. That check runs the codex CLI, so it needs the owner's approval."
   ],
   "done_when": [
     "The sandbox read scope is recorded; a runner cannot read the worker state directory; test or documented manual check"
