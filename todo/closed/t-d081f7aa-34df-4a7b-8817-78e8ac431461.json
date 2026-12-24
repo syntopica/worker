@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-d081f7aa-34df-4a7b-8817-78e8ac431461",
   "title": "Refuse limits and an ollama_url that cannot work, and load and stamp the configuration in one step",
-  "state": "pending",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "low",
@@ -15,5 +15,10 @@
   ],
   "done_when": [
     "each case has a load test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Refuse limits and an ollama_url that cannot work, and load and stamp the configuration in one step",
+  "evidence": [
+    "e91e619: checkLimits and checkOllamaURL refuse them, each with a load case; NewSource loads and stamps in one step. Full gate passed."
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f870406b-e8fb-46d1-abe3-592497697689",
   "title": "Give a local model call a total time limit",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -19,5 +19,10 @@
   ],
   "done_when": [
     "a model that keeps streaming is stopped at a limit and its attempt is reported"
+  ],
+  "closed": "2026-12-24",
+  "result": "Give a local model call a total time limit",
+  "evidence": [
+    "2087d7f: a call is stopped after two hours, drained and reported failed/timeout; TestAModelThatKeepsGeneratingIsStoppedAtTheLimit. Full gate passed."
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-ebf5d26f-d6d5-4b79-9964-2876e4d960b4",
   "title": "End long polls when the coordinator stops",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "low",
@@ -19,5 +19,10 @@
   ],
   "done_when": [
     "a stop during a long poll returns without an error and does not wait for the grace period"
+  ],
+  "closed": "2026-12-24",
+  "result": "End long polls when the coordinator stops",
+  "evidence": [
+    "2087d7f: long polls answer empty when the coordinator stops; TestAStopEndsALongPoll. Full gate passed."
   ]
 }

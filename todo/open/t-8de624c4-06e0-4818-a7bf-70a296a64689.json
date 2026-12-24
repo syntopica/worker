@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-8de624c4-06e0-4818-a7bf-70a296a64689",
   "title": "Delete payloads whose job no longer exists without risking the payload file",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:lane",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "discovered_from": "t-3d18854f-b4cb-4e68-9e8f-27e16e5603a5",
   "notes": [
     "docs/audits/review-2026-12-24.md finding 38: needs an age or an explicit command, because a wrong metadata file would otherwise empty the payload file."
