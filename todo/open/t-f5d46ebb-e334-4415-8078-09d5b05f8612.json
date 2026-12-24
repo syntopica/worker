@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-f5d46ebb-e334-4415-8078-09d5b05f8612",
   "title": "Add an audited admin operation that clears one runner cooldown",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "feature",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-08",
   "created_by": "agent:claude",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Review 2026-12-08, finding 5 in docs/audits/review-2026-12-08.md. internal/jobs/sql/rest_runner.sql and extend_runner_wall.sql only raise; no delete exists, so a wrong wall needs a manual database edit."
   ],

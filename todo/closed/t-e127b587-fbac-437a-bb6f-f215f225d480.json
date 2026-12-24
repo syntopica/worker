@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-e127b587-fbac-437a-bb6f-f215f225d480",
   "title": "Rest the task loop after a rate_limited report and stop charging-free re-leases of the same job",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "high",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "A runner rate_limited report makes the slot rest, the on-demand drain stops on it, and a test covers both"
+  ],
+  "closed": "2026-12-24",
+  "result": "Rest the task loop after a rate_limited report and stop charging-free re-leases of the same job",
+  "evidence": [
+    "12355c8: a runner's rate_limited rests runner:model for five minutes uncharged, the slot rests and the on-demand drain stops; TestARateLimitRestsTheSlotAndEndsTheOnDemandDrain and TestARateLimitedRunnerModelRestsFiveMinutesUncharged; codeality-go gate passed"
   ]
 }
