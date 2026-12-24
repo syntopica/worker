@@ -1,7 +1,9 @@
 package store
 
 import (
+	"bytes"
 	"database/sql"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -95,6 +97,43 @@ func TestVersion8AttemptsKeepTheirMetadataAndGainANullableProfile(t *testing.T) 
 		}
 
 		_ = opened.Close()
+	}
+}
+
+func TestPlainContentHashesAreKeyedOnceAndLeaveNoTrace(t *testing.T) {
+	t.Parallel()
+
+	const plain = "3b84f8800302af228fb1a3fea9bbf8cc676559ac24cda8170de68963e17f7bfa"
+
+	dir := filepath.Join(t.TempDir(), "state")
+	rawStore(t, dir, schemaSQL,
+		legacyJob+"('a','pa','pa.bulk','inference','k','"+plain+"',50,'mail','model-a','queued',3,0,0,0,NULL)",
+		"PRAGMA user_version=10",
+	)
+
+	for range 2 {
+		opened := freshStore(t, dir)
+
+		want, err := KeyedHash(t.Context(), opened, plain)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if got := scan[string](t, opened, "SELECT payload_hash FROM jobs"); got != want || strings.Contains(got, plain) {
+			t.Fatalf("payload_hash = %q, want %q", got, want)
+		}
+
+		_ = opened.Close()
+	}
+
+	copied := filepath.Join(t.TempDir(), "copy.sqlite3")
+	if err := Backup(t.Context(), dir, copied); err != nil {
+		t.Fatal(err)
+	}
+
+	raw, err := os.ReadFile(copied)
+	if err != nil || bytes.Contains(raw, []byte(plain)) {
+		t.Fatalf("the backup still holds the plain hash, err %v", err)
 	}
 }
 

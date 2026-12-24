@@ -56,7 +56,11 @@ func submitOnce(
 		return contract.Submitted{}, err
 	}
 	if found {
-		if stored != digest {
+		same, sameErr := sameContent(ctx, tx, stored, digest)
+		if sameErr != nil {
+			return contract.Submitted{}, sameErr
+		}
+		if !same {
 			return contract.Submitted{}, fault.New(http.StatusConflict, "idempotency_conflict")
 		}
 		return contract.Submitted{ID: existing}, nil

@@ -11,7 +11,7 @@ import (
 var schemaSQL string
 
 // addedColumnsSQL adds, in the order they were introduced, the columns that
-// came after the first schema; the last one is schema version 9.
+// came after the first schema; the last one is schema version 10.
 //
 //go:embed sql/added_columns.sql
 var addedColumnsSQL string
@@ -25,8 +25,8 @@ var hasColumnSQL string
 //go:embed sql/mark_deleted_payloads.sql
 var markDeletedPayloadsSQL string
 
-// migrateSchema is forward and idempotent: it adds what is missing and never
-// drops or rewrites data. A store from before payloads_deleted gains the
+// migrateSchema is forward and idempotent: it adds what is missing and drops
+// nothing; the only values it rewrites are plain content hashes. A store from before payloads_deleted gains the
 // column and has the finished jobs whose input is already gone marked, so the
 // first sweep after the upgrade does not revisit them. user_version is set
 // last, in the same transaction.
@@ -42,6 +42,10 @@ func migrateSchema(ctx context.Context, tx Conn) error {
 		}
 	}
 	err = runStatements(ctx, tx, indexesSQL)
+	if err != nil {
+		return err
+	}
+	err = keyPlainHashes(ctx, tx)
 	if err != nil {
 		return err
 	}

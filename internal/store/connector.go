@@ -66,7 +66,11 @@ func (c connector) prepare(ctx context.Context, conn driver.Conn) error {
 		"PRAGMA synchronous=FULL",
 		"PRAGMA p.journal_mode=WAL",
 		"PRAGMA p.synchronous=FULL",
-		"PRAGMA p.secure_delete=ON",
+		// Both files: the metadata is copied page by page into a backup, freed
+		// space included.
+		"PRAGMA secure_delete=ON",
+		// On macOS a plain fsync leaves the data in the drive's own cache.
+		"PRAGMA fullfsync=ON",
 		"PRAGMA p.journal_size_limit=0",
 	} {
 		if _, err := execer.ExecContext(ctx, pragma, nil); err != nil {

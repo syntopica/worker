@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/syntopica/worker/internal/jobs"
+	"github.com/syntopica/worker/internal/store"
 )
 
 func TestSubmitValidation(t *testing.T) {
@@ -49,8 +50,9 @@ func TestSubmitReusesThePythonHash(t *testing.T) {
 	}
 	// Produced by Python payload_hash on the same decoded submission.
 	const pythonHash = "3b84f8800302af228fb1a3fea9bbf8cc676559ac24cda8170de68963e17f7bfa"
-	if hash != pythonHash {
-		t.Fatalf("payload hash = %q; want %q", hash, pythonHash)
+	want, err := store.KeyedHash(ctx, s, pythonHash)
+	if err != nil || hash != want {
+		t.Fatalf("payload hash = %q; want %q, %v", hash, want, err)
 	}
 	repeat, created, err := jobs.SubmitJob(ctx, s, cfg, "producer", []byte(raw), 1)
 	if err != nil || created || repeat != id {
@@ -58,6 +60,21 @@ func TestSubmitReusesThePythonHash(t *testing.T) {
 	}
 	_, _, err = jobs.SubmitJob(ctx, s, cfg, "producer", []byte(document), 2)
 	requireRefusal(t, err, http.StatusConflict, "idempotency_conflict")
+}
+
+func TestARepeatAfterARestoreReturnsItsJob(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	s, cfg := openJobs(t), jobConfig()
+	id := submit(t, s, cfg, document)
+	// A restored backup comes without the key that made its hashes.
+	if _, err := s.ExecContext(ctx, "UPDATE p.hash_key SET secret = randomblob(32)"); err != nil {
+		t.Fatal(err)
+	}
+	repeat, created, err := jobs.SubmitJob(ctx, s, cfg, "producer", []byte(document), 1)
+	if err != nil || created || repeat != id {
+		t.Fatalf("SubmitJob(after a restore) = %q, %t, %v; want %q, false", repeat, created, err, id)
+	}
 }
 
 func TestSubmitExcludingEveryProviderFailsClosed(t *testing.T) {

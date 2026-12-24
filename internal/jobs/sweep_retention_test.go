@@ -1,6 +1,7 @@
 package jobs_test
 
 import (
+	"os"
 	"testing"
 
 	"github.com/syntopica/worker/internal/jobs"
@@ -29,6 +30,35 @@ func TestRetentionExpiresAnUnacknowledgedSensitiveSuccess(t *testing.T) {
 	assertExpiredResult(t, job.Result)
 	if count, sweepErr := jobs.SweepRetention(ctx, data.store, data.cfg, 3604); sweepErr != nil || count != 0 {
 		t.Fatalf("SweepRetention(repeat) = %d, %v; want 0", count, sweepErr)
+	}
+}
+
+func TestASweepEmptiesTheLogACancelledJobLeftItsContentIn(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	data := jobTestStore{openJobs(t), jobConfig()}
+	id := submit(t, data.store, data.cfg, document)
+	if _, err := jobs.CancelJob(ctx, data.store, nil, id, 1); err != nil {
+		t.Fatal(err)
+	}
+	var file string
+	row := data.store.QueryRowContext(ctx, "SELECT file FROM pragma_database_list WHERE name = 'p'")
+	if err := row.Scan(&file); err != nil {
+		t.Fatal(err)
+	}
+	size := func() int64 {
+		info, err := os.Stat(file + "-wal")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return info.Size()
+	}
+	before := size()
+	if count, err := jobs.SweepRetention(ctx, data.store, data.cfg, 2); err != nil || count != 0 {
+		t.Fatalf("SweepRetention() = %d, %v; want 0", count, err)
+	}
+	if after := size(); before == 0 || after != 0 {
+		t.Fatalf("payload log = %d bytes before the sweep and %d after; want some and none", before, after)
 	}
 }
 

@@ -2,6 +2,7 @@ package jobs
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/syntopica/worker/internal/store"
 )
@@ -15,6 +16,10 @@ func insertJob(
 	if err != nil {
 		return err
 	}
+	hash, err := store.KeyedHash(ctx, c, digest)
+	if err != nil {
+		return fmt.Errorf("jobs: insert_job: %w", err)
+	}
 	var exclude any
 	if len(sub.Exclude) > 0 {
 		exclude, err = encodeValue(sub.Exclude)
@@ -24,7 +29,7 @@ func insertJob(
 	}
 
 	return run(ctx, c, "insert_job", params{
-		keyID: id, keyProducer: producer, keyQueue: sub.Queue, keyKind: sub.Kind, keyKey: sub.Key, "digest": digest,
+		keyID: id, keyProducer: producer, keyQueue: sub.Queue, keyKind: sub.Kind, keyKey: sub.Key, "digest": hash,
 		keyPriority: sub.Priority, keyPrivacy: sub.Privacy, "model": model, keyMaxAttempts: sub.MaxAttempts,
 		keyNow: now, "deadline": sub.Deadline, "parent_id": sub.ParentID, keyTier: sub.Tier,
 		"retry_of": nullIfEmpty(retryOf), "exclude": exclude, keyBody: body,

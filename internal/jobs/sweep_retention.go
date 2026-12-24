@@ -27,8 +27,7 @@ func SweepRetention(ctx context.Context, s *store.Store, cfg *config.Config, now
 			return total, err
 		}
 	}
-	if total > 0 {
-		return total, run(ctx, s, "checkpoint_payloads", nil)
-	}
-	return total, nil
+	// On every pass: an ack or a cancel also deletes content, which stays in the
+	// write-ahead log until a checkpoint.
+	return total, run(ctx, s, "checkpoint_payloads", nil)
 }

@@ -1641,3 +1641,24 @@ token or OpenRouter key file that its group or other users can read.
   2026-10-05.
 - `coordinator_url` must be `https`, or `http` on a loopback host. An executor
   follows no redirect.
+
+### Amendment 2026-12-24 - what a backup, a log file and a runner may give away
+
+- Schema version 11: `jobs.payload_hash` holds the HMAC of the content hash,
+  after a mark that names the key. The key is random and lives in the payload
+  file, which is never backed up, so a backup cannot confirm a guess of what a
+  job said. Migration rewrites the plain hashes, and both files zero the space
+  they free. After a restore the old hashes have no key; a repeated idempotency
+  key then returns its job without comparing the content.
+- Every sweep checkpoints the payload file, so content deleted by an ack or a
+  cancel leaves the write-ahead log within about a minute.
+- A runner does not inherit provider API keys (Anthropic, OpenAI, Codex, Gemini,
+  Google, OpenRouter) or `SYNTOPICA_DATA`. A profile keeps one by naming it in
+  `env_keep`; `env_unset` and `env` apply as before.
+
+### Amendment 2026-12-24 - commits reach the disk on macOS
+
+The SQLite driver calls plain `fsync` on macOS, as SQLite does by default, and
+that leaves data in the drive's cache. The store sets `fullfsync`, which makes
+commits and checkpoints use `F_FULLFSYNC`. A commit then took about 14 ms instead
+of 0.1 ms on one laptop. The setting has no effect on Linux.

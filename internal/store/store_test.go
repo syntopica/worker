@@ -83,7 +83,9 @@ func TestTwoFilesWithTheRequiredPragmas(t *testing.T) {
 
 	checks := map[string]int{
 		"PRAGMA synchronous":          2,
+		"PRAGMA secure_delete":        1,
 		"PRAGMA p.secure_delete":      1,
+		"PRAGMA fullfsync":            1,
 		"PRAGMA p.journal_size_limit": 0,
 		"PRAGMA user_version":         Version,
 	}
@@ -92,14 +94,20 @@ func TestTwoFilesWithTheRequiredPragmas(t *testing.T) {
 			t.Fatalf("%s = %d, want %d", pragma, got, want)
 		}
 	}
+}
+
+func TestContentAndItsHashKeyStayOutOfTheMetadata(t *testing.T) {
+	t.Parallel()
+
+	opened := freshStore(t, t.TempDir())
 
 	payload := tableNames(t, opened, "p")
-	if len(payload) != 2 || !payload["inputs"] || !payload["outputs"] {
+	if len(payload) != 3 || !payload["inputs"] || !payload["outputs"] || !payload["hash_key"] {
 		t.Fatalf("payload tables = %v", payload)
 	}
 
 	main := tableNames(t, opened, "main")
-	if main["inputs"] || main["outputs"] || !main["jobs"] {
+	if main["inputs"] || main["outputs"] || main["hash_key"] || !main["jobs"] {
 		t.Fatalf("main tables = %v", main)
 	}
 }
@@ -183,7 +191,7 @@ func TestAnUnmigratedStoreIsRefused(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 
-	if refused.Error() != "store schema version 0 is older than 10; run worker serve" {
+	if refused.Error() != "store schema version 0 is older than 11; run worker serve" {
 		t.Fatalf("message = %q", refused.Error())
 	}
 }
