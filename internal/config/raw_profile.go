@@ -10,6 +10,7 @@ type rawProfile struct {
 	InputRoot *string           `json:"input_root"`
 	Command   string            `json:"command"`
 	EnvUnset  []string          `json:"env_unset"`
+	EnvKeep   []string          `json:"env_keep"`
 	OnDemand  bool              `json:"on_demand"`
 	Env       map[string]string `json:"env"`
 }

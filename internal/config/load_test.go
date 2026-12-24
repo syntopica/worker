@@ -137,7 +137,7 @@ func TestEveryRouteIsRead(t *testing.T) {
 		t.Fatal("fixture must have task profiles")
 	}
 	profiles["p.claude"] = object{
-		"runner": "claude", "model": "m", "nodes": []string{"node-a"}, "env": object{"B": "~/b", "A": "a"},
+		"runner": "claude", "model": "m", "nodes": []string{"node-a"}, "env_keep": []string{"K"}, "env": object{"B": "~/b", "A": "a"},
 	}
 	data["runners"] = object{"codex": object{
 		"cooldown_s": 60, "quota_provider": "p", "quota_windows": []string{"w"}, "max_concurrent": 2,
@@ -171,7 +171,8 @@ func TestEveryRouteIsRead(t *testing.T) {
 	claude := TaskProfile{
 		Name: "p.claude", Runner: "claude", Model: "m", Privacy: []string{"public", "internal"},
 		Timeout: 15 * time.Minute, Nodes: []string{"node-a"}, DeniedRoot: resolve(filepath.Join(filepath.Dir(path), "state")),
-		Env: [][2]string{{"A", "a"}, {"B", filepath.Join(home, "b")}},
+		EnvKeep: []string{"K"},
+		Env:     [][2]string{{"A", "a"}, {"B", filepath.Join(home, "b")}},
 	}
 
 	if !reflect.DeepEqual(config.Queues["q"], queue) || !reflect.DeepEqual(config.Profiles["p.claude"], claude) {

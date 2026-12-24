@@ -32,6 +32,9 @@ type TaskProfile struct {
 	// such as an API key that would bill a call the subscription login
 	// should carry.
 	EnvUnset []string
+	// EnvKeep holds the variables the runner inherits although runners do not
+	// by default, such as a provider's API key.
+	EnvKeep []string
 	// OnDemand keeps the profile out of every route, fallback and pin: it
 	// runs only when a task loop asks for it by name.
 	OnDemand bool

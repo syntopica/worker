@@ -87,7 +87,7 @@ template. Declare task profiles and the queues that grant them in the
 instance configuration.
 
 ```json
-"profiles": {"<producer>.refine": {"runner": "codex", "model": "<model>", "env_unset": ["OPENAI_API_KEY"]}},
+"profiles": {"<producer>.refine": {"runner": "codex", "model": "<model>"}},
 "queues": {"<producer>.refine": {"run_when": "active_ok", "profiles": ["<producer>.refine"]}},
 "runners": {"codex": {"cooldown_s": 3600}}
 ```

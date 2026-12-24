@@ -6,8 +6,6 @@ import (
 	"io"
 	"os"
 	"os/exec"
-	"slices"
-	"strings"
 	"syscall"
 	"time"
 
@@ -32,15 +30,7 @@ func startProcess(profile *config.TaskProfile, call *invocation, workspace strin
 	cmd := exec.Command(call.argv[0], call.argv[1:]...)
 	cmd.Dir, cmd.Stdout, cmd.Stderr = workspace, stdout, stderr
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
-
-	cmd.Env = slices.DeleteFunc(os.Environ(), func(pair string) bool {
-		name, _, _ := strings.Cut(pair, "=")
-
-		return slices.Contains(profile.EnvUnset, name)
-	})
-	for _, pair := range profile.Env {
-		cmd.Env = append(cmd.Env, pair[0]+"="+pair[1])
-	}
+	cmd.Env = runnerEnvironment(profile, os.Environ())
 
 	stdin, err := cmd.StdinPipe()
 	if err != nil {

@@ -44,6 +44,7 @@ func parseProfile(name string, raw *rawProfile, configDir string) (TaskProfile, 
 		Command:    raw.Command,
 		DeniedRoot: resolve(filepath.Join(configDir, "state")),
 		EnvUnset:   raw.EnvUnset,
+		EnvKeep:    raw.EnvKeep,
 		OnDemand:   raw.OnDemand,
 	}
 
