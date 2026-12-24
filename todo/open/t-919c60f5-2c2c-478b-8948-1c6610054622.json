@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-919c60f5-2c2c-478b-8948-1c6610054622",
   "title": "Fail a local prompt that does not fit the model's context instead of letting Ollama cut it",
-  "state": "pending",
+  "state": "in_progress",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "created_by": "agent:reviewer",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
   "related": [
     "t-23dc6012-b370-4a81-9df0-9ddde28d88c4"
   ],
