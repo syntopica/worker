@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-0477e74f-33fc-4fdb-932f-05d78ee6ffd4",
   "title": "Classify an agy error from its result line, as codex and claude errors are",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -20,5 +20,10 @@
   ],
   "done_when": [
     "An agy run that exits non-zero with a 429, a 401, an unserved model or a 503 in its result's error ends with the same code as codex and claude, and text the model wrote never names a failure"
+  ],
+  "closed": "2026-12-24",
+  "result": "Classify an agy error from its result line, as codex and claude errors are",
+  "evidence": [
+    "agy.go failures; attempt_test.go covers a 429, a 401, an unserved model, a 503 and another error in the result, and a quoted 429 in a step update that names nothing"
   ]
 }

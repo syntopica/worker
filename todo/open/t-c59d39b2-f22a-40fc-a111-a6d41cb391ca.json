@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-c59d39b2-f22a-40fc-a111-a6d41cb391ca",
+  "title": "Apply the known rests of a wall report that names an unknown key",
+  "state": "pending",
+  "category": "execution",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud",
+  "notes": [
+    "wallResets in internal/api/runner_walls.go answers 400 for the whole report over one key its configuration lacks, and the node drops that status, so while two copies of the configuration differ no spent runner rests before a job hits its wall."
+  ],
+  "done_when": [
+    "A report with one known and one unknown key rests the known runner"
+  ]
+}

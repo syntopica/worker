@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-a634ed1b-3e8d-430f-84c4-50f2a845677b",
   "title": "Offer a job to another executor after a schema violation",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -20,5 +20,10 @@
   ],
   "done_when": [
     "A test shows that a routed job whose runner answer breaks the schema is offered to the local model on its next attempt, and that a job with no other executor is still retried on the runner."
+  ],
+  "closed": "2026-12-24",
+  "result": "Offer a job to another executor after a schema violation",
+  "evidence": [
+    "empty_answer_moves_on_test.go: after a schema violation the runner is not offered the job again, OpenRouter and then the local model are; a job with no other executor stays with the runner until its attempts run out"
   ]
 }

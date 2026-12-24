@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-a326aeb4-3362-4b65-a8be-755b9f3785b5",
+  "title": "Keep a readable input that no runner prompt can be made of",
+  "state": "done",
+  "category": "execution",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
+  "notes": [
+    "leaseInput ran the submission check at lease time and pickLease treated its refusal as a corrupt payload, deleting an intact input the local model could use."
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep a readable input that no runner prompt can be made of",
+  "evidence": [
+    "lease_job_test.go: the drain takes the next job and the local model still leases the odd one with its input"
+  ]
+}

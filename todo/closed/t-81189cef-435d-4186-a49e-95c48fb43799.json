@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-81189cef-435d-4186-a49e-95c48fb43799",
   "title": "Send a held completion even while the loop is not asking for work",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "normal",
@@ -20,5 +20,10 @@
   ],
   "done_when": [
     "A test holds a completion, blocks the loop (battery for the task loop, a block for the node loop, no headroom for the remote loop), and sees the completion delivered on the next step without a lease request."
+  ],
+  "closed": "2026-12-24",
+  "result": "Send a held completion even while the loop is not asking for work",
+  "evidence": [
+    "Every loop's step calls Flush before any reason to rest; loop_test.go in tasks and remote and node_test.go see it on battery and without headroom"
   ]
 }

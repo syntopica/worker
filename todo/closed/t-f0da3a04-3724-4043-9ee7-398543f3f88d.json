@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f0da3a04-3724-4043-9ee7-398543f3f88d",
   "title": "Match the denied worker state directory by file identity, not by path spelling",
-  "state": "in_progress",
+  "state": "done",
   "category": "security",
   "type": "bug",
   "priority": "high",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "A test in internal/tasks/build_workspace_test.go shows an entry with other capitals ends input_denied on a file system that ignores case"
+  ],
+  "closed": "2026-12-24",
+  "result": "Match the denied worker state directory by file identity, not by path spelling",
+  "evidence": [
+    "inside_directory.go compares file identity; its test reaches the directory through another path. build_workspace_test.go expects input_denied for other capitals where the file system ignores case; run on Linux only, where they are input_missing"
   ]
 }

@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-fdad72ee-87bd-49b0-baee-ed5545fb626d",
+  "title": "Rest an on-demand profile, not the job, after an empty answer",
+  "state": "done",
+  "category": "execution",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
+  "notes": [
+    "The 15-minute rest was written to not_before, so no executor could take the job and one with a near deadline expired."
+  ],
+  "closed": "2026-12-24",
+  "result": "Rest an on-demand profile, not the job, after an empty answer",
+  "evidence": [
+    "requeue_uncharged_test.go: the same drain gets nothing for 15 minutes while the local model leases the job at once"
+  ]
+}

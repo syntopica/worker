@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-56b0585e-59e7-4fbe-934b-9468d7200860",
+  "title": "Count only profiles that accept the class in cooling_until",
+  "state": "done",
+  "category": "execution",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
+  "notes": [
+    "jobCoolingUntil ignored profile.privacy, so a task whose own profile no longer accepts its class was reported as runnable while its fallback rested."
+  ],
+  "closed": "2026-12-24",
+  "result": "Count only profiles that accept the class in cooling_until",
+  "evidence": [
+    "job_cooling_until_test.go"
+  ]
+}

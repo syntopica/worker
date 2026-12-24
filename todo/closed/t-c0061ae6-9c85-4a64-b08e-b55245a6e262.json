@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c0061ae6-9c85-4a64-b08e-b55245a6e262",
   "title": "Do not settle an empty or failed OpenRouter answer as succeeded",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "bug",
   "priority": "high",
@@ -22,5 +22,10 @@
   ],
   "done_when": [
     "Tests in internal/remote cover an empty content, a choice error with partial text and an embedded 429, and none of them reports succeeded"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not settle an empty or failed OpenRouter answer as succeeded",
+  "evidence": [
+    "decode_answer.go; open_router_test.go covers an empty content, choice errors with partial text and embedded 429s, none succeeded. The local model's empty answer is no_output too (call_test.go). Next executor: empty_answer_moves_on_test.go"
   ]
 }

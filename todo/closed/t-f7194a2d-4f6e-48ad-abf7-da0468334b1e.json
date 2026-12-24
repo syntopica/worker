@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-f7194a2d-4f6e-48ad-abf7-da0468334b1e",
+  "title": "Scan a runner's answer for narrated JSON only when it is needed",
+  "state": "done",
+  "category": "execution",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud"
+  ],
+  "notes": [
+    "finished.output scanned for a narrated object for every runner; a 100 KB unclosed nesting took 17 s after the run, without heartbeats. A narrated array under an array schema was also cut to its last object."
+  ],
+  "closed": "2026-12-24",
+  "result": "Scan a runner's answer for narrated JSON only when it is needed",
+  "evidence": [
+    "finished.go scans only for narrating runners; last_json_test.go bounds an unclosed nesting of 1 MB, cursor_test.go covers narrated arrays"
+  ]
+}

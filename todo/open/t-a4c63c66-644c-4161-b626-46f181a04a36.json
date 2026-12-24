@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-a4c63c66-644c-4161-b626-46f181a04a36",
+  "title": "Describe coordinator_url in the README",
+  "state": "pending",
+  "category": "execution",
+  "type": "docs",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud",
+  "notes": [
+    "Every loop of a node sends its token there, but only the spec describes it: needed on a machine other than the coordinator's, https or loopback http, read at start."
+  ]
+}
