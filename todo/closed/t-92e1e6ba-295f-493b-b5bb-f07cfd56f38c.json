@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-92e1e6ba-295f-493b-b5bb-f07cfd56f38c",
   "title": "Reconcile a succeeded job whose output row is missing, and run retention when the shadow step fails",
-  "state": "in_progress",
+  "state": "done",
   "category": "execution",
   "type": "chore",
   "priority": "low",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "A missing output becomes payload_lost; a failing shadow item is skipped and retention and Protect still run"
+  ],
+  "closed": "2026-12-24",
+  "result": "Reconcile a succeeded job whose output row is missing, and run retention when the shadow step fails",
+  "evidence": [
+    "5c94f30: a succeeded job without its output is reconciled to failed/payload_lost at start, unreadable judge payloads settle one job, and each sweeper step runs even when another fails; tests fail without the change, full gate passes (coverage 84.7%)"
   ]
 }
