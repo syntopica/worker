@@ -6,7 +6,6 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 .coverage
-TODO_HISTORY_INDEX.jsonl
 *.local.env
 *.local.json
 .mypy_cache/
@@ -14,3 +13,4 @@ TODO_HISTORY_INDEX.jsonl
 .codegraph/
 .serena/
 .superpowers/
+.tadu/history-index.jsonl
