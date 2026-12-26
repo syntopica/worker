@@ -3,6 +3,9 @@ name: Quality
 on:
   push:
     branches: [main]
+    # A push that changes only the task backlog has nothing to check.
+    paths-ignore:
+      - '.tadu/**'
   pull_request:
 
 permissions:
