@@ -7,9 +7,16 @@
   "type": "chore",
   "priority": "normal",
   "kind": "decision",
+  "labels": [
+    "decision-record"
+  ],
   "created": "2026-12-24",
   "created_by": "agent:cloud",
   "notes": [
-    "admit_split_child.go checks producer, queue and key only. A producer that leaves out the parent's exclude_providers, or sends a wider class, submits part of the content without the restriction. Recommended: refuse a child whose class differs or whose exclusions are fewer."
+    "admit_split_child.go checks producer, queue and key only. A producer that leaves out the parent's exclude_providers, or sends a wider class, submits part of the content without the restriction. Recommended: refuse a child whose class differs or whose exclusions are fewer.",
+    "2026-12-26: Referenced in this checkout: `internal/jobs/admit_split_child.go`."
+  ],
+  "done_when": [
+    "Record the chosen option, who approved it and which follow-up it enables."
   ]
 }

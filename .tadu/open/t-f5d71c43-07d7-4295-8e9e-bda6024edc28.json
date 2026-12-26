@@ -7,10 +7,17 @@
   "type": "feature",
   "priority": "low",
   "kind": "decision",
+  "labels": [
+    "decision-record"
+  ],
   "created": "2026-12-24",
   "created_by": "agent:cloud",
   "notes": [
     "Observed: when the resident model and another both have jobs past max_model_age_s, PickJob takes the other model's job every time, so the node reloads a model for each job. This is what spec section 7 says. Options: finish a minimum run of jobs or minutes per loaded model (recommended), or keep it.",
-    "Measured 2026-12-24 with PickJob alone (internal/policy/pick_job.go:25-31), six jobs per model on one node: one model switch when the jobs are younger than max_model_age_s, twelve switches for twelve jobs when both backlogs are older."
+    "Measured 2026-12-24 with PickJob alone (internal/policy/pick_job.go:25-31), six jobs per model on one node: one model switch when the jobs are younger than max_model_age_s, twelve switches for twelve jobs when both backlogs are older.",
+    "2026-12-26: Referenced in this checkout: `internal/policy/pick_job.go`."
+  ],
+  "done_when": [
+    "Record the chosen option, who approved it and which follow-up it enables."
   ]
 }
