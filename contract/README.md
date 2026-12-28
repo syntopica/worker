@@ -15,7 +15,9 @@ Producers talk to the coordinator over HTTP with JSON bodies and a bearer token.
 | POST | `/v1/attempts/{id}/heartbeat` | node | Extend a lease. |
 | POST | `/v1/attempts/{id}/complete` | node | Report the outcome of an attempt. |
 | POST | `/v1/nodes/{name}/report` | node | Report host state. |
+| POST | `/v1/nodes/{name}/walls` | node | Report spent runner quota: a runner or `runner:model` name to the reset time in epoch seconds, at most 40 days ahead. |
 | GET | `/v1/status` | admin | Queue and node status. |
+| GET | `/v1/activity` | admin | Finished attempts, wall time and tokens in time buckets (`hours`, 1 to 168). |
 | GET | `/v1/costs` | admin | Attempts, tokens, cost and wall time by day, provider and queue (`days`). |
 | GET | `/v1/quality` | admin | Outcomes and producer ratings by queue, tier, provider and model (`days`). |
 | GET | `/v1/admin/jobs` | admin | Jobs of every producer, newest first (`queue`, `state` - one or a comma-separated list, `producer`, `before`, `limit` up to 100); `{jobs, next}`, metadata with attempt token, cost and wall totals and the newest attempt's model. |
@@ -24,6 +26,7 @@ Producers talk to the coordinator over HTTP with JSON bodies and a bearer token.
 | POST | `/v1/admin/jobs/{id}/cancel` | admin | Cancel any producer's job; `{id, state}`. |
 | POST | `/v1/admin/jobs/{id}/retry` | admin | Admit a copy of a `failed`, `expired` or `cancelled` job as a submit would and acknowledge the original; `{id, state, retry_of}`. |
 | POST | `/v1/admin/jobs/{id}/ack` | admin | Acknowledge a job's open control results for its producer; `{id, state}`. |
+| POST | `/v1/admin/cooldowns/{runner}/clear` | admin | Remove one cooldown (`runner` or `runner:model`) and release parked jobs; `{cleared}`, 404 when nothing rests under that name. |
 | GET | `/v1/admin/audit` | admin | Reveals and admin actions (`days`), never content. |
 
 Errors are `{"error": "<code>"}` with the HTTP status. `error_stale_attempt.json` is an example.
