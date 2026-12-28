@@ -17,9 +17,9 @@ jobs:
 
   # The gate runs on Linux, which skips every file built only for macOS.
   darwin:
-    name: vet the macOS build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    name: vet and test on macOS
+    runs-on: macos-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -31,11 +31,10 @@ jobs:
           cache-dependency-path: go.sum
 
       - name: Vet
-        env:
-          CGO_ENABLED: '0'
-          GOARCH: arm64
-          GOOS: darwin
         run: go vet ./...
+
+      - name: Test
+        run: go test ./...
 
   security:
     name: secrets + workflow lint
