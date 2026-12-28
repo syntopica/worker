@@ -14,7 +14,7 @@ func (c *command) producer(ctx context.Context) (int, error) {
 	if err != nil {
 		return usageExit, err
 	}
-	cl, err := c.client(args.principal)
+	cl, err := c.client("producer", args.principal)
 	if err != nil {
 		return usageExit, err
 	}

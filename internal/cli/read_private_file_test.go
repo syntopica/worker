@@ -27,7 +27,7 @@ func TestACredentialOpenToOthersIsRefused(t *testing.T) {
 		if err := os.Chmod(path, test.mode); err != nil {
 			t.Fatal(err)
 		}
-		if token, err := readToken(state, "node-a"); token != test.text || !errors.Is(err, test.want) {
+		if token, err := readToken(state, nodeCommand, "node-a"); token != test.text || !errors.Is(err, test.want) {
 			t.Errorf("mode %o: readToken() = %q, %v; want %q, %v", test.mode, token, err, test.text, test.want)
 		}
 		if key, err := readKey(path); key != test.text || !errors.Is(err, test.want) {

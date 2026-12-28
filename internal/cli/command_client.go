@@ -7,7 +7,7 @@ import (
 	"github.com/syntopica/worker/internal/config"
 )
 
-func (*command) client(principal string) (*client.Client, error) {
+func (*command) client(kind, principal string) (*client.Client, error) {
 	const requestTimeout = 40 * time.Second
 	path, state, err := resolvePaths()
 	if err != nil {
@@ -17,7 +17,7 @@ func (*command) client(principal string) (*client.Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	token, err := readToken(state, principal)
+	token, err := readToken(state, kind, principal)
 	if err != nil {
 		return nil, err
 	}

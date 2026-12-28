@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 )
 
 var errTrailing = errors.New("text after the configuration")
@@ -16,6 +17,11 @@ func decodeStrict(data []byte, into any) error {
 	decoder.DisallowUnknownFields()
 
 	if err := decoder.Decode(into); err != nil {
+		// encoding/json has no type for this refusal, only the message.
+		if field, found := strings.CutPrefix(err.Error(), "json: unknown field "); found {
+			return UnknownFieldError(field)
+		}
+
 		return fmt.Errorf("decode: %w", err)
 	}
 

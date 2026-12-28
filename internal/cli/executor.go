@@ -32,7 +32,7 @@ func loadExecutor(name string, diagnostics io.Writer) (*executor, error) {
 	if !ok {
 		return nil, userError("node is not in the configuration")
 	}
-	token, err := readToken(state, name)
+	token, err := readToken(state, nodeCommand, name)
 	if err != nil {
 		return nil, err
 	}

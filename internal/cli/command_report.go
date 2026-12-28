@@ -18,7 +18,7 @@ func (c *command) report(ctx context.Context) (int, error) {
 	if err := c.parse(flags, 0); err != nil {
 		return usageExit, err
 	}
-	admin, err := c.client("admin")
+	admin, err := c.client("admin", "admin")
 	if err != nil {
 		return usageExit, err
 	}

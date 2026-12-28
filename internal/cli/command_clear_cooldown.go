@@ -7,7 +7,7 @@ func (c *command) clearCooldown(ctx context.Context) (int, error) {
 	if err := c.parse(flags, 1); err != nil {
 		return usageExit, err
 	}
-	admin, err := c.client("admin")
+	admin, err := c.client("admin", "admin")
 	if err != nil {
 		return usageExit, err
 	}
