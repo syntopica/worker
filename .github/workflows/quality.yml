@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   go:
-# actionlint does not parse the "$/" form zizmor asks for yet.
+    # actionlint does not parse the "$/" form zizmor asks for yet.
     uses: ./.github/workflows/codeality.yml # zizmor: ignore[self-repository]
 
   # The gate runs on Linux, which skips every file built only for macOS.
