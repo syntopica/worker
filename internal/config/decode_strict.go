@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"strings"
 )
@@ -22,11 +21,16 @@ func decodeStrict(data []byte, into any) error {
 			return UnknownFieldError(field)
 		}
 
-		return fmt.Errorf("decode: %w", err)
+		var mistyped *json.UnmarshalTypeError
+		if errors.As(err, &mistyped) && mistyped.Field != "" {
+			return &InvalidError{Problem: "config.json: " + mistyped.Field + " has the wrong type", cause: err}
+		}
+
+		return &InvalidError{Problem: "config.json is not valid JSON", cause: err}
 	}
 
 	if _, err := decoder.Token(); !errors.Is(err, io.EOF) {
-		return errTrailing
+		return &InvalidError{Problem: "config.json has " + errTrailing.Error(), cause: errTrailing}
 	}
 
 	return nil

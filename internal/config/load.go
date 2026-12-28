@@ -19,6 +19,7 @@ const (
 
 var (
 	errRequired = errors.New("config: models, queues, nodes and producers are required")
+	errListen   = errors.New("config: listen must be an address and a port number")
 	errLoopback = errors.New("config: listen is not a loopback address")
 	errClass    = errors.New("config: privacy names an unknown class")
 )
@@ -28,7 +29,7 @@ var (
 func Load(path string) (*Config, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("config: %w", err)
+		return nil, &InvalidError{Problem: "config.json cannot be read", cause: fmt.Errorf("config: %w", err)}
 	}
 
 	var raw rawConfig
@@ -38,11 +39,20 @@ func Load(path string) (*Config, error) {
 		return nil, fmt.Errorf("config: %w", err)
 	}
 
+	config, err := build(&raw, filepath.Dir(path))
+	if err != nil {
+		return nil, &InvalidError{Problem: err.Error(), cause: err}
+	}
+
+	return config, nil
+}
+
+func build(raw *rawConfig, configDir string) (*Config, error) {
 	if raw.Models == nil || raw.Queues == nil || raw.Nodes == nil || raw.Producers == nil {
 		return nil, errRequired
 	}
 
-	if invalid := checkRequiredFields(&raw); invalid != nil {
+	if invalid := checkRequiredFields(raw); invalid != nil {
 		return nil, invalid
 	}
 
@@ -59,7 +69,7 @@ func Load(path string) (*Config, error) {
 		MaxUnchargedRequeues:  orDefault(raw.MaxUnchargedRequeues, defaultUncharged),
 	}
 
-	err = fill(config, &raw, filepath.Dir(path))
+	err := fill(config, raw, configDir)
 	if err != nil {
 		return nil, err
 	}
@@ -138,7 +148,7 @@ func fillClasses(config *Config, overrides map[string]rawClass) error {
 func listen(config *Config, address string) error {
 	host, port, err := net.SplitHostPort(address)
 	if err != nil {
-		return fmt.Errorf("config: listen: %w", err)
+		return errListen
 	}
 
 	if !loopback(host) {
@@ -149,7 +159,7 @@ func listen(config *Config, address string) error {
 
 	config.ListenPort, err = strconv.Atoi(port)
 	if err != nil {
-		return fmt.Errorf("config: listen: %w", err)
+		return errListen
 	}
 
 	return nil

@@ -165,7 +165,7 @@ The coordinator binds to loopback. On another machine, provide a matching node c
 
 Worker looks for `SYNTOPICA_DATA` first. Otherwise it looks up the directory tree for `syntopica.config.json`, stopping at the repository boundary. Inside the instance, `worker.path` in `syntopica.local.json` overrides the value in `syntopica.config.json`. The default is `worker`. Adjust the paths in this guide and the LaunchAgent templates if you change it.
 
-Restart the affected processes after changing `listen`, `coordinator_url`, `openrouter_key_file`, `task_slots` or `remote_slots`. Running loops reload policy changes from `config.json`. An invalid reload keeps the last good configuration. Worker rejects unknown configuration fields and unknown privacy classes. The CLI may report only that the command failed. Upgrade every machine before introducing new fields.
+Restart the affected processes after changing `listen`, `coordinator_url`, `openrouter_key_file`, `task_slots` or `remote_slots`. Running loops reload policy changes from `config.json`. An invalid reload keeps the last good configuration. Worker rejects unknown configuration fields and unknown privacy classes. The CLI says which field or section is wrong. Upgrade every machine before introducing new fields.
 
 ## macOS LaunchAgents
 
