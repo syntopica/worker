@@ -12,6 +12,10 @@ func Run(ctx context.Context, args []string, in io.Reader, out, diagnostics io.W
 		_, _ = fmt.Fprintln(out, usage)
 		return 0
 	}
+	if len(args) == 1 && args[0] == "--version" {
+		_, _ = fmt.Fprintln(out, "worker", version())
+		return 0
+	}
 	if len(args) == 0 {
 		_, _ = fmt.Fprintln(diagnostics, usage)
 		return usageExit
