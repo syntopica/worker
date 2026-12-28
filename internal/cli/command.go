@@ -9,7 +9,6 @@ import (
 	"net/url"
 
 	"github.com/syntopica/worker/internal/client"
-	"github.com/syntopica/worker/internal/config"
 )
 
 type command struct {
@@ -54,9 +53,7 @@ func (c *command) outcome(code int, err error) int {
 	}
 
 	var refusal *client.Error
-	var known userError
 	var transport *url.Error
-	var unknown config.UnknownFieldError
 	switch {
 	case errors.As(err, &refusal):
 		safe := refusal.Code
@@ -68,12 +65,8 @@ func (c *command) outcome(code int, err error) int {
 	case errors.As(err, &transport):
 		_, _ = fmt.Fprintln(c.errOut, "worker: coordinator unreachable")
 		return failedExit
-	case errors.As(err, &unknown):
-		_, _ = fmt.Fprintln(c.errOut, "worker:", unknown)
-	case errors.As(err, &known):
-		_, _ = fmt.Fprintln(c.errOut, "worker:", known)
 	default:
-		_, _ = fmt.Fprintln(c.errOut, "worker:", c.name, "failed")
+		_, _ = fmt.Fprintln(c.errOut, "worker:", c.describe(err))
 	}
 
 	return max(code, failedExit)

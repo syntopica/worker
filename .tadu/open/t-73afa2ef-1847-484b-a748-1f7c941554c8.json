@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-73afa2ef-1847-484b-a748-1f7c941554c8",
+  "title": "Name the other configuration errors instead of only 'command failed'",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "Only an unknown field is named. A missing section, a non-loopback listen address or an unknown privacy class still print 'worker: <command> failed' (internal/cli/command.go outcome, errors in internal/config).",
+    "Next step: give internal/config errors a printable type, without echoing wrapped file paths or decoder input."
+  ]
+}
