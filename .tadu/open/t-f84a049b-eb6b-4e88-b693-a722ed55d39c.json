@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-f84a049b-eb6b-4e88-b693-a722ed55d39c",
+  "title": "Print a working command in the missing-token hint",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "The hint omits `--kind`, so the suggested command exits 2.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

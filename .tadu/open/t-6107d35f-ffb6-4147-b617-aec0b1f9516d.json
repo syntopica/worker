@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-6107d35f-ffb6-4147-b617-aec0b1f9516d",
+  "title": "Add the missing routes to the contract table",
+  "state": "pending",
+  "category": "general",
+  "type": "docs",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "The table omits the admin cooldown route and the node quota report.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

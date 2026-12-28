@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-149cfeef-cf09-46c7-8456-bd6755ef9ec4",
+  "title": "Support worker --version",
+  "state": "pending",
+  "category": "general",
+  "type": "feature",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "The binary has no version flag.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

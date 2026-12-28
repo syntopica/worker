@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-7270c6f0-fd8e-44d6-9853-e5550ae3a45e",
+  "title": "Name the unknown configuration field in the error",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "An unknown field gives only `worker: status failed`.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

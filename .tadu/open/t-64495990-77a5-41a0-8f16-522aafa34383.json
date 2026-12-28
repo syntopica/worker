@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-64495990-77a5-41a0-8f16-522aafa34383",
+  "title": "Run the macOS checks on a macOS runner",
+  "state": "pending",
+  "category": "general",
+  "type": "test",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "The macOS-specific checks run on Ubuntu only.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}
