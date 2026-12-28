@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-7270c6f0-fd8e-44d6-9853-e5550ae3a45e",
   "title": "Name the unknown configuration field in the error",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -11,5 +11,10 @@
   "notes": [
     "An unknown field gives only `worker: status failed`.",
     "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ],
+  "closed": "2026-12-28",
+  "result": "Name the unknown configuration field in the error",
+  "evidence": [
+    "671e400: config.UnknownFieldError is printed; internal/cli/command_describe_test.go; CI run 52250502914 on e22fe58 passed"
   ]
 }

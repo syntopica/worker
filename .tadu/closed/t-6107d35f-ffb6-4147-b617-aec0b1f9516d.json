@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-6107d35f-ffb6-4147-b617-aec0b1f9516d",
   "title": "Add the missing routes to the contract table",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "docs",
   "priority": "low",
@@ -11,5 +11,10 @@
   "notes": [
     "The table omits the admin cooldown route and the node quota report.",
     "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ],
+  "closed": "2026-12-28",
+  "result": "Add the missing routes to the contract table",
+  "evidence": [
+    "a2facb0: three routes added to contract/README.md; internal/api/routes_test.go compares table with routes(); CI run 52250502914 on e22fe58 passed"
   ]
 }

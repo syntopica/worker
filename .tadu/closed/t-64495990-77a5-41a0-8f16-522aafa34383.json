@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-64495990-77a5-41a0-8f16-522aafa34383",
   "title": "Run the macOS checks on a macOS runner",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "test",
   "priority": "normal",
@@ -11,5 +11,10 @@
   "notes": [
     "The macOS-specific checks run on Ubuntu only.",
     "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ],
+  "closed": "2026-12-28",
+  "result": "Run the macOS checks on a macOS runner",
+  "evidence": [
+    "5105d1b: darwin job runs go vet and go test on macos-latest; CI run 52250502914 on e22fe58 passed"
   ]
 }
